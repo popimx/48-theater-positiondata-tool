@@ -61,53 +61,31 @@
         <i class="fa-solid fa-masks-theater"></i> 劇場公演 データサイト
       </h1>
 
-      <!-- 右上の三点リーダーメニュー -->
+      <!-- 右上のメニューボタン -->
       <div class="relative">
-        <button type="button" id="headerMenuBtn" onclick="toggleHeaderMenu(event)" aria-label="メニューを開く"
-                class="w-9 h-9 rounded-full hover:bg-pink-700 active:bg-pink-800 flex items-center justify-center transition focus:outline-none">
-          <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
+        <button type="button" id="headerMenuBtn" onclick="toggleHeaderMenu(event)"
+                class="bg-pink-700/80 hover:bg-pink-800 active:bg-pink-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-pink-400/40 flex items-center gap-1.5 shadow-sm transition focus:outline-none">
+          <i class="fa-solid fa-bars"></i>
+          <span>メニュー</span>
         </button>
 
         <!-- ドロップダウンメニュー -->
-        <div id="headerMenuDropdown" class="hidden absolute right-0 top-full mt-2 w-60 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 py-1.5 z-50 text-xs overflow-hidden">
-          <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 bg-slate-50 border-b border-slate-100">
-            メイン機能
-          </div>
+        <div id="headerMenuDropdown" class="hidden absolute right-0 top-full mt-2 w-48 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 py-1 z-50 text-xs overflow-hidden divide-y divide-slate-100">
           <button type="button" onclick="navigateFromMenu('calendar')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
             <i class="fa-regular fa-calendar-days w-4 text-center text-pink-500"></i>
-            <span>スケジュール（カレンダー）</span>
+            <span>カレンダー</span>
           </button>
           <button type="button" onclick="navigateFromMenu('stats')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
             <i class="fa-solid fa-chart-line w-4 text-center text-pink-500"></i>
-            <span>統計・ランキング</span>
+            <span>統計</span>
           </button>
           <button type="button" onclick="navigateFromMenu('coapp')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
             <i class="fa-solid fa-users w-4 text-center text-pink-500"></i>
-            <span>共演検索・共演率分析</span>
+            <span>共演検索</span>
           </button>
           <button type="button" onclick="navigateFromMenu('songparts')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
             <i class="fa-solid fa-music w-4 text-center text-pink-500"></i>
-            <span>歌割り・フォーメーション</span>
-          </button>
-
-          <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 bg-slate-50 border-y border-slate-100 mt-1">
-            演目別データ分析
-          </div>
-          <button type="button" onclick="navigateFromMenu('positions')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
-            <i class="fa-solid fa-users-rectangle w-4 text-center text-pink-500"></i>
-            <span>ポジション一覧表</span>
-          </button>
-          <button type="button" onclick="navigateFromMenu('stage-daily')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
-            <i class="fa-solid fa-table-cells w-4 text-center text-pink-500"></i>
-            <span>演目別 日別表</span>
-          </button>
-          <button type="button" onclick="navigateFromMenu('perf-table')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
-            <i class="fa-solid fa-clipboard-user w-4 text-center text-pink-500"></i>
-            <span>演目別 出演表</span>
-          </button>
-          <button type="button" onclick="navigateFromMenu('forecast')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
-            <i class="fa-solid fa-wand-magic-sparkles w-4 text-center text-pink-500"></i>
-            <span>ポジション予想</span>
+            <span>歌割り</span>
           </button>
         </div>
       </div>
@@ -226,10 +204,7 @@
       <!-- Tab 2: 一覧表 -->
       <section id="tab-positions" class="tab-content hidden space-y-4">
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 id="posStageTitle" class="text-lg font-bold text-slate-800">公演名</h2>
-            <select id="quickStageSwitcher" onchange="selectStage(this.value)" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-300 max-w-full"></select>
-          </div>
+          <h2 id="posStageTitle" class="text-lg font-bold text-slate-800 mb-4">公演名</h2>
           <div class="overflow-x-auto rounded-lg border border-slate-200 shadow-inner">
             <table class="w-full text-left text-sm border-collapse min-w-max">
               <thead><tr id="positionTableHeader" class="bg-slate-50 border-b border-slate-200"></tr></thead>
@@ -244,7 +219,6 @@
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
           <h2 class="text-base font-bold text-slate-800 flex items-center justify-between">
             <span class="flex items-center gap-2"><i class="fa-solid fa-table-cells text-pink-500"></i> 日別表</span>
-            <span id="dailyStageSubLabel" class="text-xs text-slate-500 font-bold"></span>
           </h2>
           <div class="overflow-x-auto rounded-lg border border-slate-200 shadow-inner">
             <table class="w-full text-left text-sm border-collapse min-w-max">
@@ -264,7 +238,6 @@
           <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
             <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
               <i class="fa-solid fa-clipboard-user text-pink-500"></i> 出演表
-              <span id="perfStageSubLabel" class="text-xs text-slate-500 font-bold ml-1"></span>
             </h2>
             <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-lg text-xs font-bold">
               <button onclick="setPerfTableMode('circle')" id="modeCircleBtn" class="px-3 py-1 rounded bg-white text-pink-600 shadow-sm transition">〇印表示</button>
@@ -286,12 +259,9 @@
       <!-- Tab 5: 予想 -->
       <section id="tab-forecast" class="tab-content hidden space-y-4">
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-wand-magic-sparkles text-pink-500"></i> ポジション予想
-            </h2>
-            <span id="forecastStageSubLabel" class="text-xs text-pink-600 font-bold"></span>
-          </div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-pink-500"></i> ポジション予想
+          </h2>
           <div class="space-y-3">
             <div>
               <div class="flex justify-between items-center mb-1">
@@ -521,12 +491,9 @@
       </div>
 
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-        <div class="flex items-center justify-between border-b pb-2 mb-3">
-          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-list-check text-pink-500"></i> 出演履歴
-          </h3>
-          <span id="historyYearBadge" class="text-[11px] font-bold text-pink-600 bg-pink-50 px-2.5 py-0.5 rounded-full">通算</span>
-        </div>
+        <h3 class="text-sm font-bold text-slate-800 border-b pb-2 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-pink-500"></i> 出演履歴
+        </h3>
         <div id="memberShowsHistoryList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
       </div>
     </section>
@@ -763,7 +730,7 @@
       });
     });
 
-    // --- ヘッダー右上の三点リーダーメニュー制御 ---
+    // --- ヘッダー右上のメニューボタン制御 ---
     function toggleHeaderMenu(event) {
       if (event) event.stopPropagation();
       const dropdown = document.getElementById('headerMenuDropdown');
@@ -786,7 +753,6 @@
       const allKeys = Object.keys(GLOBAL_STAGE_DATABASE);
       if (allKeys.length === 0) return null;
 
-      // 劇場フィルターが選択中ならその劇場の演目を優先
       const targetGroup = currentScheduleFilter !== 'ALL' ? currentScheduleFilter : null;
       const validKeys = allKeys.filter(k => {
         const st = GLOBAL_STAGE_DATABASE[k];
@@ -821,9 +787,7 @@
         return;
       }
 
-      // 共演検索・歌割り・演目別タブ（一覧表/日別表/出演表/予想）への遷移
-      const stageTabs = ['positions', 'stage-daily', 'perf-table', 'forecast', 'coapp', 'songparts'];
-      if (stageTabs.includes(targetTab)) {
+      if (targetTab === 'coapp' || targetTab === 'songparts') {
         const fallbackStageKey = getDefaultStageKeyForNavigation();
         if (fallbackStageKey) {
           if (!currentStageKey || selectedMemberName) {
@@ -842,7 +806,6 @@
           }
           switchTab(targetTab);
         } else {
-          // 演目データが存在しない場合でも直接タブを表示
           selectedMemberName = null;
           document.getElementById('mainTabsContainer').classList.remove('hidden');
           document.getElementById('memberDetailContainer').classList.add('hidden');
@@ -1325,25 +1288,6 @@
       switchTab('calendar', skipHash);
     }
 
-    function populateQuickStageSwitcher() {
-      const switcher = document.getElementById('quickStageSwitcher');
-      if (!switcher) return;
-      switcher.innerHTML = '';
-
-      const allKeys = Object.keys(GLOBAL_STAGE_DATABASE).filter(k => {
-        const st = GLOBAL_STAGE_DATABASE[k];
-        return st && st.schedules && st.schedules.some(s => s.hasValidPositions);
-      });
-
-      allKeys.forEach(k => {
-        const st = GLOBAL_STAGE_DATABASE[k];
-        switcher.appendChild(new Option(st ? st.name : formatStageTitle(k), k));
-      });
-      if (currentStageKey && allKeys.includes(currentStageKey)) {
-        switcher.value = currentStageKey;
-      }
-    }
-
     async function selectStage(stageKey, skipHash = false) {
       currentStageKey = stageKey;
       selectedMemberName = null;
@@ -1361,14 +1305,6 @@
       document.getElementById('navStageDetail').classList.remove('hidden');
       document.getElementById('navStageDetail').classList.add('flex');
 
-      const dailySub = document.getElementById('dailyStageSubLabel');
-      const perfSub = document.getElementById('perfStageSubLabel');
-      const forecastSub = document.getElementById('forecastStageSubLabel');
-      if (dailySub) dailySub.innerText = stage.name;
-      if (perfSub) perfSub.innerText = stage.name;
-      if (forecastSub) forecastSub.innerText = stage.name;
-
-      populateQuickStageSwitcher();
       renderPositions();
       renderDailyTable();
       renderPerfTable();
@@ -3116,7 +3052,6 @@
         return (item.membersArray && item.membersArray.includes(memberName)) || (item.positionsArray && item.positionsArray.includes(memberName));
       });
       memberPerfs.sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
-      memberPerfs.forEach((item, index) => { item._perfNumber = index + 1; });
 
       document.getElementById('totalPerfBadge').innerText = `総出演回数: ${memberPerfs.length}回`;
 
@@ -3193,21 +3128,18 @@
 
       renderMemberRankings();
 
-      // 選択中の年ボタンに合わせた出演履歴を表示
-      const historyYearBadge = document.getElementById('historyYearBadge');
-      if (historyYearBadge) {
-        historyYearBadge.innerText = currentSelectedMemberYear === 'ALL'
-          ? `通算（${filteredPerfs.length}回）`
-          : `${currentSelectedMemberYear}年（${filteredPerfs.length}回）`;
-      }
-
+      // 選択中の期間（通算 または 選択年）の 1〜N回 でナンバリングして表示
       const historyList = document.getElementById('memberShowsHistoryList');
       historyList.innerHTML = '';
-      const historyPerfs = [...filteredPerfs].sort((a, b) => (b.date + " " + b.time).localeCompare(a.date + " " + a.time));
+      const chronoPerfs = [...filteredPerfs].sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
+      const historyPerfs = chronoPerfs
+        .map((item, idx) => ({ item, displayNum: idx + 1 }))
+        .reverse();
+
       if (historyPerfs.length === 0) {
         historyList.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">該当する出演履歴がありません。</p>`;
       } else {
-        historyPerfs.forEach(item => {
+        historyPerfs.forEach(({ item, displayNum }) => {
           let posName = "";
           const stageObj = GLOBAL_STAGE_DATABASE[item.baseStageName] || STAGE_DATABASE[item.baseStageName];
           if (item.positionsArray && item.positionsArray.length > 0) {
@@ -3225,7 +3157,7 @@
           div.onclick = () => jumpToSchedule(item.date, item.id);
           div.innerHTML = `
             <div class="flex items-center gap-2 text-xs">
-              <span class="font-bold text-pink-600">${item._perfNumber}回</span>
+              <span class="font-bold text-pink-600">${displayNum}回</span>
               <span class="text-slate-500 font-medium">${item.date}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.theater)}</span>
             </div>
