@@ -205,7 +205,7 @@
         </div>
       </section>
 
-      <!-- Tab 節目: 節目達成日一覧（1年以内・スクロールなし・グループ絞り込み）＆ メンバー別100回ごとの達成日・頻度予測 -->
+      <!-- Tab 節目: 節目達成日一覧（1年以内・スクロールなし・グループ絞り込み）＆ メンバー別 節目達成日 ＆ 次の達成日予測 -->
       <section id="tab-milestones" class="tab-content hidden space-y-4">
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-5">
           <h2 class="text-base font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
@@ -236,21 +236,21 @@
             <div id="milestoneList" class="space-y-1.5 text-xs"></div>
           </div>
 
-          <!-- 2. メンバー検索：100回ごとの達成日・出演回数・出演頻度から次の達成日予測 -->
+          <!-- 2. メンバー別 節目達成日 ＆ 次の達成日予測 -->
           <div class="space-y-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
             <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-magnifying-glass-chart text-pink-500"></i> メンバー別 100回達成日 ＆ 次の達成日予測
+              <i class="fa-solid fa-magnifying-glass-chart text-pink-500"></i> メンバー別 節目達成日 ＆ 次の達成日予測
             </h3>
-            <p class="text-[11px] text-slate-500">メンバー名を検索すると、100回ごとの達成日履歴・現在の出演回数・出演頻度から次の100回節目の達成日を予測します。</p>
+            <p class="text-[11px] text-slate-500">メンバー名を検索すると、100回ごとの達成日履歴・現在の出演回数と出演頻度から次の節目達成日を予測します。</p>
 
             <div class="relative flex gap-2">
               <div class="relative flex-1">
                 <input type="text" id="milestoneMemberSearchInput"
                        oninput="onMilestoneMemberSearchInput(this.value)"
                        onkeydown="if(event.key==='Enter'){runMilestoneMemberSearch();}"
-                       placeholder="メンバー名を入力（例: 小栗有以、倉野尾成美...）"
+                       placeholder="メンバー名"
                        class="w-full pl-8 pr-7 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-300">
-                <i class="fa-solid fa-user absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
                 <button type="button" onclick="clearMilestoneMemberSearch()" title="クリア" class="absolute right-2 top-2 text-slate-400 hover:text-pink-600 text-xs">
                   <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -562,14 +562,14 @@
         </div>
       </div>
 
-      <!-- メンバー詳細：検索ビュー（最後にその公演/ポジションに出たのはいつか） -->
+      <!-- メンバー詳細：検索ビュー（最終出演検索） -->
       <div id="memberSearchView" class="hidden space-y-4">
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
           <div class="border-b pb-2">
             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-clock-rotate-left text-pink-500"></i> 最終出演検索（公演別・ポジション別）
+              <i class="fa-solid fa-clock-rotate-left text-pink-500"></i> 最終出演検索
             </h3>
-            <p class="text-[11px] text-slate-500 mt-0.5">統計よりも詳しく、各公演・各ポジションに最後に出演した日付を確認できます。</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">各公演・各ポジションに最後に出演した日付を確認できます。</p>
           </div>
 
           <!-- 絞り込みコントロール -->
@@ -2182,7 +2182,7 @@
       });
     }
 
-    // --- ポジション予想 UI & 計算ロジック ---
+    // --- ポジション予想 UI & 計算ロジック（高速化＆フリーズ防止版） ---
     function autoResizeForecastTextarea() {
       const textarea = document.getElementById('forecastInputText');
       if (!textarea) return;
@@ -2330,6 +2330,7 @@
       const inputSet = new Set(inputNames);
       const inputOrderIndexMap = new Map(inputNames.map((name, idx) => [name, idx]));
       const inputMemberList = [...inputNames];
+      const memberIndexMap = new Map(inputMemberList.map((name, idx) => [name, idx]));
       const resultArea = document.getElementById('forecastResultArea');
       const expListArea = document.getElementById('forecastExpListArea');
       const positionsList = document.getElementById('forecastPositionsList');
@@ -2456,102 +2457,174 @@
         expListArea.appendChild(expListContainer);
       }
 
+      // --- フリーズ防止：高速インデックス＋探索回数・保持上限ガード付きバックトラック ---
       const positionCount = stage.fixed.length;
+      const memberCount = inputMemberList.length;
+      const MAX_SEARCH_NODES = 25000;
+      const MAX_STORED_PATTERNS = 500;
+      const MAX_DISPLAY_PATTERNS = 80;
+
+      let visitedNodes = 0;
+      let searchTruncated = false;
       let minNewPosCount = Infinity;
       const bestPatterns = new Map();
-      const currentAssignment = {};
-      const usedMembers = new Set();
+      const currentAssignmentIdx = new Int16Array(positionCount).fill(-1);
+      const usedMemberFlags = new Uint8Array(memberCount);
+
+      // 各ポジションごとの経験者インデックス配列・フラグ・優先順候補リストを事前計算
+      const isExpMatrix = Array.from({ length: positionCount }, () => new Uint8Array(memberCount));
+      const expIndicesByPos = Array.from({ length: positionCount }, () => []);
+      const orderedCandidatesByPos = Array.from({ length: positionCount }, () => []);
+
+      for (let pIdx = 0; pIdx < positionCount; pIdx++) {
+        const expSet = new Set(initialAttendingExpMap[pIdx] || []);
+        const expArr = [];
+        const nonExpArr = [];
+        for (let mIdx = 0; mIdx < memberCount; mIdx++) {
+          const mName = inputMemberList[mIdx];
+          if (expSet.has(mName)) {
+            isExpMatrix[pIdx][mIdx] = 1;
+            expArr.push(mIdx);
+          } else {
+            nonExpArr.push(mIdx);
+          }
+        }
+        // 経験者内でも出演回数・直近出演順でソートして良質な解に早く到達させる
+        expArr.sort((a, b) => {
+          const mA = inputMemberList[a], mB = inputMemberList[b];
+          const cA = appearanceCountMap[pIdx]?.[mA] || 0;
+          const cB = appearanceCountMap[pIdx]?.[mB] || 0;
+          if (cB !== cA) return cB - cA;
+          return a - b;
+        });
+        expIndicesByPos[pIdx] = expArr;
+        orderedCandidatesByPos[pIdx] = [...expArr, ...nonExpArr];
+      }
 
       const unlockedPositions = [];
       for (let pIdx = 0; pIdx < positionCount; pIdx++) {
         const lockedMember = forecastLockedPositions[pIdx];
-        if (lockedMember && inputSet.has(lockedMember) && !usedMembers.has(lockedMember)) {
-          currentAssignment[pIdx] = lockedMember;
-          usedMembers.add(lockedMember);
-        } else {
-          unlockedPositions.push(pIdx);
-        }
-      }
-
-      function makePatternKey(pattern) {
-        return stage.fixed.map((_, pIdx) => `${pIdx}:${pattern[pIdx] || "-"}`).join("|");
-      }
-
-      function getAvailableExperiencedMembers(pIdx) {
-        return (initialAttendingExpMap[pIdx] || []).filter(member => inputSet.has(member) && !usedMembers.has(member));
-      }
-
-      function selectNextPosition(remainingPositions) {
-        let selectedPosition = remainingPositions[0];
-        let selectedCandidateCount = Infinity;
-        for (const pIdx of remainingPositions) {
-          const candidates = getAvailableExperiencedMembers(pIdx);
-          if (candidates.length < selectedCandidateCount) {
-            selectedCandidateCount = candidates.length;
-            selectedPosition = pIdx;
+        if (lockedMember && memberIndexMap.has(lockedMember)) {
+          const mIdx = memberIndexMap.get(lockedMember);
+          if (!usedMemberFlags[mIdx]) {
+            currentAssignmentIdx[pIdx] = mIdx;
+            usedMemberFlags[mIdx] = 1;
+            continue;
           }
         }
-        return selectedPosition;
+        unlockedPositions.push(pIdx);
       }
 
-      function getMinimumAdditionalNewPositions(remainingPositions) {
-        let lowerBound = 0;
-        for (const pIdx of remainingPositions) {
-          const availableMembers = inputMemberList.filter(member => !usedMembers.has(member));
-          if (availableMembers.length === 0) continue;
-          const availableExps = getAvailableExperiencedMembers(pIdx);
-          if (availableExps.length === 0) lowerBound++;
+      function makePatternKeyFromIdx() {
+        let key = "";
+        for (let pIdx = 0; pIdx < positionCount; pIdx++) {
+          key += `${pIdx}:${currentAssignmentIdx[pIdx]}|`;
         }
-        return lowerBound;
+        return key;
       }
 
       function saveCompletedPattern(newPosCount) {
-        const pattern = { ...currentAssignment };
-        const key = makePatternKey(pattern);
         if (newPosCount < minNewPosCount) {
           minNewPosCount = newPosCount;
           bestPatterns.clear();
-          bestPatterns.set(key, pattern);
-          return;
         }
-        if (newPosCount === minNewPosCount) bestPatterns.set(key, pattern);
+        if (newPosCount === minNewPosCount) {
+          if (bestPatterns.size >= MAX_STORED_PATTERNS) {
+            searchTruncated = true;
+            return;
+          }
+          const key = makePatternKeyFromIdx();
+          if (!bestPatterns.has(key)) {
+            const patternObj = {};
+            for (let pIdx = 0; pIdx < positionCount; pIdx++) {
+              const mIdx = currentAssignmentIdx[pIdx];
+              patternObj[pIdx] = mIdx >= 0 ? inputMemberList[mIdx] : "-";
+            }
+            bestPatterns.set(key, patternObj);
+          }
+        }
       }
 
-      function searchAllPatterns(remainingPositions, currentNewPosCount) {
+      function searchAllPatternsFast(remainingPositions, currentNewPosCount) {
+        if (searchTruncated) return;
+        visitedNodes++;
+        if (visitedNodes > MAX_SEARCH_NODES) {
+          searchTruncated = true;
+          return;
+        }
         if (currentNewPosCount > minNewPosCount) return;
-        if (currentNewPosCount + getMinimumAdditionalNewPositions(remainingPositions) > minNewPosCount) return;
-        if (remainingPositions.length === 0) { saveCompletedPattern(currentNewPosCount); return; }
 
-        const pIdx = selectNextPosition(remainingPositions);
-        const nextRemainingPositions = remainingPositions.filter(idx => idx !== pIdx);
-        const candidates = inputMemberList.filter(member => !usedMembers.has(member)).sort((a, b) => {
-          const aIsExp = (initialAttendingExpMap[pIdx] || []).includes(a);
-          const bIsExp = (initialAttendingExpMap[pIdx] || []).includes(b);
-          if (aIsExp !== bIsExp) return aIsExp ? -1 : 1;
-          return inputMemberList.indexOf(a) - inputMemberList.indexOf(b);
-        });
-
-        if (candidates.length === 0) {
-          currentAssignment[pIdx] = "-";
-          searchAllPatterns(nextRemainingPositions, currentNewPosCount);
-          delete currentAssignment[pIdx];
+        const remLen = remainingPositions.length;
+        if (remLen === 0) {
+          saveCompletedPattern(currentNewPosCount);
           return;
         }
 
-        for (const member of candidates) {
-          const isExperienced = (initialAttendingExpMap[pIdx] || []).includes(member);
-          const nextNewPosCount = currentNewPosCount + (isExperienced ? 0 : 1);
-          if (nextNewPosCount > minNewPosCount) continue;
-          currentAssignment[pIdx] = member;
-          usedMembers.add(member);
-          searchAllPatterns(nextRemainingPositions, nextNewPosCount);
-          usedMembers.delete(member);
-          delete currentAssignment[pIdx];
+        // MRV（最小残余値）選択 ＆ 下界枝刈りを1パスで計算
+        let usedCount = 0;
+        for (let i = 0; i < memberCount; i++) {
+          if (usedMemberFlags[i]) usedCount++;
+        }
+        const freeMemberCount = memberCount - usedCount;
+
+        let selectedPos = remainingPositions[0];
+        let minExpAvail = Infinity;
+        let forcedNewPosLowerBound = 0;
+
+        for (let i = 0; i < remLen; i++) {
+          const pIdx = remainingPositions[i];
+          const expArr = expIndicesByPos[pIdx];
+          let availExpCount = 0;
+          for (let j = 0; j < expArr.length; j++) {
+            if (!usedMemberFlags[expArr[j]]) availExpCount++;
+          }
+          if (freeMemberCount > 0 && availExpCount === 0) {
+            forcedNewPosLowerBound++;
+          }
+          if (availExpCount < minExpAvail) {
+            minExpAvail = availExpCount;
+            selectedPos = pIdx;
+          }
+        }
+
+        if (currentNewPosCount + forcedNewPosLowerBound > minNewPosCount) return;
+
+        const nextRemaining = new Array(remLen - 1);
+        let ptr = 0;
+        for (let i = 0; i < remLen; i++) {
+          if (remainingPositions[i] !== selectedPos) {
+            nextRemaining[ptr++] = remainingPositions[i];
+          }
+        }
+
+        if (freeMemberCount === 0) {
+          currentAssignmentIdx[selectedPos] = -1;
+          searchAllPatternsFast(nextRemaining, currentNewPosCount);
+          currentAssignmentIdx[selectedPos] = -1;
+          return;
+        }
+
+        const candidates = orderedCandidatesByPos[selectedPos];
+        const expFlags = isExpMatrix[selectedPos];
+
+        for (let i = 0; i < candidates.length; i++) {
+          if (searchTruncated) return;
+          const mIdx = candidates[i];
+          if (usedMemberFlags[mIdx]) continue;
+
+          const nextNewPos = currentNewPosCount + (expFlags[mIdx] ? 0 : 1);
+          if (nextNewPos > minNewPosCount) continue;
+
+          currentAssignmentIdx[selectedPos] = mIdx;
+          usedMemberFlags[mIdx] = 1;
+          searchAllPatternsFast(nextRemaining, nextNewPos);
+          usedMemberFlags[mIdx] = 0;
+          currentAssignmentIdx[selectedPos] = -1;
         }
       }
 
       if (positionCount > 0) {
-        searchAllPatterns(unlockedPositions, 0);
+        searchAllPatternsFast(unlockedPositions, 0);
       } else {
         minNewPosCount = 0;
         bestPatterns.set("empty", {});
@@ -2559,10 +2632,14 @@
 
       let rawPatterns = Array.from(bestPatterns.values());
       if (rawPatterns.length === 0) {
-        const fallback = { ...currentAssignment };
+        const fallback = {};
+        for (let pIdx = 0; pIdx < positionCount; pIdx++) {
+          const mIdx = currentAssignmentIdx[pIdx];
+          fallback[pIdx] = mIdx >= 0 ? inputMemberList[mIdx] : "-";
+        }
         let fallbackIdx = 0;
         stage.fixed.forEach((_, pIdx) => {
-          if (!fallback[pIdx]) {
+          if (!fallback[pIdx] || fallback[pIdx] === "-") {
             while (fallbackIdx < inputMemberList.length && Object.values(fallback).includes(inputMemberList[fallbackIdx])) {
               fallbackIdx++;
             }
@@ -2570,6 +2647,24 @@
           }
         });
         rawPatterns = [fallback];
+        if (!Number.isFinite(minNewPosCount)) minNewPosCount = 0;
+      }
+
+      // 共演ペア履歴を事前マップ化して高速スコアリング
+      const pairHistoryCount = new Map();
+      for (let sIdx = 0; sIdx < historyShows.length; sIdx++) {
+        const posArr = historyShows[sIdx].positionsArray;
+        if (!posArr) continue;
+        for (let p1 = 0; p1 < positionCount; p1++) {
+          const m1 = posArr[p1];
+          if (!m1 || m1 === "-" || m1 === "－") continue;
+          for (let p2 = p1 + 1; p2 < positionCount; p2++) {
+            const m2 = posArr[p2];
+            if (!m2 || m2 === "-" || m2 === "－") continue;
+            const pairKey = `${p1}:${m1}|${p2}:${m2}`;
+            pairHistoryCount.set(pairKey, (pairHistoryCount.get(pairKey) || 0) + 1);
+          }
+        }
       }
 
       const scoredPatterns = rawPatterns.map(pattern => {
@@ -2590,14 +2685,14 @@
         });
 
         let patternHistoryScore = 0;
-        for (let pIdx = 0; pIdx < stage.fixed.length; pIdx++) {
+        for (let pIdx = 0; pIdx < positionCount; pIdx++) {
           const member = pattern[pIdx];
           if (!member || member === "-") continue;
-          for (let otherPIdx = pIdx + 1; otherPIdx < stage.fixed.length; otherPIdx++) {
+          for (let otherPIdx = pIdx + 1; otherPIdx < positionCount; otherPIdx++) {
             const otherMember = pattern[otherPIdx];
             if (!otherMember || otherMember === "-") continue;
-            const pairCount = historyShows.filter(show => show.positionsArray && show.positionsArray[pIdx] === member && show.positionsArray[otherPIdx] === otherMember).length;
-            patternHistoryScore += pairCount * 0.5;
+            const pairKey = `${pIdx}:${member}|${otherPIdx}:${otherMember}`;
+            patternHistoryScore += (pairHistoryCount.get(pairKey) || 0) * 0.5;
           }
         }
         scoreSum += patternHistoryScore;
@@ -2605,8 +2700,11 @@
       });
 
       scoredPatterns.sort((a, b) => b.rawScore - a.rawScore);
-      const totalRawScore = scoredPatterns.reduce((sum, p) => sum + p.rawScore, 0) || 1;
-      let rankedPatterns = scoredPatterns.map(p => {
+
+      const totalFoundCount = scoredPatterns.length;
+      const visibleScoredPatterns = scoredPatterns.slice(0, MAX_DISPLAY_PATTERNS);
+      const totalRawScore = visibleScoredPatterns.reduce((sum, p) => sum + p.rawScore, 0) || 1;
+      let rankedPatterns = visibleScoredPatterns.map(p => {
         const exactPct = (p.rawScore / totalRawScore) * 100;
         let pct = Math.round(exactPct);
         if (pct < 1 && exactPct > 0) pct = 1;
@@ -2619,9 +2717,15 @@
         if (rankedPatterns[0].probability < 0) rankedPatterns[0].probability = 0;
       }
 
+      const countSummaryText = searchTruncated
+        ? `最小新ポジ数：${minNewPosCount} ／ 該当パターン数：${totalFoundCount}件以上（上位${rankedPatterns.length}件を表示）`
+        : (totalFoundCount > rankedPatterns.length
+            ? `最小新ポジ数：${minNewPosCount} ／ 該当パターン数：${totalFoundCount}件（上位${rankedPatterns.length}件を表示）`
+            : `最小新ポジ数：${minNewPosCount} ／ 該当パターン数：${rankedPatterns.length}`);
+
       const container = document.createElement('div');
       container.className = "bg-white p-4 rounded-lg border border-slate-200 shadow-sm space-y-3";
-      let html = `<div class="text-xs text-slate-500">最小新ポジ数：${minNewPosCount} ／ 該当パターン数：${rankedPatterns.length}</div>`;
+      let html = `<div class="text-xs text-slate-500">${escapeHtml(countSummaryText)}</div>`;
       html += `<div class="overflow-x-auto rounded-lg border border-slate-200 shadow-inner"><table class="w-full text-left text-xs border-collapse min-w-max"><thead><tr class="bg-slate-50 border-b border-slate-200"><th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap sticky-col-1 bg-slate-50 font-bold text-slate-600 text-xs">ポジション</th>`;
       rankedPatterns.forEach(pattern => {
         html += `<th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap"><span class="font-bold text-pink-600 text-xs">${pattern.probability}%</span></th>`;
@@ -3292,25 +3396,18 @@
         return;
       }
 
-      // 演目ごとの最終出演集計
       const stageSummaryMap = {};
-      // 演目×ポジションごとの最終出演集計
       const posSummaryMap = {};
 
-      perfs.forEach((item, idx) => {
-        const overallPerfNum = idx + 1;
+      perfs.forEach((item) => {
         const stKey = item.baseStageName || '不明';
         if (!stageSummaryMap[stKey]) {
           stageSummaryMap[stKey] = {
             stageKey: stKey,
-            count: 0,
-            lastPerf: null,
-            lastOverallPerfNum: 0
+            lastPerf: null
           };
         }
-        stageSummaryMap[stKey].count++;
         stageSummaryMap[stKey].lastPerf = item;
-        stageSummaryMap[stKey].lastOverallPerfNum = overallPerfNum;
 
         const stageObj = GLOBAL_STAGE_DATABASE[stKey] || STAGE_DATABASE[stKey];
         if (item.positionsArray && item.positionsArray.length > 0) {
@@ -3322,11 +3419,9 @@
               posSummaryMap[key] = {
                 stageKey: stKey,
                 posName,
-                count: 0,
                 lastPerf: null
               };
             }
-            posSummaryMap[key].count++;
             posSummaryMap[key].lastPerf = item;
           }
         }
@@ -3352,17 +3447,14 @@
           const daysAgo = diffDaysFromToday(s.lastPerf.date);
           const daysLabel = daysAgo === null ? '' : (daysAgo === 0 ? '本日' : `${daysAgo}日前`);
           const subStr = (s.lastPerf.subTitle && s.lastPerf.subTitle.trim()) ? `  ${s.lastPerf.subTitle.trim()}` : '';
+          const stageTitleLine = `${formatStageTitle(s.stageKey)}${subStr}`;
+          const dateTimeLine = `${s.lastPerf.date}${s.lastPerf.time ? ` ${s.lastPerf.time}` : ''}${daysLabel ? ` (${daysLabel})` : ''}`;
+
           stageHtml += `
             <div onclick="jumpToSchedule('${escapeHtml(s.lastPerf.date)}', '${escapeHtml(s.lastPerf.id)}')"
                  class="bg-slate-50 hover:bg-pink-50/50 border border-slate-200 hover:border-pink-300 rounded-lg p-3 cursor-pointer transition space-y-1">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-bold text-slate-800">${escapeHtml(formatStageTitle(s.stageKey))}</span>
-                <span class="font-bold text-pink-600">${escapeHtml(s.lastPerf.date)} ${escapeHtml(s.lastPerf.time || '')}${daysLabel ? `（${daysLabel}）` : ''}</span>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                <span>${escapeHtml(s.lastPerf.theater)}${escapeHtml(subStr)}</span>
-                <span class="font-bold text-slate-700">この公演 ${s.count}回目（通算 ${s.lastOverallPerfNum}回目）</span>
-              </div>
+              <div class="text-xs font-bold text-slate-800 whitespace-pre-wrap">${escapeHtml(stageTitleLine)}</div>
+              <div class="text-xs font-bold text-pink-600">${escapeHtml(dateTimeLine)}</div>
             </div>
           `;
         });
@@ -3389,20 +3481,18 @@
         posList.forEach(p => {
           const daysAgo = diffDaysFromToday(p.lastPerf.date);
           const daysLabel = daysAgo === null ? '' : (daysAgo === 0 ? '本日' : `${daysAgo}日前`);
+          const subStr = (p.lastPerf.subTitle && p.lastPerf.subTitle.trim()) ? ` ${p.lastPerf.subTitle.trim()}` : '';
+          const stageTitleLine = `${formatStageTitle(p.stageKey)}${subStr}`;
+          const dateTimeLine = `${p.lastPerf.date}${p.lastPerf.time ? ` ${p.lastPerf.time}` : ''}${daysLabel ? `（${daysLabel}）` : ''}`;
+
           posHtml += `
             <div onclick="jumpToSchedule('${escapeHtml(p.lastPerf.date)}', '${escapeHtml(p.lastPerf.id)}')"
                  class="bg-slate-50 hover:bg-pink-50/50 border border-slate-200 hover:border-pink-300 rounded-lg p-3 cursor-pointer transition space-y-1">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2">
-                  <span class="bg-pink-100 text-pink-700 font-bold px-2 py-0.5 rounded text-[11px]">${escapeHtml(p.posName)}ポジ</span>
-                  <span class="font-bold text-slate-800">${escapeHtml(formatStageTitle(p.stageKey))}</span>
-                </div>
-                <span class="font-bold text-pink-600">${escapeHtml(p.lastPerf.date)} ${escapeHtml(p.lastPerf.time || '')}${daysLabel ? `（${daysLabel}）` : ''}</span>
+              <div>
+                <span class="inline-block bg-pink-100 text-pink-700 font-bold px-2 py-0.5 rounded text-[11px]">${escapeHtml(p.posName)}ポジ</span>
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                <span>${escapeHtml(p.lastPerf.theater)}</span>
-                <span class="font-bold text-slate-700">このポジ ${p.count}回</span>
-              </div>
+              <div class="text-xs font-bold text-slate-800 whitespace-pre-wrap">${escapeHtml(stageTitleLine)}</div>
+              <div class="text-xs font-bold text-pink-600">${escapeHtml(dateTimeLine)}</div>
             </div>
           `;
         });
@@ -3667,7 +3757,7 @@
       }
     }
 
-    // --- 節目タブ（1年以内一覧・グループ絞り込み・メンバー別100回ごとの達成日＆頻度予測） ---
+    // --- 節目タブ（1年以内一覧・グループ絞り込み・メンバー別 節目達成日 ＆ 次の達成日予測） ---
     function renderMilestonesTab() {
       updateMilestoneGroupButtonStyles();
       renderMilestoneList();
@@ -3839,7 +3929,6 @@
       const nextMilestone = (Math.floor(totalCount / 100) + 1) * 100;
       const remainingCount = nextMilestone - totalCount;
 
-      // 100回ごとの達成記録を抽出
       const hundredAchievements = [];
       perfs.forEach((item, idx) => {
         const num = idx + 1;
@@ -3857,7 +3946,6 @@
       const msPerDay = 1000 * 60 * 60 * 24;
       const todayDateObj = parseDateToLocalMidnight(todayString) || new Date();
 
-      // 出演頻度の算出（直近1年と全期間のハイブリッド）
       let avgIntervalDays = null;
       let perMonthFreq = null;
       let perWeekFreq = null;
@@ -3868,7 +3956,6 @@
         const lastDateObj = parseDateToLocalMidnight(perfs[totalCount - 1].date) || todayDateObj;
         const spanEndObj = todayDateObj > lastDateObj ? todayDateObj : lastDateObj;
 
-        // 直近365日間の出演回数・間隔を優先して直近ペースを反映
         const oneYearAgo = new Date(todayDateObj.getFullYear() - 1, todayDateObj.getMonth(), todayDateObj.getDate());
         const recentPerfs = perfs.filter(p => {
           const d = parseDateToLocalMidnight(p.date);
@@ -3877,15 +3964,13 @@
 
         if (recentPerfs.length >= 2) {
           const rFirst = parseDateToLocalMidnight(recentPerfs[0].date);
-          const rSpanDays = Math.max(30, (spanEndObj - rFirst) / msPerDay);
-          // 期間内の出演間隔（最初〜最後でなく直近1年の経過日数ベースで推定）
           const daysSinceRecentFirst = Math.max(1, (spanEndObj - rFirst) / msPerDay);
           const ratePerDayRecent = (recentPerfs.length - 1) / daysSinceRecentFirst;
           if (ratePerDayRecent > 0) {
             avgIntervalDays = 1 / ratePerDayRecent;
             perMonthFreq = ratePerDayRecent * 30.4375;
             perWeekFreq = ratePerDayRecent * 7;
-            basisText = `直近1年のペース（${recentPerfs.length}回 / 約${Math.round(daysSinceRecentFirst)}日）から算出`;
+            basisText = `直近1年のペース (${recentPerfs.length}回 / 約${Math.round(daysSinceRecentFirst)}日) から算出`;
           }
         }
 
@@ -3896,7 +3981,7 @@
             avgIntervalDays = 1 / ratePerDayAll;
             perMonthFreq = ratePerDayAll * 30.4375;
             perWeekFreq = ratePerDayAll * 7;
-            basisText = `全出演期間（${totalCount}回 / 約${Math.round(totalDays)}日）の平均ペースから算出`;
+            basisText = `全出演期間 (${totalCount}回 / 約${Math.round(totalDays)}日) の平均ペースから算出`;
           }
         }
       }
@@ -3907,7 +3992,6 @@
         const lastPerfDateObj = totalCount > 0 ? (parseDateToLocalMidnight(perfs[totalCount - 1].date) || todayDateObj) : todayDateObj;
         const estDaysFromLast = remainingCount * avgIntervalDays;
         const estDateObj = new Date(lastPerfDateObj.getTime() + estDaysFromLast * msPerDay);
-        // 過去日になる場合は今日から推定
         const finalEstObj = estDateObj < todayDateObj
           ? new Date(todayDateObj.getTime() + remainingCount * avgIntervalDays * msPerDay)
           : estDateObj;
@@ -3920,18 +4004,15 @@
         ? `<p class="text-xs text-slate-400 py-2">100回節目の達成記録はまだありません。</p>`
         : `<div class="space-y-1.5">` + hundredAchievements.slice().reverse().map(a => `
             <div onclick="jumpToSchedule('${escapeHtml(a.date)}', '${escapeHtml(a.id)}')"
-                 class="bg-slate-50 hover:bg-pink-50/60 border border-slate-200 hover:border-pink-300 rounded-lg p-2 cursor-pointer transition flex items-center justify-between gap-2 text-xs">
-              <div>
-                <span class="font-bold text-pink-600 mr-2">${a.milestone}回達成</span>
-                <span class="text-slate-700 font-medium">${escapeHtml(formatStageTitle(a.stageName))}</span>
-              </div>
-              <span class="font-bold text-slate-600 whitespace-nowrap">${escapeHtml(a.date)}</span>
+                 class="bg-slate-50 hover:bg-pink-50/60 border border-slate-200 hover:border-pink-300 rounded-lg p-2.5 cursor-pointer transition space-y-0.5 text-xs">
+              <div class="font-bold text-pink-600">${a.milestone}回</div>
+              <div class="text-slate-700 font-bold">${escapeHtml(formatStageTitle(a.stageName))}　${escapeHtml(a.date)}</div>
             </div>
           `).join('') + `</div>`;
 
       area.innerHTML = `
         <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-4 shadow-sm">
-          <!-- メンバー概要＆次回予測 -->
+          <!-- メンバー概要 -->
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
             <div class="flex items-center gap-2">
               <span class="text-sm font-bold text-slate-800 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(memberName)}')">${escapeHtml(memberName)}</span>
@@ -3940,38 +4021,31 @@
             <span class="bg-pink-100 text-pink-700 text-xs font-bold px-2.5 py-0.5 rounded-full">現在の出演回数: ${totalCount}回</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <div class="bg-pink-50/70 border border-pink-200 rounded-lg p-2.5">
-              <div class="text-[10px] font-bold text-pink-700 mb-0.5">次の節目（${nextMilestone}回）予測日</div>
-              <div class="text-sm font-extrabold text-slate-800">${escapeHtml(predictedDateStr)}</div>
-              <div class="text-[11px] text-pink-600 font-bold mt-0.5">あと${remainingCount}回${predictedDaysFromTodayStr ? `（${predictedDaysFromTodayStr}）` : ''}</div>
+          <!-- 次の節目達成予測日 ＆ 出演頻度 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-pink-50/70 border border-pink-200 rounded-lg p-3">
+              <div class="text-[10px] font-bold text-pink-700 mb-0.5">次の節目達成予測日</div>
+              <div class="text-base font-extrabold text-slate-800">${escapeHtml(predictedDateStr)}</div>
+              <div class="text-[11px] text-pink-600 font-bold mt-0.5">あと${remainingCount}回${predictedDaysFromTodayStr ? ` (${predictedDaysFromTodayStr})` : ''}</div>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
               <div class="text-[10px] font-bold text-slate-500 mb-0.5">出演頻度</div>
               <div class="text-xs font-bold text-slate-800">
-                ${perMonthFreq !== null ? `月 約${perMonthFreq.toFixed(1)}回（週 約${perWeekFreq.toFixed(1)}回）` : '算出不可'}
+                ${perMonthFreq !== null ? `月 約${perMonthFreq.toFixed(1)}回 (週 約${perWeekFreq.toFixed(1)}回)` : '算出不可'}
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5">
                 ${avgIntervalDays !== null ? `平均 ${avgIntervalDays.toFixed(1)}日 に1回` : '出演2回以上で算出'}
-              </div>
-            </div>
-
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
-              <div class="text-[10px] font-bold text-slate-500 mb-0.5">達成済み100回節目</div>
-              <div class="text-sm font-extrabold text-slate-800">${hundredAchievements.length}回達成</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">
-                ${hundredAchievements.length > 0 ? `最新: ${hundredAchievements[hundredAchievements.length - 1].milestone}回（${hundredAchievements[hundredAchievements.length - 1].date}）` : '100回到達前'}
               </div>
             </div>
           </div>
 
           ${basisText ? `<div class="text-[11px] text-slate-400">※ ${escapeHtml(basisText)}</div>` : ''}
 
-          <!-- 100回ごとの達成日履歴 -->
+          <!-- 節目達成日一覧 -->
           <div class="space-y-1.5 pt-1 border-t border-slate-100">
             <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-flag-checkered text-pink-500"></i> 100回ごとの達成日履歴
+              <i class="fa-solid fa-flag-checkered text-pink-500"></i> 節目達成日一覧
             </h4>
             ${achHtml}
           </div>
