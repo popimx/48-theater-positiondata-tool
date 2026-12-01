@@ -75,6 +75,10 @@
             <i class="fa-regular fa-calendar-days w-4 text-center text-pink-500"></i>
             <span>カレンダー</span>
           </button>
+          <button type="button" onclick="navigateFromMenu('milestones')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
+            <i class="fa-solid fa-medal w-4 text-center text-pink-500"></i>
+            <span>節目</span>
+          </button>
           <button type="button" onclick="navigateFromMenu('stats')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
             <i class="fa-solid fa-chart-line w-4 text-center text-pink-500"></i>
             <span>統計</span>
@@ -198,6 +202,44 @@
               <ol id="schedMonthlyRankingList" class="space-y-1 text-xs max-h-72 overflow-y-auto pr-1 divide-y divide-slate-100"></ol>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Tab: 節目 -->
+      <section id="tab-milestones" class="tab-content hidden space-y-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
+          <h2 class="text-base font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
+            <i class="fa-solid fa-medal text-pink-500"></i> 節目達成日一覧
+          </h2>
+
+          <!-- グループ絞り込み + メンバー名検索 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">グループ絞り込み</label>
+              <select id="milestoneGroupFilter" onchange="renderMilestoneTabList()" class="w-full bg-white border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-300">
+                <option value="ALL">全グループ</option>
+                <option value="AKB48">AKB48</option>
+                <option value="SKE48">SKE48</option>
+                <option value="NMB48">NMB48</option>
+                <option value="HKT48">HKT48</option>
+                <option value="NGT48">NGT48</option>
+                <option value="STU48">STU48</option>
+              </select>
+            </div>
+            <div class="relative">
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">メンバー名検索（全期間の節目を表示）</label>
+              <div class="relative">
+                <input type="text" id="milestoneMemberFilter" oninput="renderMilestoneTabList()" placeholder="メンバー名を入力"
+                       class="w-full bg-white border border-slate-300 text-xs text-slate-700 rounded-lg pl-7 pr-6 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-300">
+                <i class="fa-solid fa-user-magnifying-glass absolute left-2.5 top-2 text-slate-400 text-[11px]"></i>
+                <button type="button" onclick="clearMilestoneFilters()" title="クリア" class="absolute right-2 top-1.5 text-slate-400 hover:text-pink-600 text-xs">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="milestoneTabList" class="space-y-1.5 text-xs max-h-[60vh] overflow-y-auto pr-1"></div>
         </div>
       </section>
 
@@ -452,18 +494,6 @@
         </button>
       </div>
 
-      <!-- メンバー詳細サブタブ: 統計 / 検索 -->
-      <div class="bg-white rounded-xl p-1.5 shadow-sm border border-slate-200 grid grid-cols-2 gap-1.5 text-xs font-bold">
-        <button type="button" id="memberSubTab-stats" onclick="switchMemberSubTab('stats')" class="py-2 px-3 rounded-lg bg-pink-600 text-white shadow-sm transition flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-chart-pie"></i>
-          <span>統計</span>
-        </button>
-        <button type="button" id="memberSubTab-search" onclick="switchMemberSubTab('search')" class="py-2 px-3 rounded-lg text-slate-600 hover:bg-pink-50 hover:text-pink-600 transition flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <span>検索</span>
-        </button>
-      </div>
-
       <!-- メンバー詳細: 統計ビュー -->
       <div id="memberSubView-stats" class="space-y-4">
         <!-- 出演統計 -->
@@ -525,17 +555,17 @@
           <p class="text-[11px] text-slate-400">※休館日(劇場公演が開催されない日)を挟まずに連続している記録のみカウントします。</p>
         </div>
 
-        <!-- 月別出演推移 + グラフ -->
+        <!-- 出演推移 + グラフ(全期間=年別 / 年選択=月別12ヶ月) -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-chart-column text-pink-500"></i> 月別出演推移
+            <h3 id="memberTrendHeading" class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-chart-column text-pink-500"></i> 出演推移
             </h3>
             <select id="memberMonthlyTrendYearSelect" onchange="renderMemberMonthlyTrend()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1 focus:outline-none">
               <option value="ALL">全期間</option>
             </select>
           </div>
-          <div id="memberMonthlyTrendChart" class="w-full overflow-x-auto bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
+          <div id="memberMonthlyTrendChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
           <div id="memberMonthlyTrendList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs max-h-56 overflow-y-auto pr-1"></div>
         </div>
 
@@ -604,6 +634,9 @@
       <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn active flex-1 py-3 text-center text-xs font-semibold text-pink-600">
         <i class="fa-regular fa-calendar-days text-base block mb-0.5"></i> カレンダー
       </button>
+      <button onclick="switchTab('milestones')" id="nav-milestones" class="nav-btn flex-1 py-3 text-center text-xs font-semibold text-slate-400">
+        <i class="fa-solid fa-medal text-base block mb-0.5"></i> 節目
+      </button>
       <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex-1 py-3 text-center text-xs font-semibold text-slate-400">
         <i class="fa-solid fa-chart-line text-base block mb-0.5"></i> 統計
       </button>
@@ -631,10 +664,18 @@
         <i class="fa-solid fa-rotate-left text-base block mb-0.5"></i> 戻る
       </button>
     </div>
-    <div id="navMemberSearching" class="hidden max-w-4xl mx-auto flex justify-center py-3 bg-pink-50 text-pink-600 font-bold text-sm items-center gap-2 border-t-2 border-pink-500">
-      <i class="fa-solid fa-user-gear"></i>
-      <span>メンバー詳細表示中</span>
-      <button onclick="goHome()" class="text-xs bg-pink-600 text-white px-3 py-1 rounded ml-2 shadow-sm">戻る</button>
+    <div id="navMemberSearching" class="hidden max-w-4xl mx-auto flex justify-around items-center bg-pink-50/90 border-t-2 border-pink-500">
+      <button type="button" id="memberNavTab-stats" onclick="switchMemberSubTab('stats')" class="flex-1 py-3 text-center text-xs font-bold text-pink-600 transition flex flex-col items-center justify-center gap-0.5">
+        <i class="fa-solid fa-chart-pie text-base"></i>
+        <span>統計</span>
+      </button>
+      <button type="button" id="memberNavTab-search" onclick="switchMemberSubTab('search')" class="flex-1 py-3 text-center text-xs font-bold text-slate-500 hover:text-pink-600 transition flex flex-col items-center justify-center gap-0.5">
+        <i class="fa-solid fa-magnifying-glass text-base"></i>
+        <span>検索</span>
+      </button>
+      <button type="button" onclick="goHome()" class="py-2 px-3 mr-2 text-xs bg-pink-600 text-white rounded-lg font-bold shadow-sm hover:bg-pink-700 transition">
+        戻る
+      </button>
     </div>
   </nav>
 
@@ -850,7 +891,7 @@
         return;
       }
 
-      if (targetTab === 'stats') {
+      if (targetTab === 'stats' || targetTab === 'milestones') {
         selectedMemberName = null;
         currentStageKey = null;
         document.getElementById('mainTabsContainer').classList.remove('hidden');
@@ -858,7 +899,7 @@
         document.getElementById('navNormal').classList.remove('hidden');
         document.getElementById('navStageDetail').classList.add('hidden');
         document.getElementById('navMemberSearching').classList.add('hidden');
-        switchTab('stats');
+        switchTab(targetTab);
         return;
       }
 
@@ -1078,7 +1119,6 @@
           baseStage = mainTitle.replace(/\s+(初日|千秋楽|生誕祭|卒業公演.*)$/, '').trim();
         }
 
-        // NAMBATTLE 〜舞〜 / NAMBATTLE2 〜舞〜 の表記を統一
         baseStage = canonicalizeSpecialStageName(baseStage);
         if (isNoSuffixStage(baseStage)) {
           mainTitle = subTitle ? `${baseStage} ${subTitle}` : baseStage;
@@ -1407,6 +1447,7 @@
       if (tabName === 'forecast') autoResizeForecastTextarea();
       if (tabName === 'coapp') renderCoappMemberChips();
       if (tabName === 'stats') renderStatsTab();
+      if (tabName === 'milestones') renderMilestoneTabList();
       if (!skipHash) updateUrlHash();
     }
 
@@ -2311,6 +2352,18 @@
         const time = parseShowTimestampMs(show);
         return Number.isFinite(time) && time > 0 && time <= historyNow;
       });
+      const recent50Shows = historyShows.slice(-50);
+
+      // 直近50回でそのポジション(pIdx)に一度も出演していない (pIdx, member) のセット
+      const recent50PosMemberSet = new Set();
+      recent50Shows.forEach(show => {
+        (show.positionsArray || []).forEach((m, pIdx) => {
+          const cleanM = String(m || '').trim();
+          if (cleanM && cleanM !== '-' && cleanM !== '－') {
+            recent50PosMemberSet.add(`${pIdx}:${cleanM}`);
+          }
+        });
+      });
 
       // PairCountMap["pIdx:member|otherPIdx:otherMember"] を構築
       const PairCountMap = new Map();
@@ -2559,7 +2612,7 @@
         rawPatterns = [fallback];
       }
 
-      // PairCountMapを用いた高速スコアリング(回数重視 + 最終出演日が古い場合は減衰)
+      // スコアリング: 回数重視 + 直近50回でそのポジションに出ていない場合は回数が多くても大きく減衰
       const scoredPatterns = rawPatterns.map(pattern => {
         let scoreSum = 1.0;
         Object.entries(pattern).forEach(([pIdxStr, member]) => {
@@ -2567,14 +2620,20 @@
           if (!member || member === "-") return;
           const isExp = (initialAttendingExpMap[pIdx] || []).includes(member);
           const count = appearanceCountMap[pIdx]?.[member] || 0;
-          const posScore = isExp ? 2.0 + count * 0.6 : 0.2;
+          const notInRecent50 = recent50Shows.length > 0 && !recent50PosMemberSet.has(`${pIdx}:${member}`);
+
+          let posScore = isExp ? 2.0 + count * 0.6 : 0.2;
+          if (notInRecent50) {
+            // 回数が多くても直近50回未経験なら確率を下げる
+            posScore = Math.min(posScore * 0.25, 0.35);
+          }
+
           const lastDate = lastAppearedDateMap[pIdx]?.[member] || 0;
           let dateScore = 0;
           if (lastDate > 0) {
             const daysSince = Math.max(0, (historyNow - lastDate) / (1000 * 60 * 60 * 24));
-            // 180日半減期 + 365日以上経過で追加減衰
             const recencyFactor = Math.exp(-daysSince / 180) * (daysSince > 365 ? 0.35 : 1.0);
-            dateScore = 1.5 * recencyFactor;
+            dateScore = 1.5 * recencyFactor * (notInRecent50 ? 0.25 : 1.0);
           }
           scoreSum += posScore + dateScore;
         });
@@ -2583,17 +2642,19 @@
         for (let pIdx = 0; pIdx < stage.fixed.length; pIdx++) {
           const member = pattern[pIdx];
           if (!member || member === "-") continue;
+          const memberNotInRecent50 = recent50Shows.length > 0 && !recent50PosMemberSet.has(`${pIdx}:${member}`);
           for (let otherPIdx = pIdx + 1; otherPIdx < stage.fixed.length; otherPIdx++) {
             const otherMember = pattern[otherPIdx];
             if (!otherMember || otherMember === "-") continue;
             const pairInfo = PairCountMap.get(`${pIdx}:${member}|${otherPIdx}:${otherMember}`);
             if (pairInfo && pairInfo.count > 0) {
+              const otherNotInRecent50 = recent50Shows.length > 0 && !recent50PosMemberSet.has(`${otherPIdx}:${otherMember}`);
               const daysSincePair = pairInfo.lastTime > 0
                 ? Math.max(0, (historyNow - pairInfo.lastTime) / (1000 * 60 * 60 * 24))
                 : 9999;
-              // 回数が多いほど高く、最終共演日が1年前(365日)付近〜それ以上だと大きく確率を下げる
               const pairRecencyMultiplier = Math.exp(-daysSincePair / 240) * (daysSincePair >= 365 ? 0.2 : 1.0);
-              patternHistoryScore += pairInfo.count * 0.8 * pairRecencyMultiplier;
+              const recent50Penalty = (memberNotInRecent50 || otherNotInRecent50) ? 0.25 : 1.0;
+              patternHistoryScore += pairInfo.count * 0.8 * pairRecencyMultiplier * recent50Penalty;
             }
           }
         }
@@ -2601,7 +2662,6 @@
         return { pattern, rawScore: scoreSum };
       });
 
-      // 確率が高い順(左から1番高い順)にソートし、最大100通りまで抽出
       scoredPatterns.sort((a, b) => b.rawScore - a.rawScore);
       const totalAllPatternsCount = scoredPatterns.length;
       const topPatterns = scoredPatterns.slice(0, 100);
@@ -2612,7 +2672,6 @@
         return { pattern: p.pattern, exactPct, probability: Math.round(exactPct) };
       });
 
-      // 四捨五入合計を100%に調整しつつ、左から右へ単調非増加(降順)を維持
       let diffPct = 100 - rankedPatterns.reduce((sum, p) => sum + p.probability, 0);
       if (rankedPatterns.length > 0) {
         if (diffPct > 0) {
@@ -3181,13 +3240,13 @@
 
     function switchMemberSubTab(subTab) {
       currentMemberSubTab = subTab === 'search' ? 'search' : 'stats';
-      const statsBtn = document.getElementById('memberSubTab-stats');
-      const searchBtn = document.getElementById('memberSubTab-search');
+      const statsBtn = document.getElementById('memberNavTab-stats');
+      const searchBtn = document.getElementById('memberNavTab-search');
       const statsView = document.getElementById('memberSubView-stats');
       const searchView = document.getElementById('memberSubView-search');
 
-      const activeCls = "py-2 px-3 rounded-lg bg-pink-600 text-white shadow-sm transition flex items-center justify-center gap-1.5";
-      const inactiveCls = "py-2 px-3 rounded-lg text-slate-600 hover:bg-pink-50 hover:text-pink-600 transition flex items-center justify-center gap-1.5";
+      const activeCls = "flex-1 py-3 text-center text-xs font-bold text-pink-600 transition flex flex-col items-center justify-center gap-0.5";
+      const inactiveCls = "flex-1 py-3 text-center text-xs font-bold text-slate-500 hover:text-pink-600 transition flex flex-col items-center justify-center gap-0.5";
 
       if (statsBtn) statsBtn.className = currentMemberSubTab === 'stats' ? activeCls : inactiveCls;
       if (searchBtn) searchBtn.className = currentMemberSubTab === 'search' ? activeCls : inactiveCls;
@@ -3233,14 +3292,13 @@
       });
       memberPerfs.sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
 
-      // 1. 連続出演記録(現在): 休館日(劇場公演が存在しない日)を挟んでいたらノーカウント
+      // 1. 連続出演記録(現在): 休館日(劇場公演が存在しない日)を挟んでいても継続カウント
       const streakBox = document.getElementById('memberStreakRecordBox');
       if (streakBox) {
         if (memberPerfs.length === 0) {
           streakBox.innerHTML = `<span class="text-slate-400">-</span>`;
         } else {
           const memberGroup = getMemberGroup(memberName);
-          // 所属グループ劇場の全開催日セットを作成
           const groupTheaterDays = new Set();
           ALL_SCHEDULE_DATA.forEach(item => {
             const g = normalizeGroupName(item.theater) || item.sourceGroup;
@@ -3254,7 +3312,6 @@
           const lastDayNum = parseDateToDayNumber(lastPerf.date);
           const todayDayNum = parseDateToDayNumber(todayString);
 
-          // 最終出演日以降に劇場公演日がある場合、または連続が途切れている場合は現在の連続記録なし
           let hasLaterTheaterShow = false;
           for (const d of groupTheaterDays) {
             if (d > lastDayNum && d <= todayDayNum) {
@@ -3309,7 +3366,7 @@
         }
       }
 
-      // 2. 月別出演推移 年セレクト初期化
+      // 2. 出演推移 年セレクト初期化
       const trendYearSel = document.getElementById('memberMonthlyTrendYearSelect');
       if (trendYearSel) {
         const prevYear = trendYearSel.value || 'ALL';
@@ -3343,79 +3400,142 @@
       if (!selectedMemberName) return;
       const memberName = selectedMemberName;
       const selectedYear = document.getElementById('memberMonthlyTrendYearSelect')?.value || 'ALL';
+      const headingEl = document.getElementById('memberTrendHeading');
       const chartBox = document.getElementById('memberMonthlyTrendChart');
       const listBox = document.getElementById('memberMonthlyTrendList');
       if (!chartBox || !listBox) return;
 
       const perfs = ALL_SCHEDULE_DATA.filter(item => {
         const hit = (item.membersArray && item.membersArray.includes(memberName)) || (item.positionsArray && item.positionsArray.includes(memberName));
-        if (!hit || !item.date) return false;
-        if (selectedYear !== 'ALL' && !item.date.startsWith(`${selectedYear}/`)) return false;
-        return true;
+        return hit && item.date;
       });
 
-      const monthMap = new Map();
-      perfs.forEach(item => {
-        const parts = item.date.split('/');
-        if (parts.length >= 2) {
-          const ym = `${parts[0]}/${parts[1].padStart(2, '0')}`;
-          monthMap.set(ym, (monthMap.get(ym) || 0) + 1);
+      if (selectedYear === 'ALL') {
+        // 全期間選択時: 年ごとの出演回数
+        if (headingEl) {
+          headingEl.innerHTML = `<i class="fa-solid fa-chart-column text-pink-500"></i> 年別出演推移`;
         }
-      });
 
-      const sortedMonths = Array.from(monthMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+        const yearMap = new Map();
+        perfs.forEach(item => {
+          const y = item.date.split('/')[0];
+          if (y) yearMap.set(y, (yearMap.get(y) || 0) + 1);
+        });
+        const sortedYears = Array.from(yearMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
 
-      if (sortedMonths.length === 0) {
-        chartBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">該当する月別出演データがありません。</p>`;
-        listBox.innerHTML = '';
-        return;
-      }
+        if (sortedYears.length === 0) {
+          chartBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">該当する年別出演データがありません。</p>`;
+          listBox.innerHTML = '';
+          return;
+        }
 
-      const maxCount = Math.max(...sortedMonths.map(([, c]) => c), 1);
-      const barWidth = 28;
-      const gap = 10;
-      const leftPad = 26;
-      const rightPad = 12;
-      const topPad = 18;
-      const bottomPad = 36;
-      const plotHeight = 110;
-      const svgWidth = Math.max(280, leftPad + rightPad + sortedMonths.length * (barWidth + gap));
-      const svgHeight = topPad + plotHeight + bottomPad;
+        const maxCount = Math.max(...sortedYears.map(([, c]) => c), 1);
+        const barWidth = 24;
+        const gap = 8;
+        const leftPad = 26;
+        const rightPad = 10;
+        const topPad = 18;
+        const bottomPad = 32;
+        const plotHeight = 110;
+        const svgWidth = Math.max(280, leftPad + rightPad + sortedYears.length * (barWidth + gap));
+        const svgHeight = topPad + plotHeight + bottomPad;
 
-      let barsSvg = '';
-      sortedMonths.forEach(([ym, cnt], idx) => {
-        const x = leftPad + idx * (barWidth + gap);
-        const h = Math.round((cnt / maxCount) * plotHeight);
-        const y = topPad + (plotHeight - h);
-        const labelShort = `${ym.slice(2, 4)}/${ym.slice(5, 7)}`;
-        barsSvg += `
-          <g>
-            <text x="${x + barWidth / 2}" y="${Math.max(10, y - 4)}" text-anchor="middle" font-size="9" font-weight="bold" fill="#db2777">${cnt}</text>
-            <rect x="${x}" y="${y}" width="${barWidth}" height="${Math.max(2, h)}" rx="4" fill="#ec4899"></rect>
-            <text x="${x + barWidth / 2}" y="${topPad + plotHeight + 13}" text-anchor="middle" font-size="8.5" fill="#475569">${escapeHtml(labelShort)}</text>
-          </g>
-        `;
-      });
+        let barsSvg = '';
+        sortedYears.forEach(([yStr, cnt], idx) => {
+          const x = leftPad + idx * (barWidth + gap);
+          const h = Math.round((cnt / maxCount) * plotHeight);
+          const y = topPad + (plotHeight - h);
+          barsSvg += `
+            <g>
+              <text x="${x + barWidth / 2}" y="${Math.max(10, y - 4)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#db2777">${cnt}</text>
+              <rect x="${x}" y="${y}" width="${barWidth}" height="${Math.max(2, h)}" rx="4" fill="#ec4899"></rect>
+              <text x="${x + barWidth / 2}" y="${topPad + plotHeight + 13}" text-anchor="middle" font-size="8" fill="#475569">${escapeHtml(yStr.slice(-2))}年</text>
+            </g>
+          `;
+        });
 
-      chartBox.innerHTML = `
-        <svg width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" class="block mx-auto">
-          <line x1="${leftPad - 4}" y1="${topPad + plotHeight}" x2="${svgWidth - rightPad}" y2="${topPad + plotHeight}" stroke="#cbd5e1" stroke-width="1"></line>
-          <text x="${leftPad - 8}" y="${topPad + 6}" text-anchor="end" font-size="9" fill="#94a3b8">${maxCount}</text>
-          <text x="${leftPad - 8}" y="${topPad + plotHeight}" text-anchor="end" font-size="9" fill="#94a3b8">0</text>
-          ${barsSvg}
-        </svg>
-      `;
-
-      const descMonths = [...sortedMonths].reverse();
-      listBox.innerHTML = descMonths.map(([ym, cnt]) => {
-        const [yStr, mStr] = ym.split('/');
-        return `
-          <div class="bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5 flex justify-between items-center">
-            <span class="font-bold text-slate-700">${yStr}年${parseInt(mStr, 10)}月</span>
-            <span class="font-bold text-pink-600">${cnt}回</span>
+        chartBox.innerHTML = `
+          <div class="w-full overflow-x-auto">
+            <svg width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" class="block mx-auto">
+              <line x1="${leftPad - 4}" y1="${topPad + plotHeight}" x2="${svgWidth - rightPad}" y2="${topPad + plotHeight}" stroke="#cbd5e1" stroke-width="1"></line>
+              <text x="${leftPad - 8}" y="${topPad + 6}" text-anchor="end" font-size="9" fill="#94a3b8">${maxCount}</text>
+              <text x="${leftPad - 8}" y="${topPad + plotHeight}" text-anchor="end" font-size="9" fill="#94a3b8">0</text>
+              ${barsSvg}
+            </svg>
           </div>
         `;
-      }).join('');
+
+        const descYears = [...sortedYears].reverse();
+        listBox.innerHTML = descYears.map(([yStr, cnt]) => `
+          <div class="bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5 flex justify-between items-center">
+            <span class="font-bold text-slate-700">${escapeHtml(yStr)}年</span>
+            <span class="font-bold text-pink-600">${cnt}回</span>
+          </div>
+        `).join('');
+      } else {
+        // 年選択時: 1月〜12月の12ヶ月分を横スクロールなしで収まるサイズで表示
+        if (headingEl) {
+          headingEl.innerHTML = `<i class="fa-solid fa-chart-column text-pink-500"></i> ${escapeHtml(selectedYear)}年 月別出演推移`;
+        }
+
+        const monthCounts = Array(12).fill(0);
+        perfs.forEach(item => {
+          if (item.date.startsWith(`${selectedYear}/`)) {
+            const parts = item.date.split('/');
+            const mIdx = parseInt(parts[1], 10) - 1;
+            if (mIdx >= 0 && mIdx < 12) {
+              monthCounts[mIdx] += 1;
+            }
+          }
+        });
+
+        const maxCount = Math.max(...monthCounts, 1);
+        const svgWidth = 340;
+        const leftPad = 24;
+        const rightPad = 8;
+        const topPad = 18;
+        const bottomPad = 26;
+        const plotHeight = 105;
+        const svgHeight = topPad + plotHeight + bottomPad;
+        const slotWidth = (svgWidth - leftPad - rightPad) / 12;
+        const barWidth = Math.max(12, Math.floor(slotWidth * 0.62));
+
+        let barsSvg = '';
+        for (let m = 0; m < 12; m++) {
+          const cnt = monthCounts[m];
+          const cx = leftPad + m * slotWidth + slotWidth / 2;
+          const x = cx - barWidth / 2;
+          const h = Math.round((cnt / maxCount) * plotHeight);
+          const y = topPad + (plotHeight - h);
+          barsSvg += `
+            <g>
+              <text x="${cx}" y="${Math.max(10, y - 4)}" text-anchor="middle" font-size="8" font-weight="bold" fill="#db2777">${cnt}</text>
+              <rect x="${x}" y="${y}" width="${barWidth}" height="${Math.max(2, h)}" rx="3" fill="#ec4899"></rect>
+              <text x="${cx}" y="${topPad + plotHeight + 13}" text-anchor="middle" font-size="8" fill="#475569">${m + 1}月</text>
+            </g>
+          `;
+        }
+
+        chartBox.innerHTML = `
+          <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto block">
+            <line x1="${leftPad - 3}" y1="${topPad + plotHeight}" x2="${svgWidth - rightPad}" y2="${topPad + plotHeight}" stroke="#cbd5e1" stroke-width="1"></line>
+            <text x="${leftPad - 6}" y="${topPad + 6}" text-anchor="end" font-size="8.5" fill="#94a3b8">${maxCount}</text>
+            <text x="${leftPad - 6}" y="${topPad + plotHeight}" text-anchor="end" font-size="8.5" fill="#94a3b8">0</text>
+            ${barsSvg}
+          </svg>
+        `;
+
+        listBox.innerHTML = Array.from({ length: 12 }, (_, idx) => {
+          const mNum = idx + 1;
+          const cnt = monthCounts[idx];
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5 flex justify-between items-center">
+              <span class="font-bold text-slate-700">${escapeHtml(selectedYear)}年${mNum}月</span>
+              <span class="font-bold text-pink-600">${cnt}回</span>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function onMemberFirstLastStageChange() {
@@ -3471,7 +3591,6 @@
 
       ALL_SCHEDULE_DATA.forEach(item => {
         if (item.baseStageName !== stageKey) return;
-        // 1件でもポジションが登録されている公演限定
         if (!item.hasValidPositions || !Array.isArray(item.positionsArray)) return;
         const pIdx = item.positionsArray.indexOf(memberName);
         if (pIdx === -1) return;
@@ -3590,7 +3709,6 @@
 
       renderMemberRankings();
 
-      // 選択中の期間(通算 または 選択年)の 1〜N回 でナンバリングして表示
       const historyList = document.getElementById('memberShowsHistoryList');
       historyList.innerHTML = '';
       const chronoPerfs = [...filteredPerfs].sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
@@ -3801,17 +3919,20 @@
       });
     }
 
-    function renderMilestoneList() {
-      const container = document.getElementById('milestoneList');
-      container.innerHTML = '';
+    function getMilestoneAchievements({ filterByOneYear = true, groupFilter = 'ALL', memberQuery = '' } = {}) {
       const allUnique = getAllUniqueMembers();
       const todayObj = new Date(todayString);
       const oneYearAgoObj = new Date(todayObj);
       oneYearAgoObj.setFullYear(todayObj.getFullYear() - 1);
+      const q = String(memberQuery || '').trim().toLowerCase();
 
-      let achievements = [];
+      const achievements = [];
 
       allUnique.forEach(m => {
+        if (q && !m.toLowerCase().includes(q)) return;
+        const memberGroup = getMemberGroup(m);
+        if (groupFilter !== 'ALL' && memberGroup !== groupFilter) return;
+
         const perfs = ALL_SCHEDULE_DATA.filter(item => (item.membersArray && item.membersArray.includes(m)) || (item.positionsArray && item.positionsArray.includes(m)));
         perfs.sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
 
@@ -3819,9 +3940,10 @@
           const perfNum = index + 1;
           if (perfNum % 100 === 0) {
             const perfDate = new Date(item.date.replace(/\//g, '-'));
-            if (perfDate >= oneYearAgoObj && perfDate <= todayObj) {
+            if (!filterByOneYear || (perfDate >= oneYearAgoObj && perfDate <= todayObj)) {
               achievements.push({
                 name: m,
+                group: memberGroup,
                 milestone: perfNum,
                 date: item.date,
                 stageName: item.baseStageName,
@@ -3834,26 +3956,71 @@
       });
 
       achievements.sort((a, b) => b.dateObj - a.dateObj);
+      return achievements;
+    }
 
+    function buildMilestoneRowElement(ach) {
+      const stageDisplayTitle = formatStageTitle(ach.stageName);
+      const div = document.createElement('div');
+      div.className = "bg-white p-2 rounded border border-slate-200 cursor-pointer hover:border-pink-300 transition space-y-0.5";
+      div.onclick = () => jumpToSchedule(ach.date, ach.id);
+      div.innerHTML = `
+        <div class="font-bold text-slate-800 flex justify-between">
+          <span class="cursor-pointer hover:text-pink-600" onclick="event.stopPropagation(); openMemberDetail('${escapeHtml(ach.name)}')">${escapeHtml(ach.name)}　${ach.milestone}回達成</span>
+          <span class="text-pink-600 text-[10px]">${ach.date}</span>
+        </div>
+        <div class="text-[10px] text-slate-500">${escapeHtml(stageDisplayTitle)}</div>
+      `;
+      return div;
+    }
+
+    function renderMilestoneList() {
+      const container = document.getElementById('milestoneList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const achievements = getMilestoneAchievements({ filterByOneYear: true });
       if (achievements.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">過去1年間に節目を達成した記録はありません。</p>`;
         return;
       }
 
-      achievements.forEach(ach => {
-        const stageDisplayTitle = formatStageTitle(ach.stageName);
-        const div = document.createElement('div');
-        div.className = "bg-white p-2 rounded border border-slate-200 cursor-pointer hover:border-pink-300 transition space-y-0.5";
-        div.onclick = () => jumpToSchedule(ach.date, ach.id);
-        div.innerHTML = `
-          <div class="font-bold text-slate-800 flex justify-between">
-            <span class="cursor-pointer hover:text-pink-600" onclick="event.stopPropagation(); openMemberDetail('${escapeHtml(ach.name)}')">${escapeHtml(ach.name)}　${ach.milestone}回達成</span>
-            <span class="text-pink-600 text-[10px]">${ach.date}</span>
-          </div>
-          <div class="text-[10px] text-slate-500">${escapeHtml(stageDisplayTitle)}</div>
-        `;
-        container.appendChild(div);
+      achievements.forEach(ach => container.appendChild(buildMilestoneRowElement(ach)));
+    }
+
+    function clearMilestoneFilters() {
+      const gSel = document.getElementById('milestoneGroupFilter');
+      const mInp = document.getElementById('milestoneMemberFilter');
+      if (gSel) gSel.value = 'ALL';
+      if (mInp) mInp.value = '';
+      renderMilestoneTabList();
+    }
+
+    function renderMilestoneTabList() {
+      const container = document.getElementById('milestoneTabList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const groupFilter = document.getElementById('milestoneGroupFilter')?.value || 'ALL';
+      const memberQuery = (document.getElementById('milestoneMemberFilter')?.value || '').trim();
+      const hasMemberQuery = memberQuery.length > 0;
+
+      // メンバー名検索時は全期間、未検索時は過去1年間
+      const achievements = getMilestoneAchievements({
+        filterByOneYear: !hasMemberQuery,
+        groupFilter,
+        memberQuery
       });
+
+      if (achievements.length === 0) {
+        const msg = hasMemberQuery
+          ? "該当するメンバーの節目達成記録はありません。"
+          : "過去1年間に節目を達成した記録はありません。";
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">${msg}</p>`;
+        return;
+      }
+
+      achievements.forEach(ach => container.appendChild(buildMilestoneRowElement(ach)));
     }
 
     function renderStatsStageDropdown() {
