@@ -75,6 +75,10 @@
             <i class="fa-regular fa-calendar-days w-4 text-center text-pink-500"></i>
             <span>カレンダー</span>
           </button>
+          <button type="button" onclick="navigateFromMenu('milestones')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
+            <i class="fa-solid fa-medal w-4 text-center text-pink-500"></i>
+            <span>節目</span>
+          </button>
           <button type="button" onclick="navigateFromMenu('stats')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
             <i class="fa-solid fa-chart-line w-4 text-center text-pink-500"></i>
             <span>統計</span>
@@ -196,6 +200,71 @@
                 </div>
               </div>
               <ol id="schedMonthlyRankingList" class="space-y-1 text-xs max-h-72 overflow-y-auto pr-1 divide-y divide-slate-100"></ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 節目: 節目達成日一覧（1年以内・スクロールなし・グループ絞り込み）＆ メンバー別100回ごとの達成日・頻度予測 -->
+      <section id="tab-milestones" class="tab-content hidden space-y-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-5">
+          <h2 class="text-base font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
+            <i class="fa-solid fa-medal text-pink-500"></i> 節目（100回ごと）
+          </h2>
+
+          <!-- 1. 1年以内の節目達成日一覧（スクロールなし・グループ絞り込みあり） -->
+          <div class="space-y-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-calendar-check text-pink-500"></i> 節目達成日一覧（直近1年以内）
+              </h3>
+              <span id="milestoneOneYearCountBadge" class="text-[11px] font-bold bg-pink-100 text-pink-700 px-2.5 py-0.5 rounded-full self-start sm:self-auto">0件</span>
+            </div>
+
+            <!-- グループ絞り込みボタン -->
+            <div id="milestoneGroupFilterBar" class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setMilestoneGroupFilter('ALL')" data-ms-group="ALL" class="ms-group-btn bg-slate-800 text-white text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap">全グループ</button>
+              <button type="button" onclick="setMilestoneGroupFilter('AKB48')" data-ms-group="AKB48" class="ms-group-btn bg-white text-slate-600 border border-slate-200 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap hover:bg-slate-100">AKB48</button>
+              <button type="button" onclick="setMilestoneGroupFilter('SKE48')" data-ms-group="SKE48" class="ms-group-btn bg-white text-slate-600 border border-slate-200 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap hover:bg-slate-100">SKE48</button>
+              <button type="button" onclick="setMilestoneGroupFilter('NMB48')" data-ms-group="NMB48" class="ms-group-btn bg-white text-slate-600 border border-slate-200 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap hover:bg-slate-100">NMB48</button>
+              <button type="button" onclick="setMilestoneGroupFilter('HKT48')" data-ms-group="HKT48" class="ms-group-btn bg-white text-slate-600 border border-slate-200 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap hover:bg-slate-100">HKT48</button>
+              <button type="button" onclick="setMilestoneGroupFilter('NGT48')" data-ms-group="NGT48" class="ms-group-btn bg-white text-slate-600 border border-slate-200 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap hover:bg-slate-100">NGT48</button>
+              <button type="button" onclick="setMilestoneGroupFilter('STU48')" data-ms-group="STU48" class="ms-group-btn bg-white text-slate-600 border border-slate-200 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap hover:bg-slate-100">STU48</button>
+            </div>
+
+            <!-- スクロールなし一覧 -->
+            <div id="milestoneList" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <!-- 2. メンバー検索：100回ごとの達成日・出演回数・出演頻度から次の達成日予測 -->
+          <div class="space-y-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass-chart text-pink-500"></i> メンバー別 100回達成日 ＆ 次の達成日予測
+            </h3>
+            <p class="text-[11px] text-slate-500">メンバー名を検索すると、100回ごとの達成日履歴・現在の出演回数・出演頻度から次の100回節目の達成日を予測します。</p>
+
+            <div class="relative flex gap-2">
+              <div class="relative flex-1">
+                <input type="text" id="milestoneMemberSearchInput"
+                       oninput="onMilestoneMemberSearchInput(this.value)"
+                       onkeydown="if(event.key==='Enter'){runMilestoneMemberSearch();}"
+                       placeholder="メンバー名を入力（例: 小栗有以、倉野尾成美...）"
+                       class="w-full pl-8 pr-7 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-300">
+                <i class="fa-solid fa-user absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+                <button type="button" onclick="clearMilestoneMemberSearch()" title="クリア" class="absolute right-2 top-2 text-slate-400 hover:text-pink-600 text-xs">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div id="milestoneMemberSuggest" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-30 max-h-56 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+              </div>
+              <button type="button" onclick="runMilestoneMemberSearch()" class="bg-pink-600 hover:bg-pink-700 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition whitespace-nowrap">
+                予測・検索
+              </button>
+            </div>
+
+            <div id="milestoneMemberPredictionArea" class="pt-1">
+              <p class="text-xs text-slate-400 text-center py-4 bg-white rounded-lg border border-dashed border-slate-200">
+                メンバー名を入力して検索すると、100回ごとの達成日と次回達成日予測が表示されます。
+              </p>
             </div>
           </div>
         </div>
@@ -413,12 +482,6 @@
             <div id="countdownList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
           </div>
 
-          <!-- 節目達成日一覧 -->
-          <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <h4 class="text-xs font-bold text-slate-700"><i class="fa-solid fa-medal text-pink-500 mr-1"></i> 節目達成日一覧</h4>
-            <div id="milestoneList" class="space-y-1.5 text-xs max-h-48 overflow-y-auto pr-1"></div>
-          </div>
-
           <!-- 演目別出演回数ランキング -->
           <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
             <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1">
@@ -452,49 +515,82 @@
         </button>
       </div>
 
-      <!-- 出演統計 -->
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
-        <div class="flex items-center justify-between border-b pb-2">
-          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-chart-pie text-pink-500"></i> 出演統計
-          </h3>
-          <span id="totalPerfBadge" class="bg-pink-100 text-pink-700 text-xs font-bold px-3 py-1 rounded-full">総出演回数: 0回</span>
-        </div>
-
-        <div>
-          <h4 class="text-xs font-bold text-slate-500 mb-2">演目ごとの出演回数</h4>
-          <ul id="showsBreakdownList" class="space-y-2 text-xs"></ul>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
-        <div>
-          <h3 class="text-sm font-bold text-slate-800 border-b pb-2 mb-2 flex items-center gap-2">
-            <i class="fa-solid fa-calendar text-pink-500"></i> 年別出演回数
-          </h3>
-          <div id="yearlyBreakdownList" class="flex flex-wrap gap-2 text-xs"></div>
-        </div>
-        <div>
-          <div class="flex justify-between items-center border-b pb-2 mb-2">
-            <h3 id="rankingSectionTitle" class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-trophy text-pink-500"></i> 出演回数ランキング
+      <!-- メンバー詳細：統計ビュー -->
+      <div id="memberStatsView" class="space-y-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b pb-2">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-pink-500"></i> 出演統計
             </h3>
+            <span id="totalPerfBadge" class="bg-pink-100 text-pink-700 text-xs font-bold px-3 py-1 rounded-full">総出演回数: 0回</span>
           </div>
-          <ol id="memberRankingList" class="space-y-1 text-xs divide-y divide-slate-100"></ol>
+
+          <div>
+            <h4 class="text-xs font-bold text-slate-500 mb-2">演目ごとの出演回数</h4>
+            <ul id="showsBreakdownList" class="space-y-2 text-xs"></ul>
+          </div>
         </div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-800 border-b pb-2 mb-2 flex items-center gap-2">
-            <i class="fa-solid fa-users text-pink-500"></i> 共演回数ランキング
+
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-2 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-calendar text-pink-500"></i> 年別出演回数
+            </h3>
+            <div id="yearlyBreakdownList" class="flex flex-wrap gap-2 text-xs"></div>
+          </div>
+          <div>
+            <div class="flex justify-between items-center border-b pb-2 mb-2">
+              <h3 id="rankingSectionTitle" class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-trophy text-pink-500"></i> 出演回数ランキング
+              </h3>
+            </div>
+            <ol id="memberRankingList" class="space-y-1 text-xs divide-y divide-slate-100"></ol>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-2 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-users text-pink-500"></i> 共演回数ランキング
+            </h3>
+            <ol id="coappearanceTopList" class="space-y-1 text-xs divide-y divide-slate-100"></ol>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <h3 class="text-sm font-bold text-slate-800 border-b pb-2 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-pink-500"></i> 出演履歴
           </h3>
-          <ol id="coappearanceTopList" class="space-y-1 text-xs divide-y divide-slate-100"></ol>
+          <div id="memberShowsHistoryList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
         </div>
       </div>
 
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-        <h3 class="text-sm font-bold text-slate-800 border-b pb-2 mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-list-check text-pink-500"></i> 出演履歴
-        </h3>
-        <div id="memberShowsHistoryList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+      <!-- メンバー詳細：検索ビュー（最後にその公演/ポジションに出たのはいつか） -->
+      <div id="memberSearchView" class="hidden space-y-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
+          <div class="border-b pb-2">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-pink-500"></i> 最終出演検索（公演別・ポジション別）
+            </h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">統計よりも詳しく、各公演・各ポジションに最後に出演した日付を確認できます。</p>
+          </div>
+
+          <!-- 絞り込みコントロール -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">演目で絞り込み</label>
+              <select id="memberLastStageSelect" onchange="onMemberLastStageChange()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-300">
+                <option value="">すべての出演演目</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">ポジションで絞り込み</label>
+              <select id="memberLastPosSelect" onchange="renderMemberLastSearch()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-300">
+                <option value="">すべてのポジション</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 検索結果表示エリア -->
+          <div id="memberLastSearchResults" class="space-y-4"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -526,14 +622,20 @@
 
   <!-- Bottom Navigation -->
   <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-lg z-50">
+    <!-- メインタブ：カレンダー・節目・統計 -->
     <div id="navNormal" class="max-w-4xl mx-auto flex justify-around">
       <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn active flex-1 py-3 text-center text-xs font-semibold text-pink-600">
         <i class="fa-regular fa-calendar-days text-base block mb-0.5"></i> カレンダー
+      </button>
+      <button onclick="switchTab('milestones')" id="nav-milestones" class="nav-btn flex-1 py-3 text-center text-xs font-semibold text-slate-400">
+        <i class="fa-solid fa-medal text-base block mb-0.5"></i> 節目
       </button>
       <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex-1 py-3 text-center text-xs font-semibold text-slate-400">
         <i class="fa-solid fa-chart-line text-base block mb-0.5"></i> 統計
       </button>
     </div>
+
+    <!-- 演目詳細ナビ -->
     <div id="navStageDetail" class="hidden max-w-4xl mx-auto flex justify-around">
       <button onclick="switchTab('positions')" id="nav-positions" class="nav-btn-stage flex-1 py-3 text-center text-xs font-semibold text-slate-400 transition hover:bg-pink-50">
         <i class="fa-solid fa-users-rectangle text-base block mb-0.5"></i> 一覧表
@@ -557,10 +659,15 @@
         <i class="fa-solid fa-rotate-left text-base block mb-0.5"></i> 戻る
       </button>
     </div>
-    <div id="navMemberSearching" class="hidden max-w-4xl mx-auto flex justify-center py-3 bg-pink-50 text-pink-600 font-bold text-sm items-center gap-2 border-t-2 border-pink-500">
-      <i class="fa-solid fa-user-gear"></i>
-      <span>メンバー詳細表示中</span>
-      <button onclick="goHome()" class="text-xs bg-pink-600 text-white px-3 py-1 rounded ml-2 shadow-sm">戻る</button>
+
+    <!-- メンバー詳細ナビ：統計 と 検索 -->
+    <div id="navMemberSearching" class="hidden max-w-4xl mx-auto flex justify-around">
+      <button type="button" onclick="switchMemberSubTab('stats')" id="member-subnav-stats" class="member-subnav-btn flex-1 py-3 text-center text-xs font-bold text-pink-600 border-t-[3px] border-pink-500 transition hover:bg-pink-50">
+        <i class="fa-solid fa-chart-pie text-base block mb-0.5"></i> 統計
+      </button>
+      <button type="button" onclick="switchMemberSubTab('search')" id="member-subnav-search" class="member-subnav-btn flex-1 py-3 text-center text-xs font-bold text-slate-400 transition hover:bg-pink-50">
+        <i class="fa-solid fa-magnifying-glass text-base block mb-0.5"></i> 検索
+      </button>
     </div>
   </nav>
 
@@ -643,6 +750,7 @@
     let currentStageKey = null;
     let currentScheduleFilter = "ALL";
     let selectedMemberName = null;
+    let currentMemberSubTab = 'stats';
     let currentSelectedMemberYear = 'ALL';
     let showAllAppearanceRanking = false;
     let showAllCoappearanceRanking = false;
@@ -652,6 +760,8 @@
     let perfTableMode = 'circle';
     let selectedCoappMembers = new Set();
     let isRestoringHash = false;
+    let currentMilestoneGroupFilter = 'ALL';
+    let activeMilestoneSearchMember = '';
 
     // 予想用の固定・除外状態
     let forecastLockedPositions = {}; // { posIdx: memberName }
@@ -722,6 +832,11 @@
         if (suggestBox && !suggestBox.contains(e.target) && e.target !== searchInput) {
           suggestBox.classList.add('hidden');
         }
+        const msSuggest = document.getElementById('milestoneMemberSuggest');
+        const msInput = document.getElementById('milestoneMemberSearchInput');
+        if (msSuggest && !msSuggest.contains(e.target) && e.target !== msInput) {
+          msSuggest.classList.add('hidden');
+        }
         const menuDropdown = document.getElementById('headerMenuDropdown');
         const menuBtn = document.getElementById('headerMenuBtn');
         if (menuDropdown && menuBtn && !menuDropdown.contains(e.target) && !menuBtn.contains(e.target)) {
@@ -775,7 +890,7 @@
         return;
       }
 
-      if (targetTab === 'stats') {
+      if (targetTab === 'milestones' || targetTab === 'stats') {
         selectedMemberName = null;
         currentStageKey = null;
         document.getElementById('mainTabsContainer').classList.remove('hidden');
@@ -783,7 +898,7 @@
         document.getElementById('navNormal').classList.remove('hidden');
         document.getElementById('navStageDetail').classList.add('hidden');
         document.getElementById('navMemberSearching').classList.add('hidden');
-        switchTab('stats');
+        switchTab(targetTab);
         return;
       }
 
@@ -843,6 +958,9 @@
       const params = new URLSearchParams();
       if (selectedMemberName) {
         params.set('member', selectedMemberName);
+        if (currentMemberSubTab && currentMemberSubTab !== 'stats') {
+          params.set('msub', currentMemberSubTab);
+        }
       } else if (currentStageKey) {
         params.set('stage', currentStageKey);
         const activeStageTab = document.querySelector('.tab-content:not(.hidden)');
@@ -876,8 +994,10 @@
         const params = new URLSearchParams(raw);
         if (params.has('member')) {
           const m = params.get('member');
+          const msub = params.get('msub') || 'stats';
           if (SCHEDULE_DATA.length === 0) await onDateChange(true);
           openMemberDetail(m, true);
+          if (msub === 'search') switchMemberSubTab('search', true);
         } else if (params.has('stage')) {
           const st = params.get('stage');
           const tab = params.get('tab') || 'positions';
@@ -971,7 +1091,6 @@
       generateGlobalStageDatabase();
     }
 
-    // NMB48 NAMBATTLE 〜舞〜 / NMB48 NAMBATTLE2 〜舞〜 の表記統一用正規化
     function canonicalizeSpecialStageName(name) {
       const str = String(name || "").trim();
       const normalized = str.replace(/\s*公演$/, "").replace(/[~～]/g, "〜").replace(/\s+/g, " ");
@@ -1003,7 +1122,6 @@
           baseStage = mainTitle.replace(/\s+(初日|千秋楽|生誕祭|卒業公演.*)$/, '').trim();
         }
 
-        // NAMBATTLE 〜舞〜 / NAMBATTLE2 〜舞〜 の表記を統一
         baseStage = canonicalizeSpecialStageName(baseStage);
         if (isNoSuffixStage(baseStage)) {
           mainTitle = subTitle ? `${baseStage} ${subTitle}` : baseStage;
@@ -1041,7 +1159,6 @@
       return trimmed.includes("「") ? `${trimmed}公演` : `「${trimmed}」公演`;
     }
 
-    // 月間カレンダー用の短縮演目名整形
     function formatMonthlyShortStageName(rawStageName) {
       if (!rawStageName) return "";
       let s = String(rawStageName).trim();
@@ -1331,6 +1448,7 @@
       }
       if (tabName === 'forecast') autoResizeForecastTextarea();
       if (tabName === 'coapp') renderCoappMemberChips();
+      if (tabName === 'milestones') renderMilestonesTab();
       if (tabName === 'stats') renderStatsTab();
       if (!skipHash) updateUrlHash();
     }
@@ -3025,6 +3143,7 @@
     function openMemberDetail(memberName, skipHash = false) {
       selectedMemberName = memberName;
       currentStageKey = null;
+      currentMemberSubTab = 'stats';
       document.getElementById('mainTabsContainer').classList.add('hidden');
       document.getElementById('memberDetailContainer').classList.remove('hidden');
       document.getElementById('navNormal').classList.add('hidden');
@@ -3038,7 +3157,260 @@
       showAllCoappearanceRanking = false;
 
       renderMemberDetail();
+      populateMemberLastSearchFilters();
+      renderMemberLastSearch();
+      switchMemberSubTab('stats', true);
       if (!skipHash) updateUrlHash();
+    }
+
+    function switchMemberSubTab(subTab, skipHash = false) {
+      currentMemberSubTab = subTab;
+      const statsView = document.getElementById('memberStatsView');
+      const searchView = document.getElementById('memberSearchView');
+      const statsBtn = document.getElementById('member-subnav-stats');
+      const searchBtn = document.getElementById('member-subnav-search');
+
+      if (statsView) statsView.classList.toggle('hidden', subTab !== 'stats');
+      if (searchView) searchView.classList.toggle('hidden', subTab !== 'search');
+
+      if (statsBtn) {
+        if (subTab === 'stats') {
+          statsBtn.className = "member-subnav-btn flex-1 py-3 text-center text-xs font-bold text-pink-600 border-t-[3px] border-pink-500 transition hover:bg-pink-50";
+        } else {
+          statsBtn.className = "member-subnav-btn flex-1 py-3 text-center text-xs font-bold text-slate-400 transition hover:bg-pink-50";
+        }
+      }
+
+      if (searchBtn) {
+        if (subTab === 'search') {
+          searchBtn.className = "member-subnav-btn flex-1 py-3 text-center text-xs font-bold text-pink-600 border-t-[3px] border-pink-500 transition hover:bg-pink-50";
+        } else {
+          searchBtn.className = "member-subnav-btn flex-1 py-3 text-center text-xs font-bold text-slate-400 transition hover:bg-pink-50";
+        }
+      }
+
+      if (subTab === 'search') {
+        renderMemberLastSearch();
+      }
+      if (!skipHash) updateUrlHash();
+    }
+
+    function getMemberChronologicalPerfs(memberName) {
+      return ALL_SCHEDULE_DATA
+        .filter(item => (item.membersArray && item.membersArray.includes(memberName)) || (item.positionsArray && item.positionsArray.includes(memberName)))
+        .sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
+    }
+
+    function parseDateToLocalMidnight(dateStr) {
+      if (!dateStr) return null;
+      const parts = String(dateStr).replace(/-/g, '/').split('/');
+      if (parts.length < 3) return null;
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10) - 1;
+      const d = parseInt(parts[2], 10);
+      const dt = new Date(y, m, d);
+      return Number.isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function formatDateSlash(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}/${m}/${d}`;
+    }
+
+    function diffDaysFromToday(dateStr) {
+      const target = parseDateToLocalMidnight(dateStr);
+      const base = parseDateToLocalMidnight(todayString) || new Date();
+      if (!target) return null;
+      const msPerDay = 1000 * 60 * 60 * 24;
+      return Math.round((base - target) / msPerDay);
+    }
+
+    function populateMemberLastSearchFilters() {
+      if (!selectedMemberName) return;
+      const perfs = getMemberChronologicalPerfs(selectedMemberName);
+      const stageSel = document.getElementById('memberLastStageSelect');
+      const posSel = document.getElementById('memberLastPosSelect');
+      if (!stageSel || !posSel) return;
+
+      const stageSet = new Set();
+      perfs.forEach(item => {
+        if (item.baseStageName) stageSet.add(item.baseStageName);
+      });
+
+      stageSel.innerHTML = '<option value="">すべての出演演目</option>';
+      Array.from(stageSet).forEach(st => {
+        stageSel.appendChild(new Option(formatStageTitle(st), st));
+      });
+
+      populateMemberLastPosDropdown('');
+    }
+
+    function populateMemberLastPosDropdown(stageFilter) {
+      if (!selectedMemberName) return;
+      const posSel = document.getElementById('memberLastPosSelect');
+      if (!posSel) return;
+      const perfs = getMemberChronologicalPerfs(selectedMemberName);
+      const posSet = new Set();
+
+      perfs.forEach(item => {
+        if (stageFilter && item.baseStageName !== stageFilter) return;
+        const stageObj = GLOBAL_STAGE_DATABASE[item.baseStageName] || STAGE_DATABASE[item.baseStageName];
+        if (item.positionsArray && item.positionsArray.length > 0) {
+          const pIdx = item.positionsArray.indexOf(selectedMemberName);
+          if (pIdx !== -1) {
+            const posName = (stageObj && stageObj.fixed && stageObj.fixed[pIdx]) ? stageObj.fixed[pIdx] : `${pIdx + 1}番目`;
+            posSet.add(posName);
+          }
+        }
+      });
+
+      posSel.innerHTML = '<option value="">すべてのポジション</option>';
+      Array.from(posSet).forEach(p => {
+        posSel.appendChild(new Option(p, p));
+      });
+    }
+
+    function onMemberLastStageChange() {
+      const stageFilter = document.getElementById('memberLastStageSelect')?.value || '';
+      populateMemberLastPosDropdown(stageFilter);
+      renderMemberLastSearch();
+    }
+
+    function renderMemberLastSearch() {
+      if (!selectedMemberName) return;
+      const container = document.getElementById('memberLastSearchResults');
+      if (!container) return;
+
+      const stageFilter = document.getElementById('memberLastStageSelect')?.value || '';
+      const posFilter = document.getElementById('memberLastPosSelect')?.value || '';
+      const perfs = getMemberChronologicalPerfs(selectedMemberName);
+
+      if (perfs.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">出演記録がありません。</p>`;
+        return;
+      }
+
+      // 演目ごとの最終出演集計
+      const stageSummaryMap = {};
+      // 演目×ポジションごとの最終出演集計
+      const posSummaryMap = {};
+
+      perfs.forEach((item, idx) => {
+        const overallPerfNum = idx + 1;
+        const stKey = item.baseStageName || '不明';
+        if (!stageSummaryMap[stKey]) {
+          stageSummaryMap[stKey] = {
+            stageKey: stKey,
+            count: 0,
+            lastPerf: null,
+            lastOverallPerfNum: 0
+          };
+        }
+        stageSummaryMap[stKey].count++;
+        stageSummaryMap[stKey].lastPerf = item;
+        stageSummaryMap[stKey].lastOverallPerfNum = overallPerfNum;
+
+        const stageObj = GLOBAL_STAGE_DATABASE[stKey] || STAGE_DATABASE[stKey];
+        if (item.positionsArray && item.positionsArray.length > 0) {
+          const pIdx = item.positionsArray.indexOf(selectedMemberName);
+          if (pIdx !== -1) {
+            const posName = (stageObj && stageObj.fixed && stageObj.fixed[pIdx]) ? stageObj.fixed[pIdx] : `${pIdx + 1}番目`;
+            const key = `${stKey}__${posName}`;
+            if (!posSummaryMap[key]) {
+              posSummaryMap[key] = {
+                stageKey: stKey,
+                posName,
+                count: 0,
+                lastPerf: null
+              };
+            }
+            posSummaryMap[key].count++;
+            posSummaryMap[key].lastPerf = item;
+          }
+        }
+      });
+
+      // 1. 最後にその公演に出たのはいつか
+      const stageList = Object.values(stageSummaryMap)
+        .filter(s => !stageFilter || s.stageKey === stageFilter)
+        .sort((a, b) => `${b.lastPerf.date} ${b.lastPerf.time || ''}`.localeCompare(`${a.lastPerf.date} ${a.lastPerf.time || ''}`));
+
+      let stageHtml = `
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-masks-theater text-pink-500"></i> 最後にその公演に出たのはいつか
+          </h4>
+      `;
+
+      if (stageList.length === 0) {
+        stageHtml += `<p class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-lg border border-slate-200">該当する公演はありません。</p>`;
+      } else {
+        stageHtml += `<div class="space-y-2">`;
+        stageList.forEach(s => {
+          const daysAgo = diffDaysFromToday(s.lastPerf.date);
+          const daysLabel = daysAgo === null ? '' : (daysAgo === 0 ? '本日' : `${daysAgo}日前`);
+          const subStr = (s.lastPerf.subTitle && s.lastPerf.subTitle.trim()) ? `  ${s.lastPerf.subTitle.trim()}` : '';
+          stageHtml += `
+            <div onclick="jumpToSchedule('${escapeHtml(s.lastPerf.date)}', '${escapeHtml(s.lastPerf.id)}')"
+                 class="bg-slate-50 hover:bg-pink-50/50 border border-slate-200 hover:border-pink-300 rounded-lg p-3 cursor-pointer transition space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-slate-800">${escapeHtml(formatStageTitle(s.stageKey))}</span>
+                <span class="font-bold text-pink-600">${escapeHtml(s.lastPerf.date)} ${escapeHtml(s.lastPerf.time || '')}${daysLabel ? `（${daysLabel}）` : ''}</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                <span>${escapeHtml(s.lastPerf.theater)}${escapeHtml(subStr)}</span>
+                <span class="font-bold text-slate-700">この公演 ${s.count}回目（通算 ${s.lastOverallPerfNum}回目）</span>
+              </div>
+            </div>
+          `;
+        });
+        stageHtml += `</div>`;
+      }
+      stageHtml += `</div>`;
+
+      // 2. 最後にそのポジションで出たのはいつか
+      const posList = Object.values(posSummaryMap)
+        .filter(p => (!stageFilter || p.stageKey === stageFilter) && (!posFilter || p.posName === posFilter))
+        .sort((a, b) => `${b.lastPerf.date} ${b.lastPerf.time || ''}`.localeCompare(`${a.lastPerf.date} ${a.lastPerf.time || ''}`));
+
+      let posHtml = `
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-location-dot text-pink-500"></i> 最後にそのポジションで出たのはいつか
+          </h4>
+      `;
+
+      if (posList.length === 0) {
+        posHtml += `<p class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-lg border border-slate-200">該当するポジション出演記録はありません。</p>`;
+      } else {
+        posHtml += `<div class="space-y-2">`;
+        posList.forEach(p => {
+          const daysAgo = diffDaysFromToday(p.lastPerf.date);
+          const daysLabel = daysAgo === null ? '' : (daysAgo === 0 ? '本日' : `${daysAgo}日前`);
+          posHtml += `
+            <div onclick="jumpToSchedule('${escapeHtml(p.lastPerf.date)}', '${escapeHtml(p.lastPerf.id)}')"
+                 class="bg-slate-50 hover:bg-pink-50/50 border border-slate-200 hover:border-pink-300 rounded-lg p-3 cursor-pointer transition space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="bg-pink-100 text-pink-700 font-bold px-2 py-0.5 rounded text-[11px]">${escapeHtml(p.posName)}ポジ</span>
+                  <span class="font-bold text-slate-800">${escapeHtml(formatStageTitle(p.stageKey))}</span>
+                </div>
+                <span class="font-bold text-pink-600">${escapeHtml(p.lastPerf.date)} ${escapeHtml(p.lastPerf.time || '')}${daysLabel ? `（${daysLabel}）` : ''}</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                <span>${escapeHtml(p.lastPerf.theater)}</span>
+                <span class="font-bold text-slate-700">このポジ ${p.count}回</span>
+              </div>
+            </div>
+          `;
+        });
+        posHtml += `</div>`;
+      }
+      posHtml += `</div>`;
+
+      container.innerHTML = stageHtml + posHtml;
     }
 
     function renderMemberDetail() {
@@ -3124,7 +3496,6 @@
 
       renderMemberRankings();
 
-      // 選択中の期間（通算 または 選択年）の 1〜N回 でナンバリングして表示
       const historyList = document.getElementById('memberShowsHistoryList');
       historyList.innerHTML = '';
       const chronoPerfs = [...filteredPerfs].sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
@@ -3296,9 +3667,320 @@
       }
     }
 
+    // --- 節目タブ（1年以内一覧・グループ絞り込み・メンバー別100回ごとの達成日＆頻度予測） ---
+    function renderMilestonesTab() {
+      updateMilestoneGroupButtonStyles();
+      renderMilestoneList();
+      if (activeMilestoneSearchMember) {
+        renderMilestoneMemberPrediction(activeMilestoneSearchMember);
+      }
+    }
+
+    function setMilestoneGroupFilter(groupKey) {
+      currentMilestoneGroupFilter = groupKey;
+      updateMilestoneGroupButtonStyles();
+      renderMilestoneList();
+    }
+
+    function updateMilestoneGroupButtonStyles() {
+      document.querySelectorAll('.ms-group-btn').forEach(btn => {
+        const g = btn.dataset.msGroup;
+        if (g === currentMilestoneGroupFilter) {
+          btn.className = 'ms-group-btn bg-slate-800 text-white text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap';
+        } else {
+          btn.className = 'ms-group-btn bg-white text-slate-600 border border-slate-200 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap hover:bg-slate-100';
+        }
+      });
+    }
+
+    function renderMilestoneList() {
+      const container = document.getElementById('milestoneList');
+      const badge = document.getElementById('milestoneOneYearCountBadge');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const allUnique = getAllUniqueMembers();
+      const todayObj = parseDateToLocalMidnight(todayString) || new Date();
+      const oneYearAgoObj = new Date(todayObj.getFullYear() - 1, todayObj.getMonth(), todayObj.getDate());
+
+      let achievements = [];
+
+      allUnique.forEach(m => {
+        const mGroup = getMemberGroup(m);
+        if (currentMilestoneGroupFilter !== 'ALL' && mGroup !== currentMilestoneGroupFilter) {
+          return;
+        }
+
+        const perfs = getMemberChronologicalPerfs(m);
+        perfs.forEach((item, index) => {
+          const perfNum = index + 1;
+          if (perfNum % 100 === 0) {
+            const perfDate = parseDateToLocalMidnight(item.date);
+            if (perfDate && perfDate >= oneYearAgoObj && perfDate <= todayObj) {
+              achievements.push({
+                name: m,
+                group: mGroup,
+                milestone: perfNum,
+                date: item.date,
+                stageName: item.baseStageName,
+                id: item.id,
+                dateObj: perfDate
+              });
+            }
+          }
+        });
+      });
+
+      achievements.sort((a, b) => b.dateObj - a.dateObj);
+
+      if (badge) {
+        badge.innerText = `${achievements.length}件`;
+      }
+
+      if (achievements.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-3 bg-white rounded-lg border border-slate-200">直近1年以内に該当する節目達成記録はありません。</p>`;
+        return;
+      }
+
+      achievements.forEach(ach => {
+        const stageDisplayTitle = formatStageTitle(ach.stageName);
+        const div = document.createElement('div');
+        div.className = "bg-white p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:border-pink-300 transition space-y-0.5";
+        div.onclick = () => jumpToSchedule(ach.date, ach.id);
+        div.innerHTML = `
+          <div class="font-bold text-slate-800 flex justify-between items-center gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(ach.group)}</span>
+              <span class="cursor-pointer hover:text-pink-600" onclick="event.stopPropagation(); openMemberDetail('${escapeHtml(ach.name)}')">${escapeHtml(ach.name)}　${ach.milestone}回達成</span>
+            </div>
+            <span class="text-pink-600 text-xs font-bold whitespace-nowrap">${escapeHtml(ach.date)}</span>
+          </div>
+          <div class="text-[11px] text-slate-500">${escapeHtml(stageDisplayTitle)}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function onMilestoneMemberSearchInput(val) {
+      const suggestBox = document.getElementById('milestoneMemberSuggest');
+      if (!suggestBox) return;
+      const query = String(val || '').trim().toLowerCase();
+      if (!query) {
+        suggestBox.innerHTML = '';
+        suggestBox.classList.add('hidden');
+        return;
+      }
+
+      const matches = getAllUniqueMembers()
+        .filter(m => m.toLowerCase().includes(query))
+        .slice(0, 12);
+
+      if (matches.length === 0) {
+        suggestBox.innerHTML = '';
+        suggestBox.classList.add('hidden');
+        return;
+      }
+
+      suggestBox.innerHTML = '';
+      matches.forEach(name => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-3 py-2 hover:bg-pink-50 flex items-center justify-between transition';
+        btn.innerHTML = `
+          <span class="font-bold text-slate-700">${escapeHtml(name)}</span>
+          <span class="text-[10px] text-slate-400">${escapeHtml(getMemberGroup(name))}</span>
+        `;
+        btn.onclick = () => {
+          document.getElementById('milestoneMemberSearchInput').value = name;
+          suggestBox.classList.add('hidden');
+          runMilestoneMemberSearch(name);
+        };
+        suggestBox.appendChild(btn);
+      });
+      suggestBox.classList.remove('hidden');
+    }
+
+    function clearMilestoneMemberSearch() {
+      const input = document.getElementById('milestoneMemberSearchInput');
+      const suggest = document.getElementById('milestoneMemberSuggest');
+      const area = document.getElementById('milestoneMemberPredictionArea');
+      activeMilestoneSearchMember = '';
+      if (input) input.value = '';
+      if (suggest) suggest.classList.add('hidden');
+      if (area) {
+        area.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-white rounded-lg border border-dashed border-slate-200">メンバー名を入力して検索すると、100回ごとの達成日と次回達成日予測が表示されます。</p>`;
+      }
+    }
+
+    function runMilestoneMemberSearch(forcedName) {
+      const input = document.getElementById('milestoneMemberSearchInput');
+      const suggest = document.getElementById('milestoneMemberSuggest');
+      if (suggest) suggest.classList.add('hidden');
+
+      const raw = (forcedName || input?.value || '').trim();
+      if (!raw) return;
+
+      const allMembers = getAllUniqueMembers();
+      const exactMatch = allMembers.find(m => m === raw);
+      const partialMatch = exactMatch || allMembers.find(m => m.toLowerCase().includes(raw.toLowerCase()));
+      const targetName = partialMatch || raw;
+
+      activeMilestoneSearchMember = targetName;
+      if (input) input.value = targetName;
+      renderMilestoneMemberPrediction(targetName);
+    }
+
+    function renderMilestoneMemberPrediction(memberName) {
+      const area = document.getElementById('milestoneMemberPredictionArea');
+      if (!area) return;
+
+      const perfs = getMemberChronologicalPerfs(memberName);
+      const totalCount = perfs.length;
+      const nextMilestone = (Math.floor(totalCount / 100) + 1) * 100;
+      const remainingCount = nextMilestone - totalCount;
+
+      // 100回ごとの達成記録を抽出
+      const hundredAchievements = [];
+      perfs.forEach((item, idx) => {
+        const num = idx + 1;
+        if (num % 100 === 0) {
+          hundredAchievements.push({
+            milestone: num,
+            date: item.date,
+            stageName: item.baseStageName,
+            id: item.id,
+            dateObj: parseDateToLocalMidnight(item.date)
+          });
+        }
+      });
+
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const todayDateObj = parseDateToLocalMidnight(todayString) || new Date();
+
+      // 出演頻度の算出（直近1年と全期間のハイブリッド）
+      let avgIntervalDays = null;
+      let perMonthFreq = null;
+      let perWeekFreq = null;
+      let basisText = '';
+
+      if (totalCount >= 2) {
+        const firstDateObj = parseDateToLocalMidnight(perfs[0].date);
+        const lastDateObj = parseDateToLocalMidnight(perfs[totalCount - 1].date) || todayDateObj;
+        const spanEndObj = todayDateObj > lastDateObj ? todayDateObj : lastDateObj;
+
+        // 直近365日間の出演回数・間隔を優先して直近ペースを反映
+        const oneYearAgo = new Date(todayDateObj.getFullYear() - 1, todayDateObj.getMonth(), todayDateObj.getDate());
+        const recentPerfs = perfs.filter(p => {
+          const d = parseDateToLocalMidnight(p.date);
+          return d && d >= oneYearAgo;
+        });
+
+        if (recentPerfs.length >= 2) {
+          const rFirst = parseDateToLocalMidnight(recentPerfs[0].date);
+          const rSpanDays = Math.max(30, (spanEndObj - rFirst) / msPerDay);
+          // 期間内の出演間隔（最初〜最後でなく直近1年の経過日数ベースで推定）
+          const daysSinceRecentFirst = Math.max(1, (spanEndObj - rFirst) / msPerDay);
+          const ratePerDayRecent = (recentPerfs.length - 1) / daysSinceRecentFirst;
+          if (ratePerDayRecent > 0) {
+            avgIntervalDays = 1 / ratePerDayRecent;
+            perMonthFreq = ratePerDayRecent * 30.4375;
+            perWeekFreq = ratePerDayRecent * 7;
+            basisText = `直近1年のペース（${recentPerfs.length}回 / 約${Math.round(daysSinceRecentFirst)}日）から算出`;
+          }
+        }
+
+        if (!avgIntervalDays && firstDateObj) {
+          const totalDays = Math.max(1, (spanEndObj - firstDateObj) / msPerDay);
+          const ratePerDayAll = (totalCount - 1) / totalDays;
+          if (ratePerDayAll > 0) {
+            avgIntervalDays = 1 / ratePerDayAll;
+            perMonthFreq = ratePerDayAll * 30.4375;
+            perWeekFreq = ratePerDayAll * 7;
+            basisText = `全出演期間（${totalCount}回 / 約${Math.round(totalDays)}日）の平均ペースから算出`;
+          }
+        }
+      }
+
+      let predictedDateStr = '予測不能（データ不足）';
+      let predictedDaysFromTodayStr = '';
+      if (avgIntervalDays && Number.isFinite(avgIntervalDays) && avgIntervalDays > 0) {
+        const lastPerfDateObj = totalCount > 0 ? (parseDateToLocalMidnight(perfs[totalCount - 1].date) || todayDateObj) : todayDateObj;
+        const estDaysFromLast = remainingCount * avgIntervalDays;
+        const estDateObj = new Date(lastPerfDateObj.getTime() + estDaysFromLast * msPerDay);
+        // 過去日になる場合は今日から推定
+        const finalEstObj = estDateObj < todayDateObj
+          ? new Date(todayDateObj.getTime() + remainingCount * avgIntervalDays * msPerDay)
+          : estDateObj;
+        predictedDateStr = formatDateSlash(finalEstObj);
+        const diffFromToday = Math.max(0, Math.round((finalEstObj - todayDateObj) / msPerDay));
+        predictedDaysFromTodayStr = `今日から約${diffFromToday}日後`;
+      }
+
+      const achHtml = hundredAchievements.length === 0
+        ? `<p class="text-xs text-slate-400 py-2">100回節目の達成記録はまだありません。</p>`
+        : `<div class="space-y-1.5">` + hundredAchievements.slice().reverse().map(a => `
+            <div onclick="jumpToSchedule('${escapeHtml(a.date)}', '${escapeHtml(a.id)}')"
+                 class="bg-slate-50 hover:bg-pink-50/60 border border-slate-200 hover:border-pink-300 rounded-lg p-2 cursor-pointer transition flex items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold text-pink-600 mr-2">${a.milestone}回達成</span>
+                <span class="text-slate-700 font-medium">${escapeHtml(formatStageTitle(a.stageName))}</span>
+              </div>
+              <span class="font-bold text-slate-600 whitespace-nowrap">${escapeHtml(a.date)}</span>
+            </div>
+          `).join('') + `</div>`;
+
+      area.innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-4 shadow-sm">
+          <!-- メンバー概要＆次回予測 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-slate-800 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(memberName)}')">${escapeHtml(memberName)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(getMemberGroup(memberName))}</span>
+            </div>
+            <span class="bg-pink-100 text-pink-700 text-xs font-bold px-2.5 py-0.5 rounded-full">現在の出演回数: ${totalCount}回</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="bg-pink-50/70 border border-pink-200 rounded-lg p-2.5">
+              <div class="text-[10px] font-bold text-pink-700 mb-0.5">次の節目（${nextMilestone}回）予測日</div>
+              <div class="text-sm font-extrabold text-slate-800">${escapeHtml(predictedDateStr)}</div>
+              <div class="text-[11px] text-pink-600 font-bold mt-0.5">あと${remainingCount}回${predictedDaysFromTodayStr ? `（${predictedDaysFromTodayStr}）` : ''}</div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+              <div class="text-[10px] font-bold text-slate-500 mb-0.5">出演頻度</div>
+              <div class="text-xs font-bold text-slate-800">
+                ${perMonthFreq !== null ? `月 約${perMonthFreq.toFixed(1)}回（週 約${perWeekFreq.toFixed(1)}回）` : '算出不可'}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">
+                ${avgIntervalDays !== null ? `平均 ${avgIntervalDays.toFixed(1)}日 に1回` : '出演2回以上で算出'}
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+              <div class="text-[10px] font-bold text-slate-500 mb-0.5">達成済み100回節目</div>
+              <div class="text-sm font-extrabold text-slate-800">${hundredAchievements.length}回達成</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">
+                ${hundredAchievements.length > 0 ? `最新: ${hundredAchievements[hundredAchievements.length - 1].milestone}回（${hundredAchievements[hundredAchievements.length - 1].date}）` : '100回到達前'}
+              </div>
+            </div>
+          </div>
+
+          ${basisText ? `<div class="text-[11px] text-slate-400">※ ${escapeHtml(basisText)}</div>` : ''}
+
+          <!-- 100回ごとの達成日履歴 -->
+          <div class="space-y-1.5 pt-1 border-t border-slate-100">
+            <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-flag-checkered text-pink-500"></i> 100回ごとの達成日履歴
+            </h4>
+            ${achHtml}
+          </div>
+        </div>
+      `;
+    }
+
     function renderStatsTab() {
       renderCountdownList();
-      renderMilestoneList();
       renderStatsStageDropdown();
     }
 
@@ -3330,61 +4012,6 @@
         div.innerHTML = `
           <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
           <span class="bg-pink-100 text-pink-700 font-bold px-2 py-0.5 rounded text-[10px]">${item.nextMilestone}回まであと${item.diff}回</span>
-        `;
-        container.appendChild(div);
-      });
-    }
-
-    function renderMilestoneList() {
-      const container = document.getElementById('milestoneList');
-      container.innerHTML = '';
-      const allUnique = getAllUniqueMembers();
-      const todayObj = new Date(todayString);
-      const oneYearAgoObj = new Date(todayObj);
-      oneYearAgoObj.setFullYear(todayObj.getFullYear() - 1);
-
-      let achievements = [];
-
-      allUnique.forEach(m => {
-        const perfs = ALL_SCHEDULE_DATA.filter(item => (item.membersArray && item.membersArray.includes(m)) || (item.positionsArray && item.positionsArray.includes(m)));
-        perfs.sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
-
-        perfs.forEach((item, index) => {
-          const perfNum = index + 1;
-          if (perfNum % 100 === 0) {
-            const perfDate = new Date(item.date.replace(/\//g, '-'));
-            if (perfDate >= oneYearAgoObj && perfDate <= todayObj) {
-              achievements.push({
-                name: m,
-                milestone: perfNum,
-                date: item.date,
-                stageName: item.baseStageName,
-                id: item.id,
-                dateObj: perfDate
-              });
-            }
-          }
-        });
-      });
-
-      achievements.sort((a, b) => b.dateObj - a.dateObj);
-
-      if (achievements.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">過去1年間に節目を達成した記録はありません。</p>`;
-        return;
-      }
-
-      achievements.forEach(ach => {
-        const stageDisplayTitle = formatStageTitle(ach.stageName);
-        const div = document.createElement('div');
-        div.className = "bg-white p-2 rounded border border-slate-200 cursor-pointer hover:border-pink-300 transition space-y-0.5";
-        div.onclick = () => jumpToSchedule(ach.date, ach.id);
-        div.innerHTML = `
-          <div class="font-bold text-slate-800 flex justify-between">
-            <span class="cursor-pointer hover:text-pink-600" onclick="event.stopPropagation(); openMemberDetail('${escapeHtml(ach.name)}')">${escapeHtml(ach.name)}　${ach.milestone}回達成</span>
-            <span class="text-pink-600 text-[10px]">${ach.date}</span>
-          </div>
-          <div class="text-[10px] text-slate-500">${escapeHtml(stageDisplayTitle)}</div>
         `;
         container.appendChild(div);
       });
