@@ -3358,6 +3358,73 @@
 
             const startDayNum = parseDateToDayNumber(startPerf.date);
             const consecutiveDays = (!Number.isNaN(startDayNum) && !Number.isNaN(lastDayNum))
+
+      function renderMemberSearchTab() {
+      if (!selectedMemberName) return;
+      const memberName = selectedMemberName;
+      const memberPerfs = ALL_SCHEDULE_DATA.filter(item => {
+        return (item.membersArray && item.membersArray.includes(memberName)) || (item.positionsArray && item.positionsArray.includes(memberName));
+      });
+      memberPerfs.sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
+
+      // 1. 連続出演記録(現在): 休館日(劇場公演が存在しない日)を挟まずに連続している記録のみカウント
+      const streakBox = document.getElementById('memberStreakRecordBox');
+      if (streakBox) {
+        if (memberPerfs.length === 0) {
+          streakBox.innerHTML = `<span class="text-slate-400">-</span>`;
+        } else {
+          const memberGroup = getMemberGroup(memberName);
+          const groupTheaterDays = new Set();
+          ALL_SCHEDULE_DATA.forEach(item => {
+            const g = normalizeGroupName(item.theater) || item.sourceGroup;
+            if (g === memberGroup && item.date) {
+              const dayNum = parseDateToDayNumber(item.date);
+              if (!Number.isNaN(dayNum)) groupTheaterDays.add(dayNum);
+            }
+          });
+
+          const lastPerf = memberPerfs[memberPerfs.length - 1];
+          const lastDayNum = parseDateToDayNumber(lastPerf.date);
+          const todayDayNum = parseDateToDayNumber(todayString);
+
+          let hasLaterTheaterShow = false;
+          for (const d of groupTheaterDays) {
+            if (d > lastDayNum && d <= todayDayNum) {
+              hasLaterTheaterShow = true;
+              break;
+            }
+          }
+
+          if (hasLaterTheaterShow) {
+            streakBox.innerHTML = `<span class="text-slate-400">-</span>`;
+          } else {
+            let streakShowsCount = 1;
+            let startPerf = lastPerf;
+            let currentDayNum = lastDayNum;
+
+            for (let i = memberPerfs.length - 2; i >= 0; i--) {
+              const prevPerf = memberPerfs[i];
+              const prevDayNum = parseDateToDayNumber(prevPerf.date);
+              if (Number.isNaN(prevDayNum) || Number.isNaN(currentDayNum)) break;
+
+              if (prevDayNum === currentDayNum) {
+                streakShowsCount += 1;
+                startPerf = prevPerf;
+                continue;
+              }
+
+              // 休館日（日付が1日以上空く場合）を挟む場合は連続とみなさない
+              if (prevDayNum === currentDayNum - 1) {
+                streakShowsCount += 1;
+                startPerf = prevPerf;
+                currentDayNum = prevDayNum;
+              } else {
+                break;
+              }
+            }
+
+            const startDayNum = parseDateToDayNumber(startPerf.date);
+            const consecutiveDays = (!Number.isNaN(startDayNum) && !Number.isNaN(lastDayNum))
               ? (lastDayNum - startDayNum + 1)
               : 1;
             const startShort = formatShortYYMMDD(startPerf.date);
