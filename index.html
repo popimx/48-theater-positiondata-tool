@@ -2261,16 +2261,12 @@
           });
 
           const firstColMember = cleanFixed || '';
-          const hasFirstMemberInInput = Boolean(cleanFixed && inputSet.has(cleanFixed));
 
-          let subsequentMembers = [...attendingExperienced];
-          if (hasFirstMemberInInput) {
-            subsequentMembers.sort((a, b) => {
-              const idxA = inputOrderIndexMap.has(a) ? inputOrderIndexMap.get(a) : Number.MAX_SAFE_INTEGER;
-              const idxB = inputOrderIndexMap.has(b) ? inputOrderIndexMap.get(b) : Number.MAX_SAFE_INTEGER;
-              return idxA - idxB;
-            });
-          }
+          const subsequentMembers = [...attendingExperienced].sort((a, b) => {
+            const idxA = inputOrderIndexMap.has(a) ? inputOrderIndexMap.get(a) : Number.MAX_SAFE_INTEGER;
+            const idxB = inputOrderIndexMap.has(b) ? inputOrderIndexMap.get(b) : Number.MAX_SAFE_INTEGER;
+            return idxA - idxB;
+          });
 
           if (subsequentMembers.length === 0) return;
 
