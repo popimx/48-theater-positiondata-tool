@@ -552,7 +552,7 @@
           <div id="memberStreakRecordBox" class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm font-bold text-slate-800">
             -
           </div>
-          <p class="text-[11px] text-slate-400">※休館日(劇場公演が開催されない日)を挟まずに連続している記録のみカウントします。</p>
+          <p class="text-[11px] text-slate-400">※カレンダー上で日付が連続している出演記録のみカウントします。</p>
         </div>
 
         <!-- 出演推移 + グラフ(全期間=年別 / 年選択=月別12ヶ月) -->
@@ -1022,14 +1022,15 @@
       const yearSelect = document.getElementById("yearSelect");
       const monthSelect = document.getElementById("monthSelect");
       yearSelect.innerHTML = ''; monthSelect.innerHTML = '';
-      for (let y = 2026; y >= 2005; y--) yearSelect.appendChild(new Option(`${y}年`, y));
+      const now = new Date();
+      const maxYear = now.getFullYear();
+      for (let y = maxYear; y >= 2005; y--) yearSelect.appendChild(new Option(`${y}年`, y));
       for (let m = 1; m <= 12; m++) monthSelect.appendChild(new Option(`${m}月`, m < 10 ? `0${m}` : `${m}`));
       
-      const now = new Date();
-      yearSelect.value = now.getFullYear();
+      yearSelect.value = maxYear;
       monthSelect.value = (now.getMonth() + 1).toString().padStart(2, '0');
       
-      const yStr = now.getFullYear();
+      const yStr = maxYear;
       const mStr = (now.getMonth() + 1).toString().padStart(2, '0');
       const dStr = now.getDate().toString().padStart(2, '0');
       todayString = `${yStr}/${mStr}/${dStr}`;
@@ -1087,7 +1088,6 @@
       generateGlobalStageDatabase();
     }
 
-    // NMB48 NAMBATTLE 〜舞〜 / NMB48 NAMBATTLE2 〜舞〜 の表記統一用正規化
     function canonicalizeSpecialStageName(name) {
       const str = String(name || "").trim();
       const normalized = str.replace(/\s*公演$/, "").replace(/[~～]/g, "〜").replace(/\s+/g, " ");
@@ -1156,7 +1156,6 @@
       return trimmed.includes("「") ? `${trimmed}公演` : `「${trimmed}」公演`;
     }
 
-    // 月間カレンダー用の短縮演目名整形
     function formatMonthlyShortStageName(rawStageName) {
       if (!rawStageName) return "";
       let s = String(rawStageName).trim();
@@ -2354,7 +2353,6 @@
       });
       const recent50Shows = historyShows.slice(-50);
 
-      // 直近50回でそのポジション(pIdx)に一度も出演していない (pIdx, member) のセット
       const recent50PosMemberSet = new Set();
       recent50Shows.forEach(show => {
         (show.positionsArray || []).forEach((m, pIdx) => {
@@ -2365,7 +2363,6 @@
         });
       });
 
-      // PairCountMap["pIdx:member|otherPIdx:otherMember"] を構築
       const PairCountMap = new Map();
       historyShows.forEach(show => {
         const posArr = show.positionsArray || [];
@@ -2612,7 +2609,6 @@
         rawPatterns = [fallback];
       }
 
-      // スコアリング: 回数重視 + 直近50回でそのポジションに出ていない場合は回数が多くても大きく減衰
       const scoredPatterns = rawPatterns.map(pattern => {
         let scoreSum = 1.0;
         Object.entries(pattern).forEach(([pIdxStr, member]) => {
@@ -2624,7 +2620,6 @@
 
           let posScore = isExp ? 2.0 + count * 0.6 : 0.2;
           if (notInRecent50) {
-            // 回数が多くても直近50回未経験なら確率を下げる
             posScore = Math.min(posScore * 0.25, 0.35);
           }
 
@@ -3292,7 +3287,7 @@
       });
       memberPerfs.sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
 
-      // 1. 連続出演記録(現在): 休館日(劇場公演が存在しない日)を挟んでいても継続カウント
+      // 1. 連続出演記録(現在): カレンダー上で日付が連続している記録のみカウント
       const streakBox = document.getElementById('memberStreakRecordBox');
       if (streakBox) {
         if (memberPerfs.length === 0) {
@@ -3338,82 +3333,7 @@
                 continue;
               }
 
-              // prevDayNum と currentDayNum の間に1日でも劇場公演日があれば休館日ではないので途切れ
-              let theaterShowBetween = false;
-              for (let d = prevDayNum + 1; d < currentDayNum; d++) {
-                if (groupTheaterDays.has(d)) {
-                  theaterShowBetween = true;
-                  break;
-                }
-              }
-
-              if (!theaterShowBetween) {
-                streakShowsCount += 1;
-                startPerf = prevPerf;
-                currentDayNum = prevDayNum;
-              } else {
-                break;
-              }
-            }
-
-            const startDayNum = parseDateToDayNumber(startPerf.date);
-            const consecutiveDays = (!Number.isNaN(startDayNum) && !Number.isNaN(lastDayNum))
-
-      function renderMemberSearchTab() {
-      if (!selectedMemberName) return;
-      const memberName = selectedMemberName;
-      const memberPerfs = ALL_SCHEDULE_DATA.filter(item => {
-        return (item.membersArray && item.membersArray.includes(memberName)) || (item.positionsArray && item.positionsArray.includes(memberName));
-      });
-      memberPerfs.sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
-
-      // 1. 連続出演記録(現在): 休館日(劇場公演が存在しない日)を挟まずに連続している記録のみカウント
-      const streakBox = document.getElementById('memberStreakRecordBox');
-      if (streakBox) {
-        if (memberPerfs.length === 0) {
-          streakBox.innerHTML = `<span class="text-slate-400">-</span>`;
-        } else {
-          const memberGroup = getMemberGroup(memberName);
-          const groupTheaterDays = new Set();
-          ALL_SCHEDULE_DATA.forEach(item => {
-            const g = normalizeGroupName(item.theater) || item.sourceGroup;
-            if (g === memberGroup && item.date) {
-              const dayNum = parseDateToDayNumber(item.date);
-              if (!Number.isNaN(dayNum)) groupTheaterDays.add(dayNum);
-            }
-          });
-
-          const lastPerf = memberPerfs[memberPerfs.length - 1];
-          const lastDayNum = parseDateToDayNumber(lastPerf.date);
-          const todayDayNum = parseDateToDayNumber(todayString);
-
-          let hasLaterTheaterShow = false;
-          for (const d of groupTheaterDays) {
-            if (d > lastDayNum && d <= todayDayNum) {
-              hasLaterTheaterShow = true;
-              break;
-            }
-          }
-
-          if (hasLaterTheaterShow) {
-            streakBox.innerHTML = `<span class="text-slate-400">-</span>`;
-          } else {
-            let streakShowsCount = 1;
-            let startPerf = lastPerf;
-            let currentDayNum = lastDayNum;
-
-            for (let i = memberPerfs.length - 2; i >= 0; i--) {
-              const prevPerf = memberPerfs[i];
-              const prevDayNum = parseDateToDayNumber(prevPerf.date);
-              if (Number.isNaN(prevDayNum) || Number.isNaN(currentDayNum)) break;
-
-              if (prevDayNum === currentDayNum) {
-                streakShowsCount += 1;
-                startPerf = prevPerf;
-                continue;
-              }
-
-              // 休館日（日付が1日以上空く場合）を挟む場合は連続とみなさない
+              // カレンダー上で前日（currentDayNum - 1）と連続している場合のみカウント
               if (prevDayNum === currentDayNum - 1) {
                 streakShowsCount += 1;
                 startPerf = prevPerf;
@@ -3478,7 +3398,6 @@
       });
 
       if (selectedYear === 'ALL') {
-        // 全期間選択時: 年ごとの出演回数
         if (headingEl) {
           headingEl.innerHTML = `<i class="fa-solid fa-chart-column text-pink-500"></i> 年別出演推移`;
         }
@@ -3540,7 +3459,6 @@
           </div>
         `).join('');
       } else {
-        // 年選択時: 1月〜12月の12ヶ月分を横スクロールなしで収まるサイズで表示
         if (headingEl) {
           headingEl.innerHTML = `<i class="fa-solid fa-chart-column text-pink-500"></i> ${escapeHtml(selectedYear)}年 月別出演推移`;
         }
@@ -4072,7 +3990,6 @@
       const memberQuery = (document.getElementById('milestoneMemberFilter')?.value || '').trim();
       const hasMemberQuery = memberQuery.length > 0;
 
-      // メンバー名検索時は全期間、未検索時は過去1年間
       const achievements = getMilestoneAchievements({
         filterByOneYear: !hasMemberQuery,
         groupFilter,
