@@ -251,7 +251,7 @@
       <section id="tab-birthdays" class="tab-content hidden space-y-4">
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
           <h2 class="text-base font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
-            <i class="fa-solid fa-cake-candles text-pink-500"></i> 生誕祭一覧・共演記録
+            <i class="fa-solid fa-cake-candles text-pink-500"></i> 生誕祭一覧
           </h2>
 
           <!-- グループ絞り込み + メンバー名検索 -->
@@ -269,7 +269,7 @@
               </select>
             </div>
             <div class="relative">
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">メンバー名検索（生誕祭開催日・共演メンバーを表示）</label>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">メンバー名検索（例：秋山由奈）</label>
               <div class="relative">
                 <input type="text" id="birthdayMemberFilter" oninput="renderBirthdayTabList()" placeholder="メンバー名を入力"
                        class="w-full bg-white border border-slate-300 text-xs text-slate-700 rounded-lg pl-7 pr-6 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-300">
@@ -281,7 +281,7 @@
             </div>
           </div>
 
-          <div id="birthdayTabList" class="space-y-1.5 text-xs max-h-[60vh] overflow-y-auto pr-1"></div>
+          <div id="birthdayTabList" class="space-y-3 max-h-[65vh] overflow-y-auto pr-1"></div>
         </div>
       </section>
 
@@ -1497,6 +1497,46 @@
       else renderCalendarList();
     }
 
+    function createScheduleListCardElement(item, idPrefix = 'sched-') {
+      const isToday = item.date === todayString;
+      const card = document.createElement('div');
+      card.id = `${idPrefix}${item.id}`;
+      card.className = `sched-card p-3 rounded-lg border shadow-sm transition cursor-pointer ${isToday ? 'bg-pink-50 border-pink-300' : 'bg-white border-slate-200 hover:border-pink-300'}`;
+      card.onclick = () => openScheduleModal(item);
+      const dateParts = item.date.split('/');
+      const monthDay = dateParts.length >= 3 ? `${dateParts[1]}/${dateParts[2]}` : item.date;
+
+      const performersHtml = (item.membersArray || []).map(m => escapeHtml(m)).join('・');
+
+      card.innerHTML = `
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="text-center bg-white border border-slate-200 px-2.5 py-1 rounded w-16">
+                <span class="block text-xs text-slate-500 font-bold">${monthDay}</span>
+                <span class="block text-xs font-bold text-pink-600">${item.time}</span>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-1">
+                  ${isToday ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-500 text-white inline-block">本日</span>' : ''}
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${item.theater}</span>
+                </div>
+                <h4 class="font-bold text-slate-800 text-xs mt-1">${escapeHtml(item.displayTitle)}</h4>
+                ${item.subTitle ? `<div class="text-xs text-pink-600 font-bold mt-0.5">${escapeHtml(item.subTitle)}</div>` : ''}
+              </div>
+            </div>
+          </div>
+          ${performersHtml ? `
+            <div class="bg-slate-50 border border-slate-100 rounded p-2 text-xs text-slate-600">
+              <span class="font-bold text-slate-700 block mb-0.5">【出演メンバー】</span>
+              <span class="break-words leading-relaxed">${performersHtml}</span>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      return card;
+    }
+
     function renderCalendarList() {
       const listContainer = document.getElementById('calendarList');
       listContainer.innerHTML = '';
@@ -1512,43 +1552,7 @@
         return;
       }
       finalSchedules.forEach(item => {
-        const isToday = item.date === todayString;
-        const card = document.createElement('div');
-        card.id = `sched-${item.id}`;
-        card.className = `sched-card p-3 rounded-lg border shadow-sm transition cursor-pointer ${isToday ? 'bg-pink-50 border-pink-300' : 'bg-white border-slate-200 hover:border-pink-300'}`;
-        card.onclick = () => openScheduleModal(item);
-        const dateParts = item.date.split('/');
-        const monthDay = dateParts.length >= 3 ? `${dateParts[1]}/${dateParts[2]}` : item.date;
-
-        const performersHtml = (item.membersArray || []).map(m => escapeHtml(m)).join('・');
-
-        card.innerHTML = `
-          <div class="flex flex-col gap-2">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="text-center bg-white border border-slate-200 px-2.5 py-1 rounded w-16">
-                  <span class="block text-xs text-slate-500 font-bold">${monthDay}</span>
-                  <span class="block text-xs font-bold text-pink-600">${item.time}</span>
-                </div>
-                <div>
-                  <div class="flex flex-wrap items-center gap-1">
-                    ${isToday ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-500 text-white inline-block">本日</span>' : ''}
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${item.theater}</span>
-                  </div>
-                  <h4 class="font-bold text-slate-800 text-xs mt-1">${escapeHtml(item.displayTitle)}</h4>
-                  ${item.subTitle ? `<div class="text-xs text-pink-600 font-bold mt-0.5">${escapeHtml(item.subTitle)}</div>` : ''}
-                </div>
-              </div>
-            </div>
-            ${performersHtml ? `
-              <div class="bg-slate-50 border border-slate-100 rounded p-2 text-xs text-slate-600">
-                <span class="font-bold text-slate-700 block mb-0.5">【出演メンバー】</span>
-                <span class="break-words leading-relaxed">${performersHtml}</span>
-              </div>
-            ` : ''}
-          </div>
-        `;
-        listContainer.appendChild(card);
+        listContainer.appendChild(createScheduleListCardElement(item, 'sched-'));
       });
     }
 
@@ -3878,7 +3882,7 @@
       achievements.forEach(ach => container.appendChild(buildMilestoneRowElement(ach)));
     }
 
-    // --- 生誕祭タブ（節目と同じ表示スタイル ＋ 共演メンバー表示） ---
+    // --- 生誕祭タブ（例: 秋山由奈 → 秋山由奈生誕祭 のイベントのみをカレンダーリスト形式で抽出） ---
     function clearBirthdayFilters() {
       const gSel = document.getElementById('birthdayGroupFilter');
       const mInp = document.getElementById('birthdayMemberFilter');
@@ -3887,56 +3891,18 @@
       renderBirthdayTabList();
     }
 
-    function isBirthdayShowItem(item) {
-      const sub = String(item.subTitle || '');
-      const title = String(item.displayTitle || '');
-      return sub.includes('生誕祭') || title.includes('生誕祭');
-    }
-
-    function extractBirthdayTargetMember(item, queryLower) {
-      const candidates = Array.from(new Set([...(item.membersArray || []), ...(item.positionsArray || [])])).filter(m => m && m !== '-' && m !== '－');
-      const sub = String(item.subTitle || '');
-      const title = String(item.displayTitle || '');
+    function matchesBirthdayEvent(item, queryTrimmed) {
+      const sub = String(item.subTitle || '').trim();
+      const title = String(item.displayTitle || '').trim();
       const combined = `${title} ${sub}`;
+      if (!combined.includes('生誕祭')) return false;
 
-      if (queryLower) {
-        const matchedCandidate = candidates.find(m => m.toLowerCase().includes(queryLower));
-        if (matchedCandidate) return matchedCandidate;
-        if (combined.toLowerCase().includes(queryLower)) {
-          const explicit = candidates.find(m => combined.includes(m));
-          return explicit || candidates[0] || queryLower;
-        }
-        return null;
-      }
+      if (!queryTrimmed) return true;
 
-      const explicitMember = candidates.find(m => combined.includes(m));
-      return explicitMember || candidates[0] || '生誕メンバー';
-    }
-
-    function buildBirthdayRowElement(entry) {
-      const { item, targetMember, coappearances } = entry;
-      const stageDisplayTitle = formatStageTitle(item.baseStageName);
-      const subTitleStr = (item.subTitle && item.subTitle.trim()) ? `  ${item.subTitle.trim()}` : '';
-      const timeStr = item.time ? ` ${item.time}` : '';
-
-      const coappHtml = coappearances.length > 0
-        ? coappearances.map(m => `<span class="member-link text-[10px] text-slate-600" onclick="event.stopPropagation(); openMemberDetail('${escapeHtml(m)}')">${escapeHtml(m)}</span>`).join('<span class="text-slate-300 mx-0.5">・</span>')
-        : '<span class="text-[10px] text-slate-400">共演記録なし</span>';
-
-      const div = document.createElement('div');
-      div.className = "bg-white p-2 rounded border border-slate-200 cursor-pointer hover:border-pink-300 transition space-y-1";
-      div.onclick = () => jumpToSchedule(item.date, item.id);
-      div.innerHTML = `
-        <div class="font-bold text-slate-800 flex justify-between items-center gap-2">
-          <span class="cursor-pointer hover:text-pink-600" onclick="event.stopPropagation(); openMemberDetail('${escapeHtml(targetMember)}')">${escapeHtml(targetMember)}　生誕祭</span>
-          <span class="text-pink-600 text-[10px] whitespace-nowrap">${escapeHtml(item.date)}${escapeHtml(timeStr)}</span>
-        </div>
-        <div class="text-[10px] text-slate-500 whitespace-pre-wrap">${escapeHtml(stageDisplayTitle)}${escapeHtml(subTitleStr)}</div>
-        <div class="text-[10px] text-slate-500 pt-0.5 border-t border-slate-100 leading-relaxed">
-          <span class="font-bold text-slate-600 mr-1">共演(${coappearances.length}名):</span>${coappHtml}
-        </div>
-      `;
-      return div;
+      // 空白を除去した文字列でも照合し、「秋山由奈生誕祭」「秋山由奈 生誕祭」のいずれにもマッチさせる
+      const compactQuery = queryTrimmed.replace(/[\s　]+/g, '').toLowerCase();
+      const compactCombined = combined.replace(/[\s　]+/g, '').toLowerCase();
+      return compactCombined.includes(`${compactQuery}生誕祭`);
     }
 
     function renderBirthdayTabList() {
@@ -3946,43 +3912,33 @@
 
       const groupFilter = document.getElementById('birthdayGroupFilter')?.value || 'ALL';
       const memberQuery = (document.getElementById('birthdayMemberFilter')?.value || '').trim();
-      const qLower = memberQuery.toLowerCase();
 
-      const entries = [];
+      const matchedShows = ALL_SCHEDULE_DATA.filter(item => {
+        if (!matchesBirthdayEvent(item, memberQuery)) return false;
 
-      ALL_SCHEDULE_DATA.forEach(item => {
-        if (!isBirthdayShowItem(item)) return;
-
-        const showGroup = normalizeGroupName(item.theater) || item.sourceGroup || 'AKB48';
-        const targetMember = extractBirthdayTargetMember(item, qLower);
-        if (!targetMember) return;
-
-        const memberGroup = ALL_MASTER_MEMBERS_SET.has(targetMember) ? getMemberGroup(targetMember) : showGroup;
-        if (groupFilter !== 'ALL' && memberGroup !== groupFilter && showGroup !== groupFilter) return;
-
-        const allShowMembers = Array.from(new Set([...(item.membersArray || []), ...(item.positionsArray || [])]))
-          .filter(m => m && m !== '-' && m !== '－');
-        const coappearances = allShowMembers.filter(m => m !== targetMember);
-
-        entries.push({
-          item,
-          targetMember,
-          coappearances,
-          sortKey: `${item.date || '0000/00/00'} ${item.time || '00:00'}`
-        });
+        if (groupFilter !== 'ALL') {
+          const showGroup = normalizeGroupName(item.theater) || item.sourceGroup || '';
+          const matchedMemberGroup = memberQuery && ALL_MASTER_MEMBERS_SET.has(memberQuery)
+            ? getMemberGroup(memberQuery)
+            : '';
+          if (showGroup !== groupFilter && matchedMemberGroup !== groupFilter) return false;
+        }
+        return true;
       });
 
-      entries.sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+      matchedShows.sort((a, b) => `${b.date || '0000/00/00'} ${b.time || '00:00'}`.localeCompare(`${a.date || '0000/00/00'} ${a.time || '00:00'}`));
 
-      if (entries.length === 0) {
+      if (matchedShows.length === 0) {
         const msg = memberQuery
-          ? "該当するメンバーの生誕祭記録はありません。"
-          : "該当する生誕祭記録はありません。";
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">${msg}</p>`;
+          ? `「${memberQuery}生誕祭」の記録はありません。`
+          : "該当する生誕祭の記録はありません。";
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-lg border border-slate-200">${escapeHtml(msg)}</p>`;
         return;
       }
 
-      entries.forEach(entry => container.appendChild(buildBirthdayRowElement(entry)));
+      matchedShows.forEach(item => {
+        container.appendChild(createScheduleListCardElement(item, 'bday-'));
+      });
     }
 
     function renderStatsStageDropdown() {
