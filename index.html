@@ -83,6 +83,10 @@
             <i class="fa-solid fa-chart-line w-4 text-center text-pink-500"></i>
             <span>統計</span>
           </button>
+          <button type="button" onclick="navigateFromMenu('birthdays')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
+            <i class="fa-solid fa-cake-candles w-4 text-center text-pink-500"></i>
+            <span>生誕祭</span>
+          </button>
           <button type="button" onclick="navigateFromMenu('coapp')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
             <i class="fa-solid fa-users w-4 text-center text-pink-500"></i>
             <span>共演検索</span>
@@ -240,6 +244,44 @@
           </div>
 
           <div id="milestoneTabList" class="space-y-1.5 text-xs max-h-[60vh] overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+
+      <!-- Tab: 生誕祭 -->
+      <section id="tab-birthdays" class="tab-content hidden space-y-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
+          <h2 class="text-base font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
+            <i class="fa-solid fa-cake-candles text-pink-500"></i> 生誕祭一覧・共演記録
+          </h2>
+
+          <!-- グループ絞り込み + メンバー名検索 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">グループ絞り込み</label>
+              <select id="birthdayGroupFilter" onchange="renderBirthdayTabList()" class="w-full bg-white border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-300">
+                <option value="ALL">全グループ</option>
+                <option value="AKB48">AKB48</option>
+                <option value="SKE48">SKE48</option>
+                <option value="NMB48">NMB48</option>
+                <option value="HKT48">HKT48</option>
+                <option value="NGT48">NGT48</option>
+                <option value="STU48">STU48</option>
+              </select>
+            </div>
+            <div class="relative">
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">メンバー名検索（生誕祭開催日・共演メンバーを表示）</label>
+              <div class="relative">
+                <input type="text" id="birthdayMemberFilter" oninput="renderBirthdayTabList()" placeholder="メンバー名を入力"
+                       class="w-full bg-white border border-slate-300 text-xs text-slate-700 rounded-lg pl-7 pr-6 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-300">
+                <i class="fa-solid fa-user-check absolute left-2.5 top-2 text-slate-400 text-[11px]"></i>
+                <button type="button" onclick="clearBirthdayFilters()" title="クリア" class="absolute right-2 top-1.5 text-slate-400 hover:text-pink-600 text-xs">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="birthdayTabList" class="space-y-1.5 text-xs max-h-[60vh] overflow-y-auto pr-1"></div>
         </div>
       </section>
 
@@ -562,37 +604,6 @@
           <div id="memberMonthlyTrendChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
           <div id="memberMonthlyTrendList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs max-h-56 overflow-y-auto pr-1"></div>
         </div>
-
-        <!-- 最初/最後にその演目・ポジションに出演した日検索(ポジション登録済み公演限定) -->
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
-          <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
-            <i class="fa-solid fa-clock-rotate-left text-pink-500"></i> 初出演・最終出演日検索(ポジション登録公演限定)
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">演目</label>
-              <select id="memberFirstLastStageSelect" onchange="onMemberFirstLastStageChange()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none">
-                <option value="">演目を選択</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">ポジション</label>
-              <select id="memberFirstLastPosSelect" onchange="renderMemberFirstLastResult()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none">
-                <option value="ALL">演目全体(全ポジション)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">取得条件</label>
-              <select id="memberFirstLastModeSelect" onchange="renderMemberFirstLastResult()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none">
-                <option value="FIRST">最初に出演した日</option>
-                <option value="LAST">最後に出演した日</option>
-              </select>
-            </div>
-          </div>
-          <div id="memberFirstLastResultBox" class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-700">
-            演目を選択してください。
-          </div>
-        </div>
       </div>
     </section>
   </main>
@@ -633,6 +644,9 @@
       </button>
       <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex-1 py-3 text-center text-xs font-semibold text-slate-400">
         <i class="fa-solid fa-chart-line text-base block mb-0.5"></i> 統計
+      </button>
+      <button onclick="switchTab('birthdays')" id="nav-birthdays" class="nav-btn flex-1 py-3 text-center text-xs font-semibold text-slate-400">
+        <i class="fa-solid fa-cake-candles text-base block mb-0.5"></i> 生誕祭
       </button>
     </div>
     <div id="navStageDetail" class="hidden max-w-4xl mx-auto flex justify-around">
@@ -880,7 +894,7 @@
         return;
       }
 
-      if (targetTab === 'stats' || targetTab === 'milestones') {
+      if (targetTab === 'stats' || targetTab === 'milestones' || targetTab === 'birthdays') {
         selectedMemberName = null;
         currentStageKey = null;
         document.getElementById('mainTabsContainer').classList.remove('hidden');
@@ -1433,6 +1447,7 @@
       if (tabName === 'coapp') renderCoappMemberChips();
       if (tabName === 'stats') renderStatsTab();
       if (tabName === 'milestones') renderMilestoneTabList();
+      if (tabName === 'birthdays') renderBirthdayTabList();
       if (!skipHash) updateUrlHash();
     }
 
@@ -3256,15 +3271,6 @@
       return `${String(parts[0]).slice(-2)}/${parts[1].padStart(2, '0')}/${parts[2].padStart(2, '0')}`;
     }
 
-    function calcDaysAgoLabel(dateStr, timeStr) {
-      const now = new Date();
-      const dtStr = `${String(dateStr).replace(/\//g, '-')}T${(timeStr && timeStr.length === 5) ? timeStr : '00:00'}:00`;
-      const target = new Date(dtStr);
-      if (Number.isNaN(target.getTime())) return "";
-      const diffDays = Math.max(0, Math.floor((now.getTime() - target.getTime()) / 86400000));
-      return `${diffDays}日前`;
-    }
-
     function renderMemberSearchTab() {
       if (!selectedMemberName) return;
       const memberName = selectedMemberName;
@@ -3349,24 +3355,6 @@
         trendYearSel.value = (prevYear === 'ALL' || years.includes(prevYear)) ? prevYear : 'ALL';
       }
       renderMemberMonthlyTrend();
-
-      // 3. 最初/最後にその演目・ポジションに出演した日検索(ポジション登録済み公演限定)
-      const stageSel = document.getElementById('memberFirstLastStageSelect');
-      if (stageSel) {
-        const prevStage = stageSel.value;
-        const posRegisteredStages = new Set();
-        memberPerfs.forEach(item => {
-          if (item.hasValidPositions && item.positionsArray && item.positionsArray.includes(memberName) && item.baseStageName) {
-            posRegisteredStages.add(item.baseStageName);
-          }
-        });
-        stageSel.innerHTML = '<option value="">演目を選択</option>';
-        Array.from(posRegisteredStages).forEach(stKey => {
-          stageSel.appendChild(new Option(formatStageTitle(stKey), stKey));
-        });
-        if (posRegisteredStages.has(prevStage)) stageSel.value = prevStage;
-      }
-      onMemberFirstLastStageChange();
     }
 
     function renderMemberMonthlyTrend() {
@@ -3507,94 +3495,6 @@
           `;
         }).join('');
       }
-    }
-
-    function onMemberFirstLastStageChange() {
-      if (!selectedMemberName) return;
-      const memberName = selectedMemberName;
-      const stageKey = document.getElementById('memberFirstLastStageSelect')?.value || '';
-      const posSel = document.getElementById('memberFirstLastPosSelect');
-      if (!posSel) return;
-
-      const prevPos = posSel.value || 'ALL';
-      posSel.innerHTML = '<option value="ALL">演目全体(全ポジション)</option>';
-
-      if (stageKey) {
-        const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
-        const posNamesSet = new Set();
-        ALL_SCHEDULE_DATA.forEach(item => {
-          if (item.baseStageName === stageKey && item.hasValidPositions && Array.isArray(item.positionsArray)) {
-            const pIdx = item.positionsArray.indexOf(memberName);
-            if (pIdx !== -1) {
-              const pLabel = (stageObj && stageObj.fixed && stageObj.fixed[pIdx]) ? stageObj.fixed[pIdx] : `${pIdx + 1}番目`;
-              if (pLabel) posNamesSet.add(pLabel);
-            }
-          }
-        });
-        Array.from(posNamesSet).forEach(pName => {
-          posSel.appendChild(new Option(`${pName}ポジ`, pName));
-        });
-        if (prevPos !== 'ALL' && posNamesSet.has(prevPos)) {
-          posSel.value = prevPos;
-        } else {
-          posSel.value = 'ALL';
-        }
-      }
-
-      renderMemberFirstLastResult();
-    }
-
-    function renderMemberFirstLastResult() {
-      const box = document.getElementById('memberFirstLastResultBox');
-      if (!box || !selectedMemberName) return;
-      const memberName = selectedMemberName;
-      const stageKey = document.getElementById('memberFirstLastStageSelect')?.value || '';
-      const selectedPos = document.getElementById('memberFirstLastPosSelect')?.value || 'ALL';
-      const mode = document.getElementById('memberFirstLastModeSelect')?.value || 'FIRST';
-
-      if (!stageKey) {
-        box.innerHTML = `<span class="text-slate-400">演目を選択してください。</span>`;
-        return;
-      }
-
-      const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
-      const matched = [];
-
-      ALL_SCHEDULE_DATA.forEach(item => {
-        if (item.baseStageName !== stageKey) return;
-        if (!item.hasValidPositions || !Array.isArray(item.positionsArray)) return;
-        const pIdx = item.positionsArray.indexOf(memberName);
-        if (pIdx === -1) return;
-        const posLabel = (stageObj && stageObj.fixed && stageObj.fixed[pIdx]) ? stageObj.fixed[pIdx] : `${pIdx + 1}番目`;
-        if (selectedPos !== 'ALL' && posLabel !== selectedPos) return;
-        matched.push({ item, posLabel });
-      });
-
-      if (matched.length === 0) {
-        box.innerHTML = `<span class="text-slate-400">該当するポジション登録済み公演記録がありません。</span>`;
-        return;
-      }
-
-      matched.sort((a, b) => `${a.item.date || ''} ${a.item.time || ''}`.localeCompare(`${b.item.date || ''} ${b.item.time || ''}`));
-      const target = mode === 'LAST' ? matched[matched.length - 1] : matched[0];
-      const { item, posLabel } = target;
-
-      const timeStr = (item.time && item.time.trim()) ? item.time.trim() : "00:00";
-      const daysAgo = calcDaysAgoLabel(item.date, timeStr);
-      const stageTitle = formatStageTitle(item.baseStageName);
-      const subTitlePart = (item.subTitle && item.subTitle.trim()) ? `  ${item.subTitle.trim()}` : "";
-
-      const posPrefixHtml = selectedPos !== 'ALL'
-        ? `<div class="font-bold text-pink-600 mb-0.5">${escapeHtml(posLabel)}ポジ</div>`
-        : '';
-
-      box.innerHTML = `
-        <div class="cursor-pointer hover:bg-pink-50/60 p-2 rounded transition space-y-0.5" onclick="jumpToSchedule('${escapeHtml(item.date)}', '${escapeHtml(item.id)}')">
-          ${posPrefixHtml}
-          <div class="font-bold text-slate-800">${escapeHtml(item.date)} ${escapeHtml(timeStr)} <span class="text-pink-600">(${escapeHtml(daysAgo)})</span></div>
-          <div class="font-bold text-slate-700 whitespace-pre-wrap">${escapeHtml(stageTitle)}${escapeHtml(subTitlePart)}</div>
-        </div>
-      `;
     }
 
     function renderMemberDetail() {
@@ -3976,6 +3876,113 @@
       }
 
       achievements.forEach(ach => container.appendChild(buildMilestoneRowElement(ach)));
+    }
+
+    // --- 生誕祭タブ（節目と同じ表示スタイル ＋ 共演メンバー表示） ---
+    function clearBirthdayFilters() {
+      const gSel = document.getElementById('birthdayGroupFilter');
+      const mInp = document.getElementById('birthdayMemberFilter');
+      if (gSel) gSel.value = 'ALL';
+      if (mInp) mInp.value = '';
+      renderBirthdayTabList();
+    }
+
+    function isBirthdayShowItem(item) {
+      const sub = String(item.subTitle || '');
+      const title = String(item.displayTitle || '');
+      return sub.includes('生誕祭') || title.includes('生誕祭');
+    }
+
+    function extractBirthdayTargetMember(item, queryLower) {
+      const candidates = Array.from(new Set([...(item.membersArray || []), ...(item.positionsArray || [])])).filter(m => m && m !== '-' && m !== '－');
+      const sub = String(item.subTitle || '');
+      const title = String(item.displayTitle || '');
+      const combined = `${title} ${sub}`;
+
+      if (queryLower) {
+        const matchedCandidate = candidates.find(m => m.toLowerCase().includes(queryLower));
+        if (matchedCandidate) return matchedCandidate;
+        if (combined.toLowerCase().includes(queryLower)) {
+          const explicit = candidates.find(m => combined.includes(m));
+          return explicit || candidates[0] || queryLower;
+        }
+        return null;
+      }
+
+      const explicitMember = candidates.find(m => combined.includes(m));
+      return explicitMember || candidates[0] || '生誕メンバー';
+    }
+
+    function buildBirthdayRowElement(entry) {
+      const { item, targetMember, coappearances } = entry;
+      const stageDisplayTitle = formatStageTitle(item.baseStageName);
+      const subTitleStr = (item.subTitle && item.subTitle.trim()) ? `  ${item.subTitle.trim()}` : '';
+      const timeStr = item.time ? ` ${item.time}` : '';
+
+      const coappHtml = coappearances.length > 0
+        ? coappearances.map(m => `<span class="member-link text-[10px] text-slate-600" onclick="event.stopPropagation(); openMemberDetail('${escapeHtml(m)}')">${escapeHtml(m)}</span>`).join('<span class="text-slate-300 mx-0.5">・</span>')
+        : '<span class="text-[10px] text-slate-400">共演記録なし</span>';
+
+      const div = document.createElement('div');
+      div.className = "bg-white p-2 rounded border border-slate-200 cursor-pointer hover:border-pink-300 transition space-y-1";
+      div.onclick = () => jumpToSchedule(item.date, item.id);
+      div.innerHTML = `
+        <div class="font-bold text-slate-800 flex justify-between items-center gap-2">
+          <span class="cursor-pointer hover:text-pink-600" onclick="event.stopPropagation(); openMemberDetail('${escapeHtml(targetMember)}')">${escapeHtml(targetMember)}　生誕祭</span>
+          <span class="text-pink-600 text-[10px] whitespace-nowrap">${escapeHtml(item.date)}${escapeHtml(timeStr)}</span>
+        </div>
+        <div class="text-[10px] text-slate-500 whitespace-pre-wrap">${escapeHtml(stageDisplayTitle)}${escapeHtml(subTitleStr)}</div>
+        <div class="text-[10px] text-slate-500 pt-0.5 border-t border-slate-100 leading-relaxed">
+          <span class="font-bold text-slate-600 mr-1">共演(${coappearances.length}名):</span>${coappHtml}
+        </div>
+      `;
+      return div;
+    }
+
+    function renderBirthdayTabList() {
+      const container = document.getElementById('birthdayTabList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const groupFilter = document.getElementById('birthdayGroupFilter')?.value || 'ALL';
+      const memberQuery = (document.getElementById('birthdayMemberFilter')?.value || '').trim();
+      const qLower = memberQuery.toLowerCase();
+
+      const entries = [];
+
+      ALL_SCHEDULE_DATA.forEach(item => {
+        if (!isBirthdayShowItem(item)) return;
+
+        const showGroup = normalizeGroupName(item.theater) || item.sourceGroup || 'AKB48';
+        const targetMember = extractBirthdayTargetMember(item, qLower);
+        if (!targetMember) return;
+
+        const memberGroup = ALL_MASTER_MEMBERS_SET.has(targetMember) ? getMemberGroup(targetMember) : showGroup;
+        if (groupFilter !== 'ALL' && memberGroup !== groupFilter && showGroup !== groupFilter) return;
+
+        const allShowMembers = Array.from(new Set([...(item.membersArray || []), ...(item.positionsArray || [])]))
+          .filter(m => m && m !== '-' && m !== '－');
+        const coappearances = allShowMembers.filter(m => m !== targetMember);
+
+        entries.push({
+          item,
+          targetMember,
+          coappearances,
+          sortKey: `${item.date || '0000/00/00'} ${item.time || '00:00'}`
+        });
+      });
+
+      entries.sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+
+      if (entries.length === 0) {
+        const msg = memberQuery
+          ? "該当するメンバーの生誕祭記録はありません。"
+          : "該当する生誕祭記録はありません。";
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">${msg}</p>`;
+        return;
+      }
+
+      entries.forEach(entry => container.appendChild(buildBirthdayRowElement(entry)));
     }
 
     function renderStatsStageDropdown() {
