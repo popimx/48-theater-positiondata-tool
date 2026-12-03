@@ -775,6 +775,9 @@
     // 予想用の固定・除外状態
     let forecastLockedPositions = {}; // { posIdx: memberName }
     let forecastExcludedMembers = new Set();
+    // 予想結果の複数一致パターン切り替え状態
+    let forecastMatchedPatternsState = [];
+    let forecastActiveMatchIndex = 0;
 
     // 歌割り・フォーメーション状態
     let SONG_PARTS_INDEX = {};       // songparts_index.json の中身
@@ -2024,6 +2027,20 @@
       return dateStr;
     }
 
+    function formatJapaneseDateLabel(dateStr) {
+      if (!dateStr) return "";
+      const parts = String(dateStr).replace(/-/g, '/').split('/');
+      if (parts.length >= 3) {
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        const d = parseInt(parts[2], 10);
+        if (!Number.isNaN(y) && !Number.isNaN(m) && !Number.isNaN(d)) {
+          return `${y}年${m}月${d}日`;
+        }
+      }
+      return String(dateStr);
+    }
+
     function renderDailyTable() {
       const stage = GLOBAL_STAGE_DATABASE[currentStageKey] || STAGE_DATABASE[currentStageKey];
       const numHeaderTr = document.getElementById('dailyTableNumHeader');
@@ -2310,6 +2327,8 @@
       }
       forecastLockedPositions = {};
       forecastExcludedMembers.clear();
+      forecastMatchedPatternsState = [];
+      forecastActiveMatchIndex = 0;
       renderForecastConstraints();
       document.getElementById('forecastResultArea').classList.add('hidden');
     }
@@ -2322,6 +2341,34 @@
       if (Number.isFinite(t)) return t;
       const fallback = new Date(dateStr).getTime();
       return Number.isFinite(fallback) ? fallback : 0;
+    }
+
+    function buildMatchSummaryText(matches, activeIdx) {
+      if (!Array.isArray(matches) || matches.length === 0) return "";
+      const safeIdx = Math.max(0, Math.min(activeIdx || 0, matches.length - 1));
+      const target = matches[safeIdx];
+      const dateLabel = formatJapaneseDateLabel(target.matchedDate);
+      if (matches.length === 1) {
+        return `このポジションの組み合わせは、${dateLabel}の1公演と一致しています。`;
+      }
+      return `このポジションの組み合わせは、${dateLabel}などの${matches.length}公演と一致しています。`;
+    }
+
+    function selectForecastMatchedPattern(matchIdx) {
+      if (!Array.isArray(forecastMatchedPatternsState) || forecastMatchedPatternsState.length === 0) return;
+      forecastActiveMatchIndex = Math.max(0, Math.min(matchIdx, forecastMatchedPatternsState.length - 1));
+      const summaryEl = document.getElementById('forecastMatchSummaryText');
+      if (summaryEl) {
+        summaryEl.textContent = buildMatchSummaryText(forecastMatchedPatternsState, forecastActiveMatchIndex);
+      }
+      document.querySelectorAll('[data-forecast-match-header]').forEach(el => {
+        const idx = parseInt(el.getAttribute('data-forecast-match-header'), 10);
+        if (idx === forecastActiveMatchIndex) {
+          el.classList.add('bg-emerald-50', 'ring-1', 'ring-inset', 'ring-emerald-300');
+        } else {
+          el.classList.remove('bg-emerald-50', 'ring-1', 'ring-inset', 'ring-emerald-300');
+        }
+      });
     }
 
     function runForecast() {
@@ -2349,6 +2396,8 @@
       resultArea.classList.remove('hidden');
       positionsList.innerHTML = '';
       if (expListArea) expListArea.innerHTML = '';
+      forecastMatchedPatternsState = [];
+      forecastActiveMatchIndex = 0;
 
       const validShows = (stage.schedules || []).filter(s => s.positionsArray && s.positionsArray.length > 0);
       const historyNow = Date.now();
@@ -2357,6 +2406,20 @@
         return Number.isFinite(time) && time > 0 && time <= historyNow;
       });
       const recent50Shows = historyShows.slice(-50);
+
+      // 公演回数と組み合わせ回数に基づく重み付けパラメータ
+      const stageTotalShowsCount = historyShows.length;
+      const stageVolumeBoost = 1 + Math.log1p(Math.max(0, stageTotalShowsCount)) * 0.25;
+      const latestHistoryShow = historyShows.length > 0 ? historyShows[historyShows.length - 1] : null;
+      const latestShowPosSet = new Set(
+        (latestHistoryShow?.positionsArray || [])
+          .map(m => String(m || '').trim())
+          .filter(m => m && m !== '-' && m !== '－')
+      );
+      const isLatestShowExactMemberMatch =
+        inputSet.size > 0 &&
+        latestShowPosSet.size === inputSet.size &&
+        Array.from(inputSet).every(m => latestShowPosSet.has(m));
 
       const recent50PosMemberSet = new Set();
       recent50Shows.forEach(show => {
@@ -2369,9 +2432,16 @@
       });
 
       const PairCountMap = new Map();
+      const ExactComboCountMap = new Map();
       historyShows.forEach(show => {
         const posArr = show.positionsArray || [];
         const showTime = parseShowTimestampMs(show);
+        const comboSignature = stage.fixed.map((_, pIdx) => {
+          const m = String(posArr[pIdx] || '').trim();
+          return (m && m !== '-' && m !== '－') ? `${pIdx}:${m}` : `${pIdx}:-`;
+        }).join("|");
+        ExactComboCountMap.set(comboSignature, (ExactComboCountMap.get(comboSignature) || 0) + 1);
+
         for (let pIdx = 0; pIdx < posArr.length; pIdx++) {
           const mA = String(posArr[pIdx] || '').trim();
           if (!mA || mA === '-' || mA === '－') continue;
@@ -2614,7 +2684,56 @@
         rawPatterns = [fallback];
       }
 
-      const scoredPatterns = rawPatterns.map(pattern => {
+      // --- 貼られた出演メンバーが全て一致する過去公演のポジションを抽出（直近順） ---
+      const matchedPastPatterns = [];
+      const seenMatchedKeys = new Set();
+
+      [...historyShows].reverse().forEach((show, revIdx) => {
+        const posArr = Array.isArray(show.positionsArray) ? show.positionsArray : [];
+        const posMembers = posArr
+          .map(m => String(m || '').trim())
+          .filter(m => m && m !== '-' && m !== '－');
+
+        const posMemberSet = new Set(posMembers);
+        if (inputSet.size === 0 || posMemberSet.size !== inputSet.size) return;
+        for (const m of inputSet) {
+          if (!posMemberSet.has(m)) return;
+        }
+
+        const patternObj = {};
+        let conflictWithLock = false;
+        stage.fixed.forEach((_, pIdx) => {
+          const m = String(posArr[pIdx] || '').trim();
+          const assigned = (m && m !== '-' && m !== '－') ? m : "-";
+          if (forecastLockedPositions[pIdx] && forecastLockedPositions[pIdx] !== assigned) {
+            conflictWithLock = true;
+          }
+          patternObj[pIdx] = assigned;
+        });
+        if (conflictWithLock) return;
+
+        const pKey = makePatternKey(patternObj);
+        if (!seenMatchedKeys.has(pKey)) {
+          seenMatchedKeys.add(pKey);
+          const comboFreq = ExactComboCountMap.get(pKey) || 1;
+          matchedPastPatterns.push({
+            pattern: patternObj,
+            matchedDate: show.date,
+            isLatestShow: revIdx === 0,
+            comboFreq,
+            patternKey: pKey
+          });
+        }
+      });
+
+      const matchedKeyToInfo = new Map(matchedPastPatterns.map(item => [item.patternKey, item]));
+
+      // 候補パターン集合に一致過去パターンも含めてスコア計算（公演回数・組み合わせ回数・直近公演一致度を強く反映）
+      const combinedPatternMap = new Map();
+      rawPatterns.forEach(p => combinedPatternMap.set(makePatternKey(p), p));
+      matchedPastPatterns.forEach(m => combinedPatternMap.set(m.patternKey, m.pattern));
+
+      const scoredPatterns = Array.from(combinedPatternMap.entries()).map(([pKey, pattern]) => {
         let scoreSum = 1.0;
         Object.entries(pattern).forEach(([pIdxStr, member]) => {
           const pIdx = parseInt(pIdxStr, 10);
@@ -2623,7 +2742,7 @@
           const count = appearanceCountMap[pIdx]?.[member] || 0;
           const notInRecent50 = recent50Shows.length > 0 && !recent50PosMemberSet.has(`${pIdx}:${member}`);
 
-          let posScore = isExp ? 2.0 + count * 0.6 : 0.2;
+          let posScore = isExp ? (2.0 + count * 0.65) * stageVolumeBoost : 0.2;
           if (notInRecent50) {
             posScore = Math.min(posScore * 0.25, 0.35);
           }
@@ -2654,12 +2773,35 @@
                 : 9999;
               const pairRecencyMultiplier = Math.exp(-daysSincePair / 240) * (daysSincePair >= 365 ? 0.2 : 1.0);
               const recent50Penalty = (memberNotInRecent50 || otherNotInRecent50) ? 0.25 : 1.0;
-              patternHistoryScore += pairInfo.count * 0.8 * pairRecencyMultiplier * recent50Penalty;
+              patternHistoryScore += pairInfo.count * 1.1 * stageVolumeBoost * pairRecencyMultiplier * recent50Penalty;
             }
           }
         }
         scoreSum += patternHistoryScore;
-        return { pattern, rawScore: scoreSum };
+
+        const comboCount = ExactComboCountMap.get(pKey) || 0;
+        if (comboCount > 0) {
+          scoreSum += comboCount * 4.5 * stageVolumeBoost;
+        }
+
+        const matchedInfo = matchedKeyToInfo.get(pKey);
+        if (matchedInfo) {
+          // 公演回数と組み合わせ回数に応じて上昇、1番直近の公演と出演メンバーが同じなら100に近づける
+          const volumeFactor = Math.min(1.6, 1 + Math.log1p(Math.max(0, stageTotalShowsCount)) * 0.12);
+          const comboFactor = Math.min(1.8, 1 + Math.log1p(Math.max(0, matchedInfo.comboFreq)) * 0.22);
+          if (matchedInfo.isLatestShow && isLatestShowExactMemberMatch) {
+            scoreSum = Math.max(scoreSum * 18 * volumeFactor * comboFactor, 120);
+          } else {
+            scoreSum = Math.max(scoreSum * 4.5 * volumeFactor * comboFactor, 18);
+          }
+        }
+
+        return {
+          pattern,
+          rawScore: scoreSum,
+          matchedInfo: matchedInfo || null,
+          patternKey: pKey
+        };
       });
 
       scoredPatterns.sort((a, b) => b.rawScore - a.rawScore);
@@ -2667,78 +2809,28 @@
       const topPatterns = scoredPatterns.slice(0, 100);
 
       const totalTopScore = topPatterns.reduce((sum, p) => sum + p.rawScore, 0) || 1;
-      let rankedPatterns = topPatterns.map(p => {
-        const exactPct = (p.rawScore / totalTopScore) * 100;
-        return { pattern: p.pattern, exactPct, probability: Math.round(exactPct) };
+      const rankedPatterns = topPatterns.map(p => {
+        const rawPct = (p.rawScore / totalTopScore) * 100;
+        let displayPct = Math.round(rawPct);
+        if (p.matchedInfo) {
+          if (p.matchedInfo.isLatestShow && isLatestShowExactMemberMatch) {
+            const extraBoost = Math.min(4, Math.floor((stageTotalShowsCount + p.matchedInfo.comboFreq) / 25));
+            displayPct = Math.min(99, Math.max(94, displayPct, 94 + extraBoost));
+          } else {
+            const freqBoost = Math.min(25, (p.matchedInfo.comboFreq - 1) * 5 + Math.floor(stageTotalShowsCount / 40) * 2);
+            displayPct = Math.min(92, Math.max(displayPct, 28 + freqBoost));
+          }
+        }
+        return {
+          pattern: p.pattern,
+          exactPct: rawPct,
+          probability: Math.max(1, Math.min(99, displayPct)),
+          matchedInfo: p.matchedInfo
+        };
       });
 
-      let diffPct = 100 - rankedPatterns.reduce((sum, p) => sum + p.probability, 0);
-      if (rankedPatterns.length > 0) {
-        if (diffPct > 0) {
-          for (let i = 0; i < diffPct; i++) {
-            rankedPatterns[i % rankedPatterns.length].probability += 1;
-          }
-        } else if (diffPct < 0) {
-          for (let i = rankedPatterns.length - 1; i >= 0 && diffPct < 0; i--) {
-            if (rankedPatterns[i].probability > 0) {
-              rankedPatterns[i].probability -= 1;
-              diffPct += 1;
-            }
-          }
-        }
-        for (let i = 1; i < rankedPatterns.length; i++) {
-          if (rankedPatterns[i].probability > rankedPatterns[i - 1].probability) {
-            rankedPatterns[i].probability = rankedPatterns[i - 1].probability;
-          }
-        }
-      }
-
-      // --- 貼られた出演メンバーが全て一致する過去公演のポジションを先頭（1番左）に配置 ---
-      const matchedPastPatterns = [];
-      const seenMatchedKeys = new Set();
-
-      // 直近の公演を優先するため新しい順に走査
-      [...historyShows].reverse().forEach(show => {
-        const posArr = Array.isArray(show.positionsArray) ? show.positionsArray : [];
-        const posMembers = posArr
-          .map(m => String(m || '').trim())
-          .filter(m => m && m !== '-' && m !== '－');
-
-        const posMemberSet = new Set(posMembers);
-        if (inputSet.size === 0 || posMemberSet.size !== inputSet.size) return;
-        for (const m of inputSet) {
-          if (!posMemberSet.has(m)) return;
-        }
-
-        const patternObj = {};
-        let conflictWithLock = false;
-        stage.fixed.forEach((_, pIdx) => {
-          const m = String(posArr[pIdx] || '').trim();
-          const assigned = (m && m !== '-' && m !== '－') ? m : "-";
-          if (forecastLockedPositions[pIdx] && forecastLockedPositions[pIdx] !== assigned) {
-            conflictWithLock = true;
-          }
-          patternObj[pIdx] = assigned;
-        });
-        if (conflictWithLock) return;
-
-        const pKey = makePatternKey(patternObj);
-        if (!seenMatchedKeys.has(pKey)) {
-          seenMatchedKeys.add(pKey);
-          matchedPastPatterns.push({
-            pattern: patternObj,
-            exactPct: null,
-            probability: null,
-            matchedDateLabel: formatShortDate(show.date) // 日別表と同じ「26/12/03」形式
-          });
-        }
-      });
-
-      if (matchedPastPatterns.length > 0) {
-        const matchedKeySet = new Set(matchedPastPatterns.map(item => makePatternKey(item.pattern)));
-        const remainingPatterns = rankedPatterns.filter(item => !matchedKeySet.has(makePatternKey(item.pattern)));
-        rankedPatterns = [...matchedPastPatterns, ...remainingPatterns].slice(0, 100);
-      }
+      forecastMatchedPatternsState = matchedPastPatterns;
+      forecastActiveMatchIndex = 0;
 
       const container = document.createElement('div');
       container.className = "bg-white p-4 rounded-lg border border-slate-200 shadow-sm space-y-3";
@@ -2748,12 +2840,22 @@
 
       let html = `<div class="text-xs text-slate-500">${countSummaryText}</div>`;
       html += `<div class="overflow-x-auto rounded-lg border border-slate-200 shadow-inner"><table class="w-full text-left text-xs border-collapse min-w-max"><thead><tr class="bg-slate-50 border-b border-slate-200"><th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap sticky-col-1 bg-slate-50 font-bold text-slate-600 text-xs">ポジション</th>`;
-      rankedPatterns.forEach(pattern => {
-        const headerLabel = pattern.matchedDateLabel
-          ? `<span class="font-bold text-emerald-600 text-xs">${escapeHtml(pattern.matchedDateLabel)} 一致</span>`
-          : `<span class="font-bold text-pink-600 text-xs">${pattern.probability}%</span>`;
-        html += `<th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap">${headerLabel}</th>`;
+
+      rankedPatterns.forEach(item => {
+        if (item.matchedInfo) {
+          const matchIdx = matchedPastPatterns.findIndex(m => m.patternKey === item.matchedInfo.patternKey);
+          const isMultiple = matchedPastPatterns.length > 1;
+          const activeRing = isMultiple && matchIdx === 0 ? 'bg-emerald-50 ring-1 ring-inset ring-emerald-300' : '';
+          const clickAttr = isMultiple && matchIdx >= 0
+            ? `data-forecast-match-header="${matchIdx}" onclick="selectForecastMatchedPattern(${matchIdx})" title="タップして表記文を切り替え"`
+            : '';
+          const cursorCls = isMultiple ? 'cursor-pointer hover:bg-emerald-50/70 transition' : '';
+          html += `<th ${clickAttr} class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap ${cursorCls} ${activeRing}"><span class="font-bold text-emerald-600 text-xs no-underline">${item.probability}%</span></th>`;
+        } else {
+          html += `<th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap"><span class="font-bold text-pink-600 text-xs">${item.probability}%</span></th>`;
+        }
       });
+
       html += `</tr></thead><tbody class="divide-y divide-slate-100">`;
       stage.fixed.forEach((fixedMember, pIdx) => {
         const isLockedPos = Boolean(forecastLockedPositions[pIdx]);
@@ -2767,6 +2869,15 @@
         html += `</tr>`;
       });
       html += `</tbody></table></div>`;
+
+      if (matchedPastPatterns.length > 0) {
+        const summaryText = buildMatchSummaryText(matchedPastPatterns, 0);
+        const toggleHint = matchedPastPatterns.length > 1
+          ? `（緑色の%をタップすると表記文を切り替えます）`
+          : ``;
+        html += `<div id="forecastMatchSummaryBox" class="bg-emerald-50/70 border border-emerald-200 rounded-lg px-3 py-2 text-xs font-bold text-emerald-800 flex flex-wrap items-center justify-between gap-1"><span id="forecastMatchSummaryText">${escapeHtml(summaryText)}</span>${toggleHint ? `<span class="text-[11px] font-medium text-emerald-700">${escapeHtml(toggleHint)}</span>` : ''}</div>`;
+      }
+
       container.innerHTML = html;
       positionsList.appendChild(container);
     }
@@ -3949,7 +4060,6 @@
 
       if (!queryTrimmed) return true;
 
-      // 空白を除去した文字列でも照合し、「秋山由奈生誕祭」「秋山由奈 生誕祭」のいずれにもマッチさせる
       const compactQuery = queryTrimmed.replace(/[\s　]+/g, '').toLowerCase();
       const compactCombined = combined.replace(/[\s　]+/g, '').toLowerCase();
       return compactCombined.includes(`${compactQuery}生誕祭`);
