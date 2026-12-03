@@ -2693,6 +2693,53 @@
         }
       }
 
+      // --- 貼られた出演メンバーが全て一致する過去公演のポジションを先頭（1番左）に配置 ---
+      const matchedPastPatterns = [];
+      const seenMatchedKeys = new Set();
+
+      // 直近の公演を優先するため新しい順に走査
+      [...historyShows].reverse().forEach(show => {
+        const posArr = Array.isArray(show.positionsArray) ? show.positionsArray : [];
+        const posMembers = posArr
+          .map(m => String(m || '').trim())
+          .filter(m => m && m !== '-' && m !== '－');
+
+        const posMemberSet = new Set(posMembers);
+        if (inputSet.size === 0 || posMemberSet.size !== inputSet.size) return;
+        for (const m of inputSet) {
+          if (!posMemberSet.has(m)) return;
+        }
+
+        const patternObj = {};
+        let conflictWithLock = false;
+        stage.fixed.forEach((_, pIdx) => {
+          const m = String(posArr[pIdx] || '').trim();
+          const assigned = (m && m !== '-' && m !== '－') ? m : "-";
+          if (forecastLockedPositions[pIdx] && forecastLockedPositions[pIdx] !== assigned) {
+            conflictWithLock = true;
+          }
+          patternObj[pIdx] = assigned;
+        });
+        if (conflictWithLock) return;
+
+        const pKey = makePatternKey(patternObj);
+        if (!seenMatchedKeys.has(pKey)) {
+          seenMatchedKeys.add(pKey);
+          matchedPastPatterns.push({
+            pattern: patternObj,
+            exactPct: null,
+            probability: null,
+            matchedDateLabel: formatShortDate(show.date) // 日別表と同じ「26/12/03」形式
+          });
+        }
+      });
+
+      if (matchedPastPatterns.length > 0) {
+        const matchedKeySet = new Set(matchedPastPatterns.map(item => makePatternKey(item.pattern)));
+        const remainingPatterns = rankedPatterns.filter(item => !matchedKeySet.has(makePatternKey(item.pattern)));
+        rankedPatterns = [...matchedPastPatterns, ...remainingPatterns].slice(0, 100);
+      }
+
       const container = document.createElement('div');
       container.className = "bg-white p-4 rounded-lg border border-slate-200 shadow-sm space-y-3";
       const countSummaryText = totalAllPatternsCount > 100
@@ -2702,7 +2749,10 @@
       let html = `<div class="text-xs text-slate-500">${countSummaryText}</div>`;
       html += `<div class="overflow-x-auto rounded-lg border border-slate-200 shadow-inner"><table class="w-full text-left text-xs border-collapse min-w-max"><thead><tr class="bg-slate-50 border-b border-slate-200"><th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap sticky-col-1 bg-slate-50 font-bold text-slate-600 text-xs">ポジション</th>`;
       rankedPatterns.forEach(pattern => {
-        html += `<th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap"><span class="font-bold text-pink-600 text-xs">${pattern.probability}%</span></th>`;
+        const headerLabel = pattern.matchedDateLabel
+          ? `<span class="font-bold text-emerald-600 text-xs">${escapeHtml(pattern.matchedDateLabel)} 一致</span>`
+          : `<span class="font-bold text-pink-600 text-xs">${pattern.probability}%</span>`;
+        html += `<th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap">${headerLabel}</th>`;
       });
       html += `</tr></thead><tbody class="divide-y divide-slate-100">`;
       stage.fixed.forEach((fixedMember, pIdx) => {
