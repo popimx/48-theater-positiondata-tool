@@ -2371,6 +2371,59 @@
       });
     }
 
+    // 最大剰余法（Hamilton法）で合計が必ず100%になる整数%を算出する
+    function allocateExactHundredPercent(weights) {
+      const n = weights.length;
+      if (n === 0) return [];
+      if (n === 1) return [100];
+
+      const safeWeights = weights.map(w => (Number.isFinite(w) && w > 0 ? w : 0));
+      const totalWeight = safeWeights.reduce((acc, w) => acc + w, 0);
+
+      if (totalWeight <= 0) {
+        const base = Math.floor(100 / n);
+        const rem = 100 - base * n;
+        return safeWeights.map((_, idx) => base + (idx < rem ? 1 : 0));
+      }
+
+      const exactShares = safeWeights.map((w, idx) => {
+        const exact = (w / totalWeight) * 100;
+        const floored = Math.floor(exact);
+        return {
+          idx,
+          floored,
+          remainder: exact - floored,
+          weight: w
+        };
+      });
+
+      let currentSum = exactShares.reduce((acc, item) => acc + item.floored, 0);
+      let remaining = 100 - currentSum;
+
+      // 端数が大きい順に+1%を配分（同率なら元の重み・インデックス順）
+      const sortedByRem = [...exactShares].sort((a, b) => {
+        if (b.remainder !== a.remainder) return b.remainder - a.remainder;
+        if (b.weight !== a.weight) return b.weight - a.weight;
+        return a.idx - b.idx;
+      });
+
+      for (let i = 0; i < remaining; i++) {
+        sortedByRem[i % n].floored += 1;
+      }
+
+      // もし万が一100を超えた場合の安全弁
+      while (exactShares.reduce((acc, item) => acc + item.floored, 0) > 100) {
+        const candidate = [...exactShares].sort((a, b) => {
+          if (a.remainder !== b.remainder) return a.remainder - b.remainder;
+          return a.weight - b.weight;
+        }).find(item => item.floored > 0);
+        if (!candidate) break;
+        candidate.floored -= 1;
+      }
+
+      return exactShares.map(item => item.floored);
+    }
+
     function runForecast() {
       const stage = GLOBAL_STAGE_DATABASE[currentStageKey] || STAGE_DATABASE[currentStageKey];
       if (!stage) { alert("先に公演を選択してください。"); return; }
@@ -2407,7 +2460,6 @@
       });
       const recent50Shows = historyShows.slice(-50);
 
-      // 公演回数と組み合わせ回数に基づく重み付けパラメータ
       const stageTotalShowsCount = historyShows.length;
       const stageVolumeBoost = 1 + Math.log1p(Math.max(0, stageTotalShowsCount)) * 0.25;
       const latestHistoryShow = historyShows.length > 0 ? historyShows[historyShows.length - 1] : null;
@@ -2728,10 +2780,12 @@
 
       const matchedKeyToInfo = new Map(matchedPastPatterns.map(item => [item.patternKey, item]));
 
-      // 候補パターン集合に一致過去パターンも含めてスコア計算（公演回数・組み合わせ回数・直近公演一致度を強く反映）
       const combinedPatternMap = new Map();
       rawPatterns.forEach(p => combinedPatternMap.set(makePatternKey(p), p));
       matchedPastPatterns.forEach(m => combinedPatternMap.set(m.patternKey, m.pattern));
+
+      const hasAnyMatchedPattern = matchedPastPatterns.length > 0;
+      const hasAnyUnmatchedPattern = Array.from(combinedPatternMap.keys()).some(k => !matchedKeyToInfo.has(k));
 
       const scoredPatterns = Array.from(combinedPatternMap.entries()).map(([pKey, pattern]) => {
         let scoreSum = 1.0;
@@ -2786,13 +2840,13 @@
 
         const matchedInfo = matchedKeyToInfo.get(pKey);
         if (matchedInfo) {
-          // 公演回数と組み合わせ回数に応じて上昇、1番直近の公演と出演メンバーが同じなら100に近づける
           const volumeFactor = Math.min(1.6, 1 + Math.log1p(Math.max(0, stageTotalShowsCount)) * 0.12);
           const comboFactor = Math.min(1.8, 1 + Math.log1p(Math.max(0, matchedInfo.comboFreq)) * 0.22);
+          const mixBoost = (hasAnyMatchedPattern && hasAnyUnmatchedPattern) ? 8.0 : 1.0;
           if (matchedInfo.isLatestShow && isLatestShowExactMemberMatch) {
-            scoreSum = Math.max(scoreSum * 18 * volumeFactor * comboFactor, 120);
+            scoreSum = Math.max(scoreSum * 24 * volumeFactor * comboFactor * mixBoost, 200);
           } else {
-            scoreSum = Math.max(scoreSum * 4.5 * volumeFactor * comboFactor, 18);
+            scoreSum = Math.max(scoreSum * 6.0 * volumeFactor * comboFactor * mixBoost, 40);
           }
         }
 
@@ -2808,26 +2862,49 @@
       const totalAllPatternsCount = scoredPatterns.length;
       const topPatterns = scoredPatterns.slice(0, 100);
 
-      const totalTopScore = topPatterns.reduce((sum, p) => sum + p.rawScore, 0) || 1;
-      const rankedPatterns = topPatterns.map(p => {
-        const rawPct = (p.rawScore / totalTopScore) * 100;
-        let displayPct = Math.round(rawPct);
-        if (p.matchedInfo) {
-          if (p.matchedInfo.isLatestShow && isLatestShowExactMemberMatch) {
-            const extraBoost = Math.min(4, Math.floor((stageTotalShowsCount + p.matchedInfo.comboFreq) / 25));
-            displayPct = Math.min(99, Math.max(94, displayPct, 94 + extraBoost));
-          } else {
-            const freqBoost = Math.min(25, (p.matchedInfo.comboFreq - 1) * 5 + Math.floor(stageTotalShowsCount / 40) * 2);
-            displayPct = Math.min(92, Math.max(displayPct, 28 + freqBoost));
+      // 表示対象パターンの合計が必ず100%になるよう配分
+      const allocatedPercentages = allocateExactHundredPercent(topPatterns.map(p => p.rawScore));
+
+      // 過去一致と非一致が混在し、かつ整数丸め後に同値になった場合は過去一致を非一致より高く調整して合計100%を維持
+      if (hasAnyMatchedPattern && hasAnyUnmatchedPattern && allocatedPercentages.length > 1) {
+        const matchedIndices = [];
+        const unmatchedIndices = [];
+        topPatterns.forEach((p, idx) => {
+          if (p.matchedInfo) matchedIndices.push(idx);
+          else unmatchedIndices.push(idx);
+        });
+
+        if (matchedIndices.length > 0 && unmatchedIndices.length > 0) {
+          const minMatchedPct = Math.min(...matchedIndices.map(i => allocatedPercentages[i]));
+          const maxUnmatchedPct = Math.max(...unmatchedIndices.map(i => allocatedPercentages[i]));
+
+          if (minMatchedPct <= maxUnmatchedPct) {
+            const neededShift = maxUnmatchedPct - minMatchedPct + 1;
+            const totalUnmatchedPct = unmatchedIndices.reduce((s, i) => s + allocatedPercentages[i], 0);
+            if (totalUnmatchedPct > neededShift) {
+              let deficit = neededShift;
+              for (const uIdx of [...unmatchedIndices].sort((a, b) => allocatedPercentages[b] - allocatedPercentages[a])) {
+                const reducible = Math.max(0, allocatedPercentages[uIdx] - 1);
+                const take = Math.min(reducible, deficit);
+                allocatedPercentages[uIdx] -= take;
+                deficit -= take;
+                if (deficit === 0) break;
+              }
+              const actualTaken = neededShift - deficit;
+              if (actualTaken > 0) {
+                const targetMIdx = matchedIndices[0];
+                allocatedPercentages[targetMIdx] += actualTaken;
+              }
+            }
           }
         }
-        return {
-          pattern: p.pattern,
-          exactPct: rawPct,
-          probability: Math.max(1, Math.min(99, displayPct)),
-          matchedInfo: p.matchedInfo
-        };
-      });
+      }
+
+      const rankedPatterns = topPatterns.map((p, idx) => ({
+        pattern: p.pattern,
+        probability: allocatedPercentages[idx] ?? 0,
+        matchedInfo: p.matchedInfo
+      }));
 
       forecastMatchedPatternsState = matchedPastPatterns;
       forecastActiveMatchIndex = 0;
