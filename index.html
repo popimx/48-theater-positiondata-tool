@@ -2348,10 +2348,11 @@
       const safeIdx = Math.max(0, Math.min(activeIdx || 0, matches.length - 1));
       const target = matches[safeIdx];
       const dateLabel = formatJapaneseDateLabel(target.matchedDate);
-      if (matches.length === 1) {
+      const count = target.matchCount || 1;
+      if (count === 1) {
         return `このポジションの組み合わせは、${dateLabel}の1公演と一致しています。`;
       }
-      return `このポジションの組み合わせは、${dateLabel}などの${matches.length}公演と一致しています。`;
+      return `このポジションの組み合わせは、${dateLabel}などの${count}公演と一致しています。`;
     }
 
     function selectForecastMatchedPattern(matchIdx) {
@@ -2736,9 +2737,9 @@
         rawPatterns = [fallback];
       }
 
-      // --- 貼られた出演メンバーが全て一致する過去公演のポジションを抽出（直近順） ---
+      // --- 貼られた出演メンバーが全て一致する過去公演のポジションを抽出（直近順＋同一組み合わせ回数集計） ---
       const matchedPastPatterns = [];
-      const seenMatchedKeys = new Set();
+      const matchedPatternMap = new Map();
 
       [...historyShows].reverse().forEach((show, revIdx) => {
         const posArr = Array.isArray(show.positionsArray) ? show.positionsArray : [];
@@ -2765,16 +2766,21 @@
         if (conflictWithLock) return;
 
         const pKey = makePatternKey(patternObj);
-        if (!seenMatchedKeys.has(pKey)) {
-          seenMatchedKeys.add(pKey);
-          const comboFreq = ExactComboCountMap.get(pKey) || 1;
-          matchedPastPatterns.push({
+        if (!matchedPatternMap.has(pKey)) {
+          const entry = {
             pattern: patternObj,
             matchedDate: show.date,
             isLatestShow: revIdx === 0,
-            comboFreq,
+            matchCount: 1,
+            comboFreq: ExactComboCountMap.get(pKey) || 1,
             patternKey: pKey
-          });
+          };
+          matchedPatternMap.set(pKey, entry);
+          matchedPastPatterns.push(entry);
+        } else {
+          const existing = matchedPatternMap.get(pKey);
+          existing.matchCount += 1;
+          if (revIdx === 0) existing.isLatestShow = true;
         }
       });
 
@@ -2841,7 +2847,7 @@
         const matchedInfo = matchedKeyToInfo.get(pKey);
         if (matchedInfo) {
           const volumeFactor = Math.min(1.6, 1 + Math.log1p(Math.max(0, stageTotalShowsCount)) * 0.12);
-          const comboFactor = Math.min(1.8, 1 + Math.log1p(Math.max(0, matchedInfo.comboFreq)) * 0.22);
+          const comboFactor = Math.min(1.8, 1 + Math.log1p(Math.max(0, matchedInfo.matchCount || 1)) * 0.22);
           const mixBoost = (hasAnyMatchedPattern && hasAnyUnmatchedPattern) ? 8.0 : 1.0;
           if (matchedInfo.isLatestShow && isLatestShowExactMemberMatch) {
             scoreSum = Math.max(scoreSum * 24 * volumeFactor * comboFactor * mixBoost, 200);
