@@ -1783,6 +1783,23 @@
       renderScheduleMonthlyRanking();
     }
 
+    function renderRankingRows(listEl, items, highlightName = '') {
+      listEl.innerHTML = '';
+      items.forEach((item) => {
+        const isHighlighted = highlightName && item.name === highlightName;
+        const li = document.createElement('li');
+        li.className = `flex justify-between items-center py-1.5 border-b border-slate-100 text-xs leading-normal ${isHighlighted ? 'bg-pink-50 font-bold' : ''}`;
+        li.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-10 text-right font-bold text-slate-400 whitespace-nowrap">${item.rank}位</span>
+            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
+          </div>
+          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
+        `;
+        listEl.appendChild(li);
+      });
+    }
+
     function renderScheduleMonthlyRanking() {
       const containerEl = document.getElementById('schedMonthlyRankingContainer');
       const listEl = document.getElementById('schedMonthlyRankingList');
@@ -1847,18 +1864,7 @@
         return;
       }
 
-      arr.forEach((item) => {
-        const li = document.createElement('li');
-        li.className = "flex justify-between items-center py-1.5 border-b border-slate-100 text-xs";
-        li.innerHTML = `
-          <div class="flex items-center gap-2 leading-none">
-            <span class="min-w-[2.25rem] text-left font-bold text-slate-400 whitespace-nowrap leading-none">${item.rank}位</span>
-            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 leading-none" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          </div>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap leading-none">${item.count}回</span>
-        `;
-        listEl.appendChild(li);
-      });
+      renderRankingRows(listEl, arr);
     }
 
     function openScheduleModalById(id) {
@@ -4311,20 +4317,8 @@
       sortMemberRankingsWithFirstDate(rankingArr, groupMembers);
 
       const rankingList = document.getElementById('memberRankingList');
-      rankingList.innerHTML = '';
       const displayRanking = showAllAppearanceRanking ? rankingArr : rankingArr.slice(0, 10);
-      displayRanking.forEach((item) => {
-        const li = document.createElement('li');
-        li.className = `flex justify-between items-center py-1.5 border-b border-slate-100 text-xs ${item.name === selectedMemberName ? 'bg-pink-50 font-bold' : ''}`;
-        li.innerHTML = `
-          <div class="flex items-center gap-2 leading-none">
-            <span class="min-w-[2.25rem] text-left font-bold text-slate-400 whitespace-nowrap leading-none">${item.rank}位</span>
-            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 leading-none" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          </div>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap leading-none">${item.count}回</span>
-        `;
-        rankingList.appendChild(li);
-      });
+      renderRankingRows(rankingList, displayRanking, selectedMemberName);
 
       if (rankingArr.length > 10) {
         const btn = document.createElement('button');
@@ -4361,20 +4355,8 @@
       sortMemberRankingsWithFirstDate(coappArr, coappPriorityList);
 
       const coappList = document.getElementById('coappearanceTopList');
-      coappList.innerHTML = '';
       const displayCoapp = showAllCoappearanceRanking ? coappArr : coappArr.slice(0, 10);
-      displayCoapp.forEach((item) => {
-        const li = document.createElement('li');
-        li.className = "flex justify-between items-center py-1.5 border-b border-slate-100 text-xs";
-        li.innerHTML = `
-          <div class="flex items-center gap-2 leading-none">
-            <span class="min-w-[2.25rem] text-left font-bold text-slate-400 whitespace-nowrap leading-none">${item.rank}位</span>
-            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 leading-none" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          </div>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap leading-none">${item.count}回</span>
-        `;
-        coappList.appendChild(li);
-      });
+      renderRankingRows(coappList, displayCoapp);
 
       if (coappArr.length > 10) {
         const btn = document.createElement('button');
@@ -4621,18 +4603,7 @@
 
       sortMemberRankingsWithFirstDate(arr, priorityOrderList);
 
-      arr.forEach((item) => {
-        const li = document.createElement('li');
-        li.className = "flex justify-between items-center py-1.5 border-b border-slate-100 text-xs";
-        li.innerHTML = `
-          <div class="flex items-center gap-2 leading-none">
-            <span class="min-w-[2.25rem] text-left font-bold text-slate-400 whitespace-nowrap leading-none">${item.rank}位</span>
-            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 leading-none" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          </div>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap leading-none">${item.count}回</span>
-        `;
-        listEl.appendChild(li);
-      });
+      renderRankingRows(listEl, arr);
     }
 
     // --- 検索 ＆ サジェスト ---
@@ -4669,24 +4640,25 @@
           html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between text-xs" onclick="selectSuggestStage('${escapeHtml(st)}')"><span class="font-bold text-slate-800">${escapeHtml(display)}</span><span class="text-[10px] text-pink-600 font-semibold">一覧表を見る</span></div>`;
         });
       }
-      suggestBox.innerHTML = html; suggestBox.classList.remove('hidden');
+      suggestBox.innerHTML = html;
+      suggestBox.classList.remove('hidden');
     }
 
-    function selectSuggestMember(memberName) {
-      document.getElementById('searchInput').value = memberName;
-      document.getElementById('searchSuggest').classList.add('hidden');
-      openMemberDetail(memberName);
-    }
-
-    function selectSuggestStage(stageKey) {
+    function selectSuggestMember(m) {
       document.getElementById('searchInput').value = '';
       document.getElementById('searchSuggest').classList.add('hidden');
-      selectStage(stageKey);
+      openMemberDetail(m);
     }
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    function selectSuggestStage(st) {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchSuggest').classList.add('hidden');
+      selectStage(st);
+    }
+
+    function escapeHtml(text) {
+      if (!text) return "";
+      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
   </script>
 </body>
