@@ -700,9 +700,7 @@
 
   <!-- JavaScript Logic -->
   <script>
-    // 検索欄の演目名 / メンバー名の右横にラベル・文を表示することを禁止するガード
     const SEARCH_RIGHT_SIDE_LABEL_FORBIDDEN = true;
-    // 検索候補（サジェスト）の左側に絵文字やアイコンを表示することを禁止するガード
     const SEARCH_SUGGEST_LEFT_EMOJI_FORBIDDEN = true;
     function assertNoRightSideLabelAllowed(context = "") {
       if (SEARCH_RIGHT_SIDE_LABEL_FORBIDDEN) {
@@ -799,11 +797,9 @@
     let selectedCoappMembers = new Set();
     let isRestoringHash = false;
 
-    // 予想用の固定・除外状態
     let forecastLockedPositions = {};
     let forecastExcludedMembers = new Set();
 
-    // 歌割り・フォーメーション状態
     let SONG_PARTS_INDEX = {};
     const SONG_DETAIL_CACHE = {};
     let currentActiveSongData = null;
@@ -1794,6 +1790,17 @@
       renderScheduleMonthlyRanking();
     }
 
+    function createUniformRankingRow(item) {
+      const li = document.createElement('li');
+      li.className = "flex items-center min-h-[32px] px-2 py-2 border-b border-slate-100 text-xs leading-none rounded";
+      li.innerHTML = `
+        <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
+        <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
+        <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
+      `;
+      return li;
+    }
+
     function renderScheduleMonthlyRanking() {
       const containerEl = document.getElementById('schedMonthlyRankingContainer');
       const listEl = document.getElementById('schedMonthlyRankingList');
@@ -1859,14 +1866,7 @@
       }
 
       arr.forEach((item) => {
-        const li = document.createElement('li');
-        li.className = `flex items-center min-h-[32px] px-2 py-2 border-b border-slate-100 text-xs leading-none rounded`;
-        li.innerHTML = `
-          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
-          <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
-        `;
-        listEl.appendChild(li);
+        listEl.appendChild(createUniformRankingRow(item));
       });
     }
 
@@ -4332,15 +4332,7 @@
       rankingList.innerHTML = '';
       const displayRanking = showAllAppearanceRanking ? rankingArr : rankingArr.slice(0, 10);
       displayRanking.forEach((item) => {
-        const isHighlighted = selectedMemberName && item.name === selectedMemberName;
-        const li = document.createElement('li');
-        li.className = `flex items-center min-h-[32px] px-2 py-2 border-b border-slate-100 text-xs leading-none rounded ${isHighlighted ? 'bg-pink-50 font-bold' : ''}`;
-        li.innerHTML = `
-          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
-          <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
-        `;
-        rankingList.appendChild(li);
+        rankingList.appendChild(createUniformRankingRow(item));
       });
 
       if (rankingArr.length > 10) {
@@ -4381,14 +4373,7 @@
       coappList.innerHTML = '';
       const displayCoapp = showAllCoappearanceRanking ? coappArr : coappArr.slice(0, 10);
       displayCoapp.forEach((item) => {
-        const li = document.createElement('li');
-        li.className = `flex items-center min-h-[32px] px-2 py-2 border-b border-slate-100 text-xs leading-none rounded`;
-        li.innerHTML = `
-          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
-          <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
-        `;
-        coappList.appendChild(li);
+        coappList.appendChild(createUniformRankingRow(item));
       });
 
       if (coappArr.length > 10) {
@@ -4637,14 +4622,7 @@
       sortMemberRankingsWithFirstDate(arr, priorityOrderList);
 
       arr.forEach((item) => {
-        const li = document.createElement('li');
-        li.className = `flex items-center min-h-[32px] px-2 py-2 border-b border-slate-100 text-xs leading-none rounded`;
-        li.innerHTML = `
-          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
-          <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
-        `;
-        listEl.appendChild(li);
+        listEl.appendChild(createUniformRankingRow(item));
       });
     }
 
@@ -4671,38 +4649,38 @@
       const allUniqueMembers = getAllUniqueMembers();
       const matchedMembers = allUniqueMembers
         .filter(m => m.toLowerCase().includes(q))
-        .slice(0, 8);
+        .slice(0, 6);
 
       if (matchedStages.length === 0 && matchedMembers.length === 0) {
-        suggestBox.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">該当する演目・メンバーが見つかりません。</div>`;
+        suggestBox.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">該当する演目・メンバーはありません</div>`;
         suggestBox.classList.remove('hidden');
         return;
       }
 
       matchedStages.forEach(stKey => {
+        const div = document.createElement('div');
+        div.className = "p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between text-xs";
         const stObj = GLOBAL_STAGE_DATABASE[stKey];
-        const stageTitle = stObj ? stObj.name : formatStageTitle(stKey);
-        const item = document.createElement('div');
-        item.className = "p-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-xs";
-        item.onclick = () => {
+        const stageDisplayName = stObj ? stObj.name : formatStageTitle(stKey);
+        div.innerHTML = `<span class="font-bold text-slate-800">${escapeHtml(stageDisplayName)}</span>`;
+        div.onclick = () => {
           suggestBox.classList.add('hidden');
           document.getElementById('searchInput').value = '';
           selectStage(stKey);
         };
-        item.innerHTML = `<span class="font-bold text-slate-800">${escapeHtml(stageTitle)}</span>`;
-        suggestBox.appendChild(item);
+        suggestBox.appendChild(div);
       });
 
       matchedMembers.forEach(m => {
-        const item = document.createElement('div');
-        item.className = "p-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-xs";
-        item.onclick = () => {
+        const div = document.createElement('div');
+        div.className = "p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between text-xs";
+        div.innerHTML = `<span class="font-bold text-slate-800">${escapeHtml(m)}</span>`;
+        div.onclick = () => {
           suggestBox.classList.add('hidden');
           document.getElementById('searchInput').value = '';
           openMemberDetail(m);
         };
-        item.innerHTML = `<span class="font-bold text-slate-700">${escapeHtml(m)}</span>`;
-        suggestBox.appendChild(item);
+        suggestBox.appendChild(div);
       });
 
       suggestBox.classList.remove('hidden');
@@ -4710,7 +4688,7 @@
 
     function escapeHtml(str) {
       if (!str) return "";
-      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
   </script>
 </body>
