@@ -4669,13 +4669,12 @@
         });
       }
 
-      if (memberMatches.length > 0) {
+        if (memberMatches.length > 0) {
         html += `<div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 bg-slate-50">メンバー</div>`;
         memberMatches.forEach(m => {
           html += `
             <button type="button" onclick="onSelectMemberSuggest('${escapeHtml(m)}')" class="w-full text-left px-3 py-2 hover:bg-pink-50 flex items-center justify-between transition">
               <span class="font-bold text-slate-800 text-xs">${escapeHtml(m)}</span>
-              <span class="text-[10px] text-slate-400">${escapeHtml(getMemberGroup(m))}</span>
             </button>
           `;
         });
