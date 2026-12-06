@@ -51,6 +51,15 @@
       background-color: #ffffff;
       z-index: 10;
     }
+
+    /* ランキング行の高さを全順位で均一化 */
+    .rank-row {
+      height: 34px;
+      min-height: 34px;
+      max-height: 34px;
+      line-height: 1;
+      box-sizing: border-box;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans">
@@ -99,16 +108,16 @@
       </div>
     </div>
 
-    <!-- 検索バー ＆ サジェスト -->
+    <!-- 検索バー ＆ サジェスト（文字サイズ12px固定） -->
     <div class="max-w-4xl mx-auto mt-3 relative">
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
           <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="演目名 または メンバー名で検索"
-                 class="w-full pl-9 pr-4 py-2 bg-white text-slate-800 text-sm rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-pink-300">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+                 class="w-full pl-9 pr-4 py-2 bg-white text-slate-800 text-xs rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-pink-300">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
         </div>
       </div>
-      <div id="searchSuggest" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 text-sm"></div>
+      <div id="searchSuggest" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs leading-normal"></div>
     </div>
   </header>
 
@@ -700,9 +709,7 @@
 
   <!-- JavaScript Logic -->
   <script>
-    // 検索欄の演目名 / メンバー名の右横にラベル・文を表示することを禁止するガード
     const SEARCH_RIGHT_SIDE_LABEL_FORBIDDEN = true;
-    // 検索候補（サジェスト）の左側に絵文字やアイコンを表示することを禁止するガード
     const SEARCH_SUGGEST_LEFT_EMOJI_FORBIDDEN = true;
     function assertNoRightSideLabelAllowed(context = "") {
       if (SEARCH_RIGHT_SIDE_LABEL_FORBIDDEN) {
@@ -799,11 +806,9 @@
     let selectedCoappMembers = new Set();
     let isRestoringHash = false;
 
-    // 予想用の固定・除外状態
     let forecastLockedPositions = {};
     let forecastExcludedMembers = new Set();
 
-    // 歌割り・フォーメーション状態
     let SONG_PARTS_INDEX = {};
     const SONG_DETAIL_CACHE = {};
     let currentActiveSongData = null;
@@ -1794,6 +1799,19 @@
       renderScheduleMonthlyRanking();
     }
 
+    // ランキング行の共通HTML生成（全順位で同じ高さ・行間・配置）
+    function buildRankingRowHtml(item, extraClass = '') {
+      return `
+        <li class="rank-row flex items-center justify-between gap-2 px-2.5 border-b border-slate-100 text-xs rounded list-none m-0 ${extraClass}">
+          <div class="flex items-center gap-2 min-w-0 h-full">
+            <span class="w-9 shrink-0 text-right font-bold text-slate-400 leading-none">${item.rank}位</span>
+            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 truncate leading-none" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
+          </div>
+          <span class="font-bold text-pink-600 shrink-0 leading-none">${item.count}回</span>
+        </li>
+      `;
+    }
+
     function renderScheduleMonthlyRanking() {
       const containerEl = document.getElementById('schedMonthlyRankingContainer');
       const listEl = document.getElementById('schedMonthlyRankingList');
@@ -1858,18 +1876,7 @@
         return;
       }
 
-      arr.forEach((item) => {
-        const li = document.createElement('li');
-        li.className = "flex items-center justify-between gap-2 py-2 px-2.5 border-b border-slate-100 text-xs rounded list-none m-0";
-        li.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-9 shrink-0 text-right font-bold text-slate-400">${item.rank}位</span>
-            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 truncate" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          </div>
-          <span class="font-bold text-pink-600 shrink-0">${item.count}回</span>
-        `;
-        listEl.appendChild(li);
-      });
+      listEl.innerHTML = arr.map(item => buildRankingRowHtml(item)).join('');
     }
 
     function openScheduleModalById(id) {
@@ -3079,7 +3086,6 @@
       positionsList.appendChild(container);
     }
 
-    // --- 共演検索・共演率分析 ---
     function clearCoappSelection() {
       selectedCoappMembers.clear();
       renderCoappMemberChips();
@@ -3221,9 +3227,6 @@
       });
     }
 
-    // ==========================================
-    // 歌割り ＆ フォーメーション JSON読み込み・描画ロジック
-    // ==========================================
     function clearForecastMembersOnShowChange() {
       const forecastTextarea = document.getElementById('forecastInputText');
       if (forecastTextarea) {
@@ -3870,7 +3873,6 @@
       resultArea.innerHTML = html;
     }
 
-    // --- メンバー詳細 ---
     function openMemberDetail(memberName, skipHash = false) {
       selectedMemberName = memberName;
       currentStageKey = null;
@@ -4333,19 +4335,10 @@
       const rankingList = document.getElementById('memberRankingList');
       rankingList.innerHTML = '';
       const displayRanking = showAllAppearanceRanking ? rankingArr : rankingArr.slice(0, 10);
-      displayRanking.forEach((item) => {
+      rankingList.innerHTML = displayRanking.map((item) => {
         const isHighlighted = selectedMemberName && item.name === selectedMemberName;
-        const li = document.createElement('li');
-        li.className = `flex items-center justify-between gap-2 py-2 px-2.5 border-b border-slate-100 text-xs rounded list-none m-0 ${isHighlighted ? 'bg-pink-50 font-bold' : ''}`;
-        li.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-9 shrink-0 text-right font-bold text-slate-400">${item.rank}位</span>
-            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 truncate" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          </div>
-          <span class="font-bold text-pink-600 shrink-0">${item.count}回</span>
-        `;
-        rankingList.appendChild(li);
-      });
+        return buildRankingRowHtml(item, isHighlighted ? 'bg-pink-50' : '');
+      }).join('');
 
       if (rankingArr.length > 10) {
         const btn = document.createElement('button');
@@ -4384,18 +4377,7 @@
       const coappList = document.getElementById('coappearanceTopList');
       coappList.innerHTML = '';
       const displayCoapp = showAllCoappearanceRanking ? coappArr : coappArr.slice(0, 10);
-      displayCoapp.forEach((item) => {
-        const li = document.createElement('li');
-        li.className = "flex items-center justify-between gap-2 py-2 px-2.5 border-b border-slate-100 text-xs rounded list-none m-0";
-        li.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-9 shrink-0 text-right font-bold text-slate-400">${item.rank}位</span>
-            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 truncate" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          </div>
-          <span class="font-bold text-pink-600 shrink-0">${item.count}回</span>
-        `;
-        coappList.appendChild(li);
-      });
+      coappList.innerHTML = displayCoapp.map(item => buildRankingRowHtml(item)).join('');
 
       if (coappArr.length > 10) {
         const btn = document.createElement('button');
@@ -4642,63 +4624,62 @@
 
       sortMemberRankingsWithFirstDate(arr, priorityOrderList);
 
-      arr.forEach((item) => {
-        const li = document.createElement('li');
-        li.className = "flex items-center justify-between gap-2 py-2 px-2.5 border-b border-slate-100 text-xs rounded list-none m-0";
-        li.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-9 shrink-0 text-right font-bold text-slate-400">${item.rank}位</span>
-            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 truncate" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          </div>
-          <span class="font-bold text-pink-600 shrink-0">${item.count}回</span>
-        `;
-        listEl.appendChild(li);
-      });
+      listEl.innerHTML = arr.map(item => buildRankingRowHtml(item)).join('');
     }
 
-    // --- 全体検索 ＆ サジェスト ---
-    function onSearchInput(val) {
+    function onSearchInput(query) {
       const suggestBox = document.getElementById('searchSuggest');
-      const query = val.trim().toLowerCase();
-      if (!query) { suggestBox.classList.add('hidden'); return; }
+      if (!suggestBox) return;
+      const q = (query || '').trim().toLowerCase();
+      suggestBox.innerHTML = '';
+      if (!q) { suggestBox.classList.add('hidden'); return; }
 
-      const allUniqueMembers = getAllUniqueMembers();
-      const matchedMembers = allUniqueMembers.filter(m => m.toLowerCase().includes(query)).slice(0, 10);
       const allStageKeys = Object.keys(GLOBAL_STAGE_DATABASE);
-      const matchedStages = allStageKeys.filter(k => {
-        const st = GLOBAL_STAGE_DATABASE[k];
-        const stageHasValidPos = st && st.schedules && st.schedules.some(s => s.hasValidPositions);
-        if (!stageHasValidPos) return false;
-        const displayName = st ? st.name : formatStageTitle(k);
-        return displayName.toLowerCase().includes(query) || k.toLowerCase().includes(query);
-      }).slice(0, 8);
-
-      let html = '';
-      matchedStages.forEach(stKey => {
-        const stObj = GLOBAL_STAGE_DATABASE[stKey];
-        const stageName = stObj ? stObj.name : formatStageTitle(stKey);
-        html += `
-          <div onclick="selectStage('${escapeHtml(stKey)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value='';" class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-xs">
-            <span class="font-bold text-slate-800">${escapeHtml(stageName)}</span>
-          </div>
-        `;
-      });
-      matchedMembers.forEach(m => {
-        html += `
-          <div onclick="openMemberDetail('${escapeHtml(m)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value='';" class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-xs">
-            <span class="font-bold text-slate-800">${escapeHtml(m)}</span>
-          </div>
-        `;
+      const matchedStages = allStageKeys.filter(st => {
+        const displayName = formatStageTitle(st);
+        return st.toLowerCase().includes(q) || displayName.toLowerCase().includes(q);
       });
 
-      if (html === '') suggestBox.innerHTML = `<div class="p-3 text-slate-400 text-xs text-center">該当する項目はありません。</div>`;
-      else suggestBox.innerHTML = html;
+      const allMembers = getAllUniqueMembers();
+      const matchedMembers = allMembers.filter(m => m.toLowerCase().includes(q));
+
+      if (matchedStages.length === 0 && matchedMembers.length === 0) {
+        suggestBox.innerHTML = `<div class="p-2.5 text-slate-400 text-xs text-center">該当する演目・メンバーはありません</div>`;
+        suggestBox.classList.remove('hidden');
+        return;
+      }
+
+      matchedStages.slice(0, 5).forEach(st => {
+        const displayName = formatStageTitle(st);
+        const div = document.createElement('div');
+        div.className = "px-3 py-2 hover:bg-pink-50 cursor-pointer flex items-center text-xs leading-normal";
+        div.onclick = () => {
+          suggestBox.classList.add('hidden');
+          document.getElementById('searchInput').value = '';
+          selectStage(st);
+        };
+        div.innerHTML = `<span class="font-bold text-slate-800">${escapeHtml(displayName)}</span>`;
+        suggestBox.appendChild(div);
+      });
+
+      matchedMembers.slice(0, 8).forEach(m => {
+        const div = document.createElement('div');
+        div.className = "px-3 py-2 hover:bg-pink-50 cursor-pointer flex items-center text-xs leading-normal";
+        div.onclick = () => {
+          suggestBox.classList.add('hidden');
+          document.getElementById('searchInput').value = '';
+          openMemberDetail(m);
+        };
+        div.innerHTML = `<span class="font-bold text-slate-800">${escapeHtml(m)}</span>`;
+        suggestBox.appendChild(div);
+      });
+
       suggestBox.classList.remove('hidden');
     }
 
     function escapeHtml(str) {
       if (!str) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
   </script>
 </body>
