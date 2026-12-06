@@ -107,7 +107,6 @@
                  class="w-full pl-9 pr-4 py-2 bg-white text-slate-800 text-sm rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-pink-300">
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
         </div>
-        <span id="searchTargetLabel" class="text-xs font-bold bg-pink-700/80 text-white px-2.5 py-2 rounded-lg border border-pink-400/40 whitespace-nowrap shrink-0">演目</span>
       </div>
       <div id="searchSuggest" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 text-sm"></div>
     </div>
@@ -4636,60 +4635,80 @@
       });
     }
 
-    function updateSearchTargetLabel(hasStageMatch, hasMemberMatch) {
-      const labelEl = document.getElementById('searchTargetLabel');
-      if (!labelEl) return;
-      if (hasStageMatch && !hasMemberMatch) {
-        labelEl.innerText = '演目';
-      } else if (hasMemberMatch && !hasStageMatch) {
-        labelEl.innerText = 'メンバー';
-      } else {
-        labelEl.innerText = '演目';
-      }
-    }
-
+    // --- 全体検索・サジェスト ---
     function onSearchInput(query) {
-      const suggestBox = document.getElementById('searchSuggest');
-      const labelEl = document.getElementById('searchTargetLabel');
-      if (!query || !query.trim()) {
-        suggestBox.classList.add('hidden');
-        if (labelEl) labelEl.innerText = '演目';
+      const box = document.getElementById('searchSuggest');
+      const q = (query || "").trim().toLowerCase();
+      if (!q) {
+        box.classList.add('hidden');
         return;
       }
-      const q = query.trim().toLowerCase();
+
+      const stageMatches = Object.keys(GLOBAL_STAGE_DATABASE)
+        .filter(key => {
+          const st = GLOBAL_STAGE_DATABASE[key];
+          return st && st.schedules && st.schedules.some(s => s.hasValidPositions);
+        })
+        .map(key => GLOBAL_STAGE_DATABASE[key])
+        .filter(st => st.name.toLowerCase().includes(q) || st.group.toLowerCase().includes(q))
+        .slice(0, 6);
+
+      const memberMatches = getAllUniqueMembers()
+        .filter(m => m.toLowerCase().includes(q))
+        .slice(0, 8);
+
       let html = '';
-      
-      const matchingStages = Object.keys(GLOBAL_STAGE_DATABASE).filter(k => {
-        const st = GLOBAL_STAGE_DATABASE[k];
-        return st && st.schedules && st.schedules.some(s => s.hasValidPositions) && st.name.toLowerCase().includes(q);
-      });
-      if (matchingStages.length > 0) {
-        html += `<div class="p-2 bg-slate-50 text-[10px] font-bold text-slate-500">演目</div>`;
-        matchingStages.forEach(k => {
-          const st = GLOBAL_STAGE_DATABASE[k];
-          html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer flex justify-between items-center" onclick="selectStage('${escapeHtml(k)}'); document.getElementById('searchSuggest').classList.add('hidden');"><span class="font-bold text-slate-700">${escapeHtml(st.name)}</span><span class="text-[10px] text-pink-600 bg-pink-50 px-1.5 py-0.5 rounded">${escapeHtml(st.group)}</span></div>`;
+      if (stageMatches.length > 0) {
+        html += `<div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 bg-slate-50">演目</div>`;
+        stageMatches.forEach(st => {
+          html += `
+            <button type="button" onclick="onSelectStageSuggest('${escapeHtml(st.id)}')" class="w-full text-left px-3 py-2 hover:bg-pink-50 flex items-center justify-between transition">
+              <span class="font-bold text-slate-800 text-xs">${escapeHtml(st.name)}</span>
+            </button>
+          `;
         });
       }
 
-      const matchingMembers = getAllUniqueMembers().filter(m => m.toLowerCase().includes(q));
-      if (matchingMembers.length > 0) {
-        html += `<div class="p-2 bg-slate-50 text-[10px] font-bold text-slate-500">メンバー</div>`;
-        matchingMembers.slice(0, 15).forEach(m => {
-          html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center" onclick="openMemberDetail('${escapeHtml(m)}'); document.getElementById('searchSuggest').classList.add('hidden');"><span class="font-bold text-slate-700">${escapeHtml(m)}</span></div>`;
+      if (memberMatches.length > 0) {
+        html += `<div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 bg-slate-50">メンバー</div>`;
+        memberMatches.forEach(m => {
+          html += `
+            <button type="button" onclick="onSelectMemberSuggest('${escapeHtml(m)}')" class="w-full text-left px-3 py-2 hover:bg-pink-50 flex items-center justify-between transition">
+              <span class="font-bold text-slate-800 text-xs">${escapeHtml(m)}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(getMemberGroup(m))}</span>
+            </button>
+          `;
         });
       }
 
-      updateSearchTargetLabel(matchingStages.length > 0, matchingMembers.length > 0);
+      if (!html) {
+        html = `<div class="px-3 py-3 text-xs text-slate-400 text-center">一致する演目・メンバーが見つかりません。</div>`;
+      }
 
-      if (!html) html = `<div class="p-4 text-center text-xs text-slate-400">一致する結果が見つかりません。</div>`;
-      suggestBox.innerHTML = html;
-      suggestBox.classList.remove('hidden');
+      box.innerHTML = html;
+      box.classList.remove('hidden');
     }
 
-    function escapeHtml(text) {
-      if (!text) return "";
-      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-      return String(text).replace(/[&<>"']/g, m => map[m]);
+    function onSelectStageSuggest(stageKey) {
+      document.getElementById('searchSuggest').classList.add('hidden');
+      document.getElementById('searchInput').value = '';
+      selectStage(stageKey);
+    }
+
+    function onSelectMemberSuggest(memberName) {
+      document.getElementById('searchSuggest').classList.add('hidden');
+      document.getElementById('searchInput').value = '';
+      openMemberDetail(memberName);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
   </script>
 </body>
