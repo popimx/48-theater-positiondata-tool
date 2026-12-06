@@ -453,7 +453,7 @@
             </div>
           </div>
 
-          <!-- 2. メンバー割り当て(テキスト貼り付け or 公演日から読込 or 個別選択) -->
+          <!-- 2. メンバー割り当て(テキスト貼り付け or 公演日から読込) -->
           <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700">
@@ -470,7 +470,6 @@
               </div>
               <textarea id="songInputText" oninput="onSongInputTextChange()" rows="2" placeholder="例: 秋山由奈・新井彩永・伊藤百花・小栗有以・行天優莉奈・倉野尾成美・坂川陽香・佐藤綺星・下尾みう・長友彩海・成田香姫奈・福岡聖菜・八木愛月・山内瑞葵・山﨑空・近藤沙樹" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm overflow-hidden resize-none focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea>
             </div>
-            <div id="songPosSelectorsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1"></div>
 
             <!-- ポジション候補表エリア -->
             <div id="songForecastCandidateTableArea" class="hidden pt-2 border-t border-slate-200 space-y-2"></div>
@@ -791,6 +790,7 @@
     const SONG_DETAIL_CACHE = {};
     let currentActiveSongData = null;
     let currentSongPosAssignment = [];
+    let songHighlightOrderList = []; // 強調表示チップの表示順（日付のmembers順 または テキスト入力順）
     let highlightedSongPosSet = new Set();
     let songForecastPatternsState = [];
     let songForecastSelectedIndex = 0;
@@ -2890,7 +2890,6 @@
       };
     }
 
-    // ポジション予想表の共通HTML生成（予想タブ・歌割りタブの両方で同一形式を使用）
     function buildForecastPredictionTableHtml(stage, forecastResult, options = {}) {
       const {
         minNewPosCount,
@@ -3232,8 +3231,8 @@
         }
       }
 
-      renderSongPosSelectors();
       renderSongForecastCandidateTable();
+      renderSongHighlightChips(activeCount);
       renderSongParts();
     }
 
@@ -3283,15 +3282,19 @@
       `;
     }
 
-    // メンバー配列（テキスト入力または日付プリセット）からポジション割り当てを計算・適用する共通処理
+    // メンバー配列（テキスト入力または日付プリセット）からポジション予想でPosを割り当てる共通処理
     function assignSongMembersWithForecast(memberNames, options = {}) {
-      const preferPresetOrder = Boolean(options.preferPresetOrder);
+      const displayOrder = Array.isArray(options.displayOrder) ? options.displayOrder : null;
       const parsedNames = Array.from(new Set(
         (memberNames || []).map(s => String(s || '').trim()).filter(s => s.length > 0 && s !== "-" && s !== "－")
       ));
       const activeCount = getActiveSongPosCount();
       const stageKey = document.getElementById('songStageSelect')?.value;
       const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
+
+      songHighlightOrderList = displayOrder && displayOrder.length > 0
+        ? Array.from(new Set(displayOrder.map(s => String(s || '').trim()).filter(s => s.length > 0 && s !== "-" && s !== "－")))
+        : [...parsedNames];
 
       songForecastPatternsState = [];
       songForecastSelectedIndex = 0;
@@ -3323,9 +3326,7 @@
         const fallbackName = getInitialPosMemberName(i + 1);
         if (assignedByExp && stageObj && i < stageObj.fixed.length) {
           currentSongPosAssignment[i] = assignedByExp[i];
-        } else if (preferPresetOrder && i < parsedNames.length) {
-          currentSongPosAssignment[i] = parsedNames[i];
-        } else if (!preferPresetOrder && i < parsedNames.length) {
+        } else if (i < parsedNames.length) {
           currentSongPosAssignment[i] = parsedNames[i];
         } else if (i < activeCount) {
           currentSongPosAssignment[i] = fallbackName;
@@ -3334,8 +3335,8 @@
         }
       }
 
-      renderSongPosSelectors();
       renderSongForecastCandidateTable();
+      renderSongHighlightChips(activeCount);
       renderSongParts();
     }
 
@@ -3343,7 +3344,7 @@
       autoResizeSongTextarea();
       const rawText = document.getElementById('songInputText')?.value || "";
       const parsedNames = parseMemberNamesFromText(rawText);
-      assignSongMembersWithForecast(parsedNames, { preferPresetOrder: false });
+      assignSongMembersWithForecast(parsedNames, { displayOrder: parsedNames });
     }
 
     function clearSongInput() {
@@ -3352,6 +3353,8 @@
         textarea.value = '';
         autoResizeSongTextarea();
       }
+      songHighlightOrderList = [];
+      highlightedSongPosSet.clear();
       songForecastPatternsState = [];
       songForecastSelectedIndex = 0;
       songForecastFixedPosSet = new Set();
@@ -3360,7 +3363,6 @@
       for (let i = 0; i < 16; i++) {
         currentSongPosAssignment[i] = getInitialPosMemberName(i + 1);
       }
-      renderSongPosSelectors();
       renderSongForecastCandidateTable();
       renderSongHighlightChips(activeCount);
       renderSongParts();
@@ -3472,86 +3474,57 @@
       const presetId = document.getElementById('songSchedulePresetSelect').value;
       const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
 
-      let baseMembers = [];
-      let hasExplicitPositionOrder = false;
+      let rawMembersList = [];
+      let forecastInputList = [];
+
       if (presetId !== 'DEFAULT' && stageObj && stageObj.schedules) {
         const found = stageObj.schedules.find(s => s.id === presetId);
         if (found) {
-          if (found.positionsArray && found.positionsArray.length > 0) {
-            baseMembers = [...found.positionsArray];
-            hasExplicitPositionOrder = true;
-          } else if (found.membersArray && found.membersArray.length > 0) {
-            baseMembers = [...found.membersArray];
+          if (Array.isArray(found.membersArray) && found.membersArray.length > 0) {
+            rawMembersList = [...found.membersArray];
+          }
+          if (Array.isArray(found.positionsArray) && found.positionsArray.length > 0) {
+            forecastInputList = [...found.positionsArray];
           }
         }
       }
-      if (baseMembers.length === 0) {
-        baseMembers = getFirstDayMembersForStage(stageKey);
+
+      if (rawMembersList.length === 0) {
+        rawMembersList = getFirstDayMembersForStage(stageKey);
+      }
+      if (forecastInputList.length === 0) {
+        forecastInputList = [...rawMembersList];
       }
 
-      const cleanedNames = baseMembers
+      const cleanedMembers = rawMembersList
+        .map(m => String(m || '').trim())
+        .filter(m => m && m !== '-' && m !== '－');
+
+      const cleanedForecastNames = forecastInputList
         .map(m => String(m || '').trim())
         .filter(m => m && m !== '-' && m !== '－');
 
       const textarea = document.getElementById('songInputText');
       if (textarea) {
-        textarea.value = cleanedNames.join('・');
+        textarea.value = cleanedMembers.join('・');
         autoResizeSongTextarea();
       }
 
-      assignSongMembersWithForecast(cleanedNames, { preferPresetOrder: hasExplicitPositionOrder });
+      assignSongMembersWithForecast(cleanedForecastNames, {
+        displayOrder: cleanedMembers
+      });
     }
 
-    function renderSongPosSelectors() {
-      const stageKey = document.getElementById('songStageSelect').value;
-      const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
-      const activeCount = getActiveSongPosCount();
-
-      const group = normalizeGroupName(stageObj?.group) || currentMemberOrderGroup || "AKB48";
-      const candidateMembers = Array.from(new Set([
-        ...(MASTER_MEMBER_ORDER_BY_GROUP[group] || []),
-        ...(stageObj ? Array.from(stageObj.allMembers) : [])
-      ]));
-
-      const grid = document.getElementById('songPosSelectorsGrid');
-      grid.innerHTML = '';
-
+    function getPosNumbersForMemberName(memberName, activeCount) {
+      const posNums = [];
       for (let i = 0; i < activeCount; i++) {
         const posNum = i + 1;
-        const initialMemberName = getInitialPosMemberName(posNum);
-        const currentVal = currentSongPosAssignment[i] || initialMemberName;
-
-        const cell = document.createElement('div');
-        cell.className = "flex items-center gap-1 bg-white border border-slate-200 rounded px-1.5 py-1";
-
-        const label = document.createElement('span');
-        label.className = "text-[10px] font-bold text-pink-600 truncate shrink-0 max-w-[4.5rem]";
-        label.innerText = initialMemberName || `${posNum}`;
-
-        const sel = document.createElement('select');
-        sel.className = "w-full text-xs font-bold text-slate-700 bg-transparent focus:outline-none truncate";
-        sel.onchange = (e) => {
-          currentSongPosAssignment[i] = e.target.value;
-          renderSongHighlightChips(activeCount);
-          renderSongParts();
-        };
-
-        const optionSet = new Set(candidateMembers);
-        if (initialMemberName && !optionSet.has(initialMemberName)) {
-          sel.appendChild(new Option(initialMemberName, initialMemberName));
+        const assignedName = currentSongPosAssignment[i] || getInitialPosMemberName(posNum);
+        if (assignedName === memberName) {
+          posNums.push(posNum);
         }
-        if (currentVal && !optionSet.has(currentVal) && currentVal !== initialMemberName) {
-          sel.appendChild(new Option(currentVal, currentVal));
-        }
-        candidateMembers.forEach(m => sel.appendChild(new Option(m, m)));
-        sel.value = currentVal;
-
-        cell.appendChild(label);
-        cell.appendChild(sel);
-        grid.appendChild(cell);
       }
-
-      renderSongHighlightChips(activeCount);
+      return posNums;
     }
 
     function renderSongHighlightChips(forcedCount) {
@@ -3561,11 +3534,21 @@
       const chipContainer = document.getElementById('songHighlightChips');
       chipContainer.innerHTML = '';
 
-      for (let i = 0; i < activeCount; i++) {
-        const posNum = i + 1;
-        const name = currentSongPosAssignment[i] || getInitialPosMemberName(posNum);
-        if (!name) continue;
-        const isHighlighted = highlightedSongPosSet.has(posNum);
+      let orderedNames = [];
+      if (songHighlightOrderList.length > 0) {
+        orderedNames = [...songHighlightOrderList];
+      } else {
+        for (let i = 0; i < activeCount; i++) {
+          const name = currentSongPosAssignment[i] || getInitialPosMemberName(i + 1);
+          if (name && !orderedNames.includes(name)) {
+            orderedNames.push(name);
+          }
+        }
+      }
+
+      orderedNames.forEach(name => {
+        const matchedPosNums = getPosNumbersForMemberName(name, activeCount);
+        const isHighlighted = matchedPosNums.length > 0 && matchedPosNums.every(p => highlightedSongPosSet.has(p));
 
         const dimClass = (hasHighlight && !isHighlighted) ? 'opacity-35' : '';
         const btn = document.createElement('button');
@@ -3580,13 +3563,17 @@
         }
         btn.innerHTML = `${escapeHtml(name)}`;
         btn.onclick = () => {
-          if (highlightedSongPosSet.has(posNum)) highlightedSongPosSet.delete(posNum);
-          else highlightedSongPosSet.add(posNum);
+          if (matchedPosNums.length === 0) return;
+          if (isHighlighted) {
+            matchedPosNums.forEach(p => highlightedSongPosSet.delete(p));
+          } else {
+            matchedPosNums.forEach(p => highlightedSongPosSet.add(p));
+          }
           renderSongHighlightChips(activeCount);
           renderSongParts();
         };
         chipContainer.appendChild(btn);
-      }
+      });
     }
 
     function clearSongHighlight() {
@@ -3595,7 +3582,7 @@
       renderSongParts();
     }
 
-    // フォーメーション図：16名が7.5〜7.5に0.5ずつ1列に並んでもぶつからないように丸アイコンを小さくし、丸アイコン内の数字はそのままPosの数字を使う
+    // フォーメーション図：丸アイコンの中には何も入れず、丸アイコンの下に立ち位置の数字を表示
     function buildFormationDiagramHtml(formation) {
       if (!Array.isArray(formation) || formation.length === 0) return '';
       const hasHighlight = highlightedSongPosSet.size > 0;
@@ -3608,7 +3595,7 @@
       const minY = Math.min(1, ...ys);
       const maxY = Math.max(1, ...ys);
       const rowCount = maxY - minY + 1;
-      const boxHeight = Math.max(68, rowCount * 36 + 24);
+      const boxHeight = Math.max(82, rowCount * 44 + 28);
       const minDiagramWidth = Math.max(320, Math.round(((maxX - minX) / 0.5 + 1) * 20));
 
       let dotsHtml = '';
@@ -3619,23 +3606,26 @@
 
         const leftPct = 4 + ((xVal - minX) / spanX) * 92;
         const bottomPct = rowCount === 1
-          ? 50
-          : 22 + ((yVal - minY) / (maxY - minY)) * 56;
+          ? 52
+          : 24 + ((yVal - minY) / (maxY - minY)) * 52;
 
         const circleStyle = isHighlighted
-          ? `background-color: ${HIGHLIGHT_YELLOW_BG}; color: #0f172a; border-color: #d97706;`
-          : `background-color: #db2777; color: #ffffff; border-color: #ffffff;`;
+          ? `background-color: ${HIGHLIGHT_YELLOW_BG}; border-color: #d97706;`
+          : `background-color: #db2777; border-color: #ffffff;`;
 
         const ringClass = isHighlighted
-          ? 'ring-2 ring-amber-300 font-extrabold shadow-sm z-20'
-          : (hasHighlight ? 'font-bold opacity-35 z-10' : 'font-bold shadow-sm z-10');
+          ? 'ring-2 ring-amber-300 shadow-sm z-20'
+          : (hasHighlight ? 'opacity-35 z-10' : 'shadow-sm z-10');
+
+        const numColorClass = isHighlighted
+          ? 'text-amber-900 font-extrabold'
+          : 'text-slate-700 font-bold';
 
         dotsHtml += `
           <div style="left: ${leftPct.toFixed(2)}%; bottom: ${bottomPct.toFixed(2)}%; transform: translate(-50%, 50%);"
-               class="absolute flex items-center justify-center pointer-events-none transition-all ${ringClass}">
-            <div style="${circleStyle}" class="w-4 h-4 rounded-full border flex items-center justify-center text-[9px] leading-none">
-              ${pt.pos}
-            </div>
+               class="absolute flex flex-col items-center pointer-events-none transition-all ${ringClass}">
+            <div style="${circleStyle}" class="w-3.5 h-3.5 rounded-full border"></div>
+            <span class="text-[9px] leading-none mt-1 ${numColorClass}">${pt.pos}</span>
           </div>
         `;
       });
