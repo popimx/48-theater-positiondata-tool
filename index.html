@@ -52,13 +52,14 @@
       z-index: 10;
     }
 
-    /* ランキングリスト＆行の高さを1位〜最下位まで完全均一化 */
+    /* ランキングリスト＆行の高さを1位〜最下位まで完全均一化（等幅数字・右揃え対応） */
     .rank-list {
       list-style: none !important;
       margin: 0 !important;
       padding: 0 !important;
       display: flex !important;
       flex-direction: column !important;
+      font-variant-numeric: tabular-nums !important;
     }
     .rank-row {
       display: flex !important;
@@ -73,6 +74,7 @@
       box-sizing: border-box !important;
       flex-shrink: 0 !important;
       border-bottom: 1px solid #f1f5f9 !important;
+      font-variant-numeric: tabular-nums !important;
     }
     .rank-row:first-child,
     .rank-row:not(:first-child) {
@@ -92,6 +94,14 @@
       line-height: 1.25 !important;
       display: inline-flex;
       align-items: center;
+    }
+    .rank-pos {
+      width: 44px;
+      min-width: 44px;
+      justify-content: flex-end !important;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
     }
 
     /* 検索候補の文字サイズを1段階大きく固定（14px） */
@@ -149,13 +159,13 @@
       </div>
     </div>
 
-    <!-- 検索バー ＆ サジェスト（候補文字サイズ14px固定） -->
+    <!-- 検索バー ＆ サジェスト（入力欄拡大・文字サイズtext-sm / 14px） -->
     <div class="max-w-4xl mx-auto mt-3 relative">
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
           <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="演目名 または メンバー名で検索"
-                 class="w-full pl-9 pr-4 py-2 bg-white text-slate-800 text-xs rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-pink-300">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                 class="w-full pl-10 pr-4 py-3 bg-white text-slate-800 placeholder:text-slate-400 placeholder:text-sm text-sm rounded-xl shadow-inner focus:outline-none focus:ring-2 focus:ring-pink-300">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
         </div>
       </div>
       <div id="searchSuggest" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 text-sm leading-normal"></div>
@@ -1840,12 +1850,12 @@
       renderScheduleMonthlyRanking();
     }
 
-    // ランキング行の共通HTML生成（1位〜最下位まで高さ・余白を完全統一）
+    // ランキング行の共通HTML生成（1位〜最下位まで高さ・余白を完全統一、等幅数字・右揃え対応）
     function buildRankingRowHtml(item, bgClass = '') {
       return `
         <li class="rank-row text-xs ${bgClass}">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-10 shrink-0 justify-end font-bold text-slate-500">${item.rank}位</span>
+            <span class="rank-pos font-bold text-slate-500">${item.rank}位</span>
             <span class="font-bold text-slate-800 cursor-pointer hover:text-pink-600 truncate" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
           </div>
           <span class="font-bold text-pink-600 shrink-0 ml-2 whitespace-nowrap">${item.count}回</span>
@@ -4632,14 +4642,13 @@
       const stageKey = document.getElementById('statsStageRankingSelect').value;
       const listEl = document.getElementById('statsStageRankingList');
       listEl.innerHTML = '';
-      const stageObj = GLOBAL_STAGE_DATABASE[stageKey];
+      if (!stageKey) return;
+
+      const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
       if (!stageObj) return;
 
       const stageGroup = normalizeGroupName(stageObj.group) || "AKB48";
-      const priorityOrderList = [
-        ...(MASTER_MEMBER_ORDER_BY_GROUP[stageGroup] || []),
-        ...ALL_MASTER_MEMBERS_LIST
-      ];
+      const priorityOrderList = [...(MASTER_MEMBER_ORDER_BY_GROUP[stageGroup] || []), ...ALL_MASTER_MEMBERS_LIST];
 
       const counts = {};
       const firstDateMap = {};
@@ -4668,71 +4677,71 @@
       listEl.innerHTML = arr.map(item => buildRankingRowHtml(item)).join('');
     }
 
-    function escapeHtml(text) {
-      if (!text) return "";
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
     function onSearchInput(query) {
       const suggestBox = document.getElementById('searchSuggest');
-      const trimmed = query.trim().toLowerCase();
-      suggestBox.innerHTML = '';
-      if (!trimmed) { suggestBox.classList.add('hidden'); return; }
-      assertNoRightSideLabelAllowed('onSearchInput');
+      const trimmed = (query || "").trim().toLowerCase();
+      if (!trimmed) {
+        suggestBox.classList.add('hidden');
+        return;
+      }
+
+      const stageMatches = [];
+      Object.keys(GLOBAL_STAGE_DATABASE).forEach(stageKey => {
+        const stageObj = GLOBAL_STAGE_DATABASE[stageKey];
+        const hasAnyPositionRecord = stageObj && stageObj.schedules && stageObj.schedules.some(s => s.hasValidPositions);
+        if (!hasAnyPositionRecord) return;
+
+        const name = stageObj.name || formatStageTitle(stageKey);
+        if (name.toLowerCase().includes(trimmed) || stageKey.toLowerCase().includes(trimmed)) {
+          stageMatches.push({ type: 'stage', key: stageKey, label: name, group: stageObj.group });
+        }
+      });
 
       const allMembers = getAllUniqueMembers();
-      const matchedMembers = allMembers
-        .filter(m => m.toLowerCase().includes(trimmed))
-        .sort((a, b) => {
-          const idxA = ALL_MASTER_MEMBERS_LIST.indexOf(a);
-          const idxB = ALL_MASTER_MEMBERS_LIST.indexOf(b);
-          if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-          if (idxA !== -1) return -1;
-          if (idxB !== -1) return 1;
-          return a.localeCompare(b, 'ja');
-        });
-      const matchedStages = Object.keys(GLOBAL_STAGE_DATABASE)
-        .filter(k => {
-          const st = GLOBAL_STAGE_DATABASE[k];
-          const hasAnyPositionRecord = st && st.schedules && st.schedules.some(s => s.hasValidPositions);
-          if (!hasAnyPositionRecord) return false;
-          return st.name.toLowerCase().includes(trimmed) || k.toLowerCase().includes(trimmed);
-        });
+      const memberMatches = [];
+      allMembers.forEach(m => {
+        if (m.toLowerCase().includes(trimmed)) {
+          const g = getMemberGroup(m);
+          memberMatches.push({ type: 'member', name: m, label: m, group: g });
+        }
+      });
 
-      if (matchedMembers.length === 0 && matchedStages.length === 0) {
-        suggestBox.innerHTML = `<div class="p-3 text-sm text-slate-400 text-center">該当する項目がありません</div>`;
+      const combined = [...stageMatches, ...memberMatches];
+      if (combined.length === 0) {
+        suggestBox.innerHTML = `<div class="p-3 text-slate-400 text-center">該当する演目・メンバーが見つかりません。</div>`;
         suggestBox.classList.remove('hidden');
         return;
       }
 
-      matchedMembers.slice(0, 10).forEach(m => {
-        const div = document.createElement('div');
-        div.className = "px-3.5 py-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-sm leading-normal";
-        div.innerHTML = `<span class="font-bold text-slate-800">${escapeHtml(m)}</span>`;
-        div.onclick = () => {
-          suggestBox.classList.add('hidden');
-          document.getElementById('searchInput').value = '';
-          openMemberDetail(m);
-        };
-        suggestBox.appendChild(div);
-      });
-
-      matchedStages.slice(0, 8).forEach(stKey => {
-        const stObj = GLOBAL_STAGE_DATABASE[stKey];
-        const div = document.createElement('div');
-        div.className = "px-3.5 py-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-sm leading-normal";
-        div.innerHTML = `<span class="font-bold text-slate-800">${escapeHtml(stObj.name)}</span>`;
-        div.onclick = () => {
-          suggestBox.classList.add('hidden');
-          document.getElementById('searchInput').value = '';
-          selectStage(stKey);
-        };
-        suggestBox.appendChild(div);
-      });
+      suggestBox.innerHTML = combined.map(item => {
+        if (item.type === 'stage') {
+          return `
+            <div onclick="selectStage('${escapeHtml(item.key)}'); document.getElementById('searchSuggest').classList.add('hidden');"
+                 class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between gap-2 transition">
+              <span class="font-bold text-slate-800 truncate">${escapeHtml(item.label)}</span>
+            </div>
+          `;
+        } else {
+          return `
+            <div onclick="openMemberDetail('${escapeHtml(item.name)}'); document.getElementById('searchSuggest').classList.add('hidden');"
+                 class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between gap-2 transition">
+              <span class="font-bold text-slate-800 truncate">${escapeHtml(item.label)}</span>
+            </div>
+          `;
+        }
+      }).join('');
 
       suggestBox.classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
     }
   </script>
 </body>
