@@ -471,6 +471,9 @@
               <textarea id="songInputText" oninput="onSongInputTextChange()" rows="2" placeholder="例: 秋山由奈・新井彩永・伊藤百花・小栗有以・行天優莉奈・倉野尾成美・坂川陽香・佐藤綺星・下尾みう・長友彩海・成田香姫奈・福岡聖菜・八木愛月・山内瑞葵・山﨑空・近藤沙樹" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm overflow-hidden resize-none focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea>
             </div>
             <div id="songPosSelectorsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1"></div>
+
+            <!-- ポジションが100%で固定できないときの表形式選択エリア -->
+            <div id="songForecastCandidateTableArea" class="hidden pt-2 border-t border-slate-200 space-y-2"></div>
           </div>
 
           <!-- 3. 強調表示するメンバー選択 -->
@@ -768,33 +771,32 @@
     let currentStageKey = null;
     let currentScheduleFilter = "ALL";
     let selectedMemberName = null;
-    let currentMemberSubTab = 'stats'; // 'stats' | 'search'
+    let currentMemberSubTab = 'stats';
     let currentSelectedMemberYear = 'ALL';
     let showAllAppearanceRanking = false;
     let showAllCoappearanceRanking = false;
     let todayString = "";
-    let calendarViewMode = 'list'; // 'list' | 'grid' | 'perf'
-    let monthlyPerfMode = 'circle'; // 'circle' | 'count'
+    let calendarViewMode = 'list';
+    let monthlyPerfMode = 'circle';
     let perfTableMode = 'circle';
     let selectedCoappMembers = new Set();
     let isRestoringHash = false;
 
     // 予想用の固定・除外状態
-    let forecastLockedPositions = {}; // { posIdx: memberName }
+    let forecastLockedPositions = {};
     let forecastExcludedMembers = new Set();
-    // 予想結果の複数一致パターン切り替え状態
-    let forecastMatchedPatternsState = [];
-    let forecastActiveMatchIndex = 0;
-    // 予想表の選択中パターン切り替え状態（1通り・複数通り共通）
-    let forecastRankedPatternsState = [];
-    let forecastSelectedPatternIndex = 0;
 
     // 歌割り・フォーメーション状態
-    let SONG_PARTS_INDEX = {};       // songparts_index.json の中身
-    const SONG_DETAIL_CACHE = {};    // 読み込み済みの個別曲JSONキャッシュ
+    let SONG_PARTS_INDEX = {};
+    const SONG_DETAIL_CACHE = {};
     let currentActiveSongData = null;
-    let currentSongPosAssignment = []; // index 0 = Pos1 ... index 15 = Pos16
-    let highlightedSongPosSet = new Set(); // 強調表示中の Pos番号(1〜16)
+    let currentSongPosAssignment = [];
+    let highlightedSongPosSet = new Set();
+    let songForecastPatternsState = [];
+    let songForecastSelectedIndex = 0;
+    let songForecastFixedPosSet = new Set();
+
+    const HIGHLIGHT_YELLOW_BG = '#FFFBEB';
 
     const FALLBACK_SCHEDULE_2026 = [
       {
@@ -863,7 +865,6 @@
       });
     });
 
-    // --- ヘッダー右上のメニューボタン制御 ---
     function toggleHeaderMenu(event) {
       if (event) event.stopPropagation();
       const dropdown = document.getElementById('headerMenuDropdown');
@@ -970,7 +971,6 @@
       });
     }
 
-    // --- URLハッシュ連携 ---
     function updateUrlHash() {
       if (isRestoringHash) return;
       const params = new URLSearchParams();
@@ -2118,7 +2118,7 @@
             const isFirstAppearance = firstAppearanceByPosition[pIdx].get(member) === showIndex;
             const isInitialMember = member === stage.fixed[pIdx];
             if (isFirstAppearance && !isInitialMember) {
-              td.style.backgroundColor = '#FFFBEB';
+              td.style.backgroundColor = HIGHLIGHT_YELLOW_BG;
             }
 
             const span = document.createElement('span');
@@ -2213,14 +2213,12 @@
       });
     }
 
-    // --- 共通テキストメンバー抽出ヘルパー ---
     function parseMemberNamesFromText(rawText) {
       return Array.from(new Set(
         String(rawText || "").split(/[\s・、,\n/]+/).map(s => s.trim()).filter(s => s.length > 0 && s !== "-" && s !== "－")
       ));
     }
 
-    // --- ポジション予想 UI & 計算ロジック ---
     function autoResizeForecastTextarea() {
       const textarea = document.getElementById('forecastInputText');
       if (!textarea) return;
@@ -2344,10 +2342,6 @@
       }
       forecastLockedPositions = {};
       forecastExcludedMembers.clear();
-      forecastMatchedPatternsState = [];
-      forecastActiveMatchIndex = 0;
-      forecastRankedPatternsState = [];
-      forecastSelectedPatternIndex = 0;
       renderForecastConstraints();
       document.getElementById('forecastResultArea').classList.add('hidden');
     }
@@ -2362,7 +2356,7 @@
       return Number.isFinite(fallback) ? fallback : 0;
     }
 
-    function buildMatchSummaryText(matches, activeIdx) {
+    function buildMatchSummaryText(matches, activeIdx = 0) {
       if (!Array.isArray(matches) || matches.length === 0) return "";
       const safeIdx = Math.max(0, Math.min(activeIdx || 0, matches.length - 1));
       const target = matches[safeIdx];
@@ -2374,75 +2368,6 @@
       return `このポジションの組み合わせは、${dateLabel}などの${count}公演と一致しています。`;
     }
 
-    function updateForecastSelectedPatternUI(patternIdx) {
-      if (!Array.isArray(forecastRankedPatternsState) || forecastRankedPatternsState.length === 0) return;
-      forecastSelectedPatternIndex = Math.max(0, Math.min(patternIdx, forecastRankedPatternsState.length - 1));
-
-      const selector = document.getElementById('forecastPatternSwitcherSelect');
-      if (selector && String(selector.value) !== String(forecastSelectedPatternIndex)) {
-        selector.value = String(forecastSelectedPatternIndex);
-      }
-
-      const prevBtn = document.getElementById('forecastPrevPatternBtn');
-      const nextBtn = document.getElementById('forecastNextPatternBtn');
-      if (prevBtn) prevBtn.disabled = forecastSelectedPatternIndex <= 0;
-      if (nextBtn) nextBtn.disabled = forecastSelectedPatternIndex >= forecastRankedPatternsState.length - 1;
-
-      document.querySelectorAll('[data-forecast-col-header]').forEach(el => {
-        const idx = parseInt(el.getAttribute('data-forecast-col-header'), 10);
-        const isSelected = idx === forecastSelectedPatternIndex;
-        el.classList.toggle('bg-pink-100/80', isSelected);
-        el.classList.toggle('ring-2', isSelected);
-        el.classList.toggle('ring-inset', isSelected);
-        el.classList.toggle('ring-pink-400', isSelected);
-      });
-
-      document.querySelectorAll('[data-forecast-col-cell]').forEach(el => {
-        const idx = parseInt(el.getAttribute('data-forecast-col-cell'), 10);
-        const isSelected = idx === forecastSelectedPatternIndex;
-        el.classList.toggle('bg-pink-50/70', isSelected);
-        el.classList.toggle('ring-1', isSelected);
-        el.classList.toggle('ring-inset', isSelected);
-        el.classList.toggle('ring-pink-200', isSelected);
-      });
-
-      const activeItem = forecastRankedPatternsState[forecastSelectedPatternIndex];
-      if (activeItem && activeItem.matchedInfo && forecastMatchedPatternsState.length > 0) {
-        const matchedIdx = forecastMatchedPatternsState.findIndex(m => m.patternKey === activeItem.matchedInfo.patternKey);
-        if (matchedIdx >= 0) {
-          forecastActiveMatchIndex = matchedIdx;
-          const summaryEl = document.getElementById('forecastMatchSummaryText');
-          if (summaryEl) {
-            summaryEl.textContent = buildMatchSummaryText(forecastMatchedPatternsState, forecastActiveMatchIndex);
-          }
-        }
-      }
-    }
-
-    function stepForecastPattern(delta) {
-      if (!Array.isArray(forecastRankedPatternsState) || forecastRankedPatternsState.length === 0) return;
-      updateForecastSelectedPatternUI(forecastSelectedPatternIndex + delta);
-    }
-
-    function selectForecastMatchedPattern(matchIdx) {
-      if (!Array.isArray(forecastMatchedPatternsState) || forecastMatchedPatternsState.length === 0) return;
-      forecastActiveMatchIndex = Math.max(0, Math.min(matchIdx, forecastMatchedPatternsState.length - 1));
-      const targetMatch = forecastMatchedPatternsState[forecastActiveMatchIndex];
-      const summaryEl = document.getElementById('forecastMatchSummaryText');
-      if (summaryEl) {
-        summaryEl.textContent = buildMatchSummaryText(forecastMatchedPatternsState, forecastActiveMatchIndex);
-      }
-      if (targetMatch && Array.isArray(forecastRankedPatternsState)) {
-        const rankedIdx = forecastRankedPatternsState.findIndex(
-          item => item.matchedInfo && item.matchedInfo.patternKey === targetMatch.patternKey
-        );
-        if (rankedIdx >= 0) {
-          updateForecastSelectedPatternUI(rankedIdx);
-        }
-      }
-    }
-
-    // 最大剰余法（Hamilton法）で合計が必ず100%になる整数%を算出する
     function allocateExactHundredPercent(weights) {
       const n = weights.length;
       if (n === 0) return [];
@@ -2471,7 +2396,6 @@
       let currentSum = exactShares.reduce((acc, item) => acc + item.floored, 0);
       let remaining = 100 - currentSum;
 
-      // 端数が大きい順に+1%を配分（同率なら元の重み・インデックス順）
       const sortedByRem = [...exactShares].sort((a, b) => {
         if (b.remainder !== a.remainder) return b.remainder - a.remainder;
         if (b.weight !== a.weight) return b.weight - a.weight;
@@ -2482,7 +2406,6 @@
         sortedByRem[i % n].floored += 1;
       }
 
-      // もし万が一100を超えた場合の安全弁
       while (exactShares.reduce((acc, item) => acc + item.floored, 0) > 100) {
         const candidate = [...exactShares].sort((a, b) => {
           if (a.remainder !== b.remainder) return a.remainder - b.remainder;
@@ -2495,7 +2418,6 @@
       return exactShares.map(item => item.floored);
     }
 
-    // 出演メンバー配列を各メンバー経験ポジションへ割り当てて予想結果を算出する共通関数
     function computeExperiencePositionForecast(stage, memberNames, options = {}) {
       const lockedPositions = options.lockedPositions || {};
       const excludedMembers = options.excludedMembers || new Set();
@@ -2909,6 +2831,20 @@
         patternKey: p.patternKey
       }));
 
+      // 各ポジションが全パターンで同じメンバーに固定されているか（100%固定判定）
+      const fixedPositionIndices = new Set();
+      stage.fixed.forEach((_, pIdx) => {
+        if (rankedPatterns.length === 0) {
+          fixedPositionIndices.add(pIdx);
+          return;
+        }
+        const firstVal = rankedPatterns[0].pattern[pIdx] || "-";
+        const allSame = rankedPatterns.every(item => (item.pattern[pIdx] || "-") === firstVal);
+        if (allSame && firstVal !== "-") {
+          fixedPositionIndices.add(pIdx);
+        }
+      });
+
       return {
         inputNames,
         minNewPosCount,
@@ -2916,10 +2852,12 @@
         rankedPatterns,
         matchedPastPatterns,
         initialAttendingExpMap,
-        preparedExpRows
+        preparedExpRows,
+        fixedPositionIndices
       };
     }
 
+    // ポジション予想の出力（切り替えの仕組みなし）
     function runForecast() {
       const stage = GLOBAL_STAGE_DATABASE[currentStageKey] || STAGE_DATABASE[currentStageKey];
       if (!stage) { alert("先に公演を選択してください。"); return; }
@@ -2946,10 +2884,6 @@
       resultArea.classList.remove('hidden');
       positionsList.innerHTML = '';
       if (expListArea) expListArea.innerHTML = '';
-      forecastMatchedPatternsState = matchedPastPatterns;
-      forecastActiveMatchIndex = 0;
-      forecastRankedPatternsState = rankedPatterns;
-      forecastSelectedPatternIndex = 0;
 
       if (expListArea) {
         let maxSubsequentCols = 0;
@@ -3020,45 +2954,14 @@
         ? `最小新ポジ数:${minNewPosCount} ／ 該当パターン数:${totalAllPatternsCount}通り(上位100通り表示)`
         : `最小新ポジ数:${minNewPosCount} ／ 該当パターン数:${totalAllPatternsCount}通り`;
 
-      let switcherHtml = '';
-      if (rankedPatterns.length > 1) {
-        const optionTags = rankedPatterns.map((item, idx) => {
-          const matchBadge = item.matchedInfo ? ' [過去一致]' : '';
-          return `<option value="${idx}">パターン${idx + 1} (${item.probability}%)${matchBadge}</option>`;
-        }).join('');
-
-        switcherHtml = `
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-xs">
-            <span class="font-bold text-slate-700"><i class="fa-solid fa-arrows-left-right text-pink-500 mr-1"></i>パターン切り替え（%または操作で選択）</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="forecastPrevPatternBtn" onclick="stepForecastPattern(-1)" class="px-2 py-1 rounded bg-white border border-slate-300 text-slate-700 hover:bg-pink-50 hover:text-pink-600 font-bold disabled:opacity-40" disabled>
-                <i class="fa-solid fa-chevron-left"></i>
-              </button>
-              <select id="forecastPatternSwitcherSelect" onchange="updateForecastSelectedPatternUI(parseInt(this.value, 10))" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-300">
-                ${optionTags}
-              </select>
-              <button type="button" id="forecastNextPatternBtn" onclick="stepForecastPattern(1)" class="px-2 py-1 rounded bg-white border border-slate-300 text-slate-700 hover:bg-pink-50 hover:text-pink-600 font-bold disabled:opacity-40">
-                <i class="fa-solid fa-chevron-right"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      let html = `<div class="text-xs text-slate-500">${countSummaryText}</div>${switcherHtml}`;
+      let html = `<div class="text-xs text-slate-500">${countSummaryText}</div>`;
       html += `<div class="overflow-x-auto rounded-lg border border-slate-200 shadow-inner"><table class="w-full text-left text-xs border-collapse min-w-max"><thead><tr class="bg-slate-50 border-b border-slate-200"><th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap sticky-col-1 bg-slate-50 font-bold text-slate-600 text-xs">ポジション</th>`;
 
-      rankedPatterns.forEach((item, colIdx) => {
-        const isSelectedCol = colIdx === 0;
-        const selectedHeaderClass = isSelectedCol ? 'bg-pink-100/80 ring-2 ring-inset ring-pink-400' : '';
+      rankedPatterns.forEach((item) => {
         if (item.matchedInfo) {
-          const matchIdx = matchedPastPatterns.findIndex(m => m.patternKey === item.matchedInfo.patternKey);
-          const clickAttr = matchIdx >= 0
-            ? `data-forecast-col-header="${colIdx}" onclick="selectForecastMatchedPattern(${matchIdx})" title="タップしてパターン選択・表記文切り替え"`
-            : `data-forecast-col-header="${colIdx}" onclick="updateForecastSelectedPatternUI(${colIdx})" title="タップしてパターン選択"`;
-          html += `<th ${clickAttr} class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap cursor-pointer hover:bg-emerald-50/70 transition ${selectedHeaderClass}"><span class="font-bold text-emerald-600 text-xs no-underline">${item.probability}%</span></th>`;
+          html += `<th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap"><span class="font-bold text-emerald-600 text-xs">${item.probability}%</span></th>`;
         } else {
-          html += `<th data-forecast-col-header="${colIdx}" onclick="updateForecastSelectedPatternUI(${colIdx})" title="タップしてパターン選択" class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap cursor-pointer hover:bg-pink-50/80 transition ${selectedHeaderClass}"><span class="font-bold text-pink-600 text-xs">${item.probability}%</span></th>`;
+          html += `<th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap"><span class="font-bold text-pink-600 text-xs">${item.probability}%</span></th>`;
         }
       });
 
@@ -3066,12 +2969,11 @@
       stage.fixed.forEach((fixedMember, pIdx) => {
         const isLockedPos = Boolean(forecastLockedPositions[pIdx]);
         html += `<tr class="border-b border-slate-100 hover:bg-slate-50 transition"><td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap font-bold text-slate-700 sticky-col-1 bg-white text-xs">${escapeHtml(fixedMember)}${isLockedPos ? ' <i class="fa-solid fa-thumbtack text-pink-500 text-[10px]"></i>' : ''}</td>`;
-        rankedPatterns.forEach(({ pattern }, colIdx) => {
+        rankedPatterns.forEach(({ pattern }) => {
           const assignedMember = pattern[pIdx] || "-";
           const isExp = (initialAttendingExpMap[pIdx] || []).includes(assignedMember);
           const cellClass = assignedMember === "-" ? "text-slate-400 text-xs" : (isExp ? "text-slate-800 font-medium text-xs" : "text-amber-600 font-bold bg-amber-50/50 text-xs");
-          const selectedCellClass = colIdx === 0 ? "bg-pink-50/70 ring-1 ring-inset ring-pink-200" : "";
-          html += `<td data-forecast-col-cell="${colIdx}" onclick="updateForecastSelectedPatternUI(${colIdx})" class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap cursor-pointer transition ${cellClass} ${selectedCellClass}"><span class="text-xs">${escapeHtml(assignedMember)}</span></td>`;
+          html += `<td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap ${cellClass}"><span class="text-xs">${escapeHtml(assignedMember)}</span></td>`;
         });
         html += `</tr>`;
       });
@@ -3079,15 +2981,11 @@
 
       if (matchedPastPatterns.length > 0) {
         const summaryText = buildMatchSummaryText(matchedPastPatterns, 0);
-        const toggleHint = matchedPastPatterns.length > 1
-          ? `（緑色の%をタップすると表記文を切り替えます）`
-          : ``;
-        html += `<div id="forecastMatchSummaryBox" class="bg-emerald-50/70 border border-emerald-200 rounded-lg px-3 py-2 text-xs font-bold text-emerald-800 flex flex-wrap items-center justify-between gap-1"><span id="forecastMatchSummaryText">${escapeHtml(summaryText)}</span>${toggleHint ? `<span class="text-[11px] font-medium text-emerald-700">${escapeHtml(toggleHint)}</span>` : ''}</div>`;
+        html += `<div id="forecastMatchSummaryBox" class="bg-emerald-50/70 border border-emerald-200 rounded-lg px-3 py-2 text-xs font-bold text-emerald-800"><span id="forecastMatchSummaryText">${escapeHtml(summaryText)}</span></div>`;
       }
 
       container.innerHTML = html;
       positionsList.appendChild(container);
-      updateForecastSelectedPatternUI(0);
     }
 
     // --- 共演検索・共演率分析 ---
@@ -3252,6 +3150,118 @@
       ));
     }
 
+    function getInitialPosLabel(posNum) {
+      const stageKey = document.getElementById('songStageSelect')?.value;
+      const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
+      const fixedMember = stageObj?.fixed?.[posNum - 1];
+      if (fixedMember && fixedMember !== '-' && fixedMember !== '－') {
+        return `${fixedMember}ポジ`;
+      }
+      return `Pos${posNum}`;
+    }
+
+    function applySongForecastPatternIndex(patIdx) {
+      if (!Array.isArray(songForecastPatternsState) || songForecastPatternsState.length === 0) return;
+      const safeIdx = Math.max(0, Math.min(patIdx, songForecastPatternsState.length - 1));
+      songForecastSelectedIndex = safeIdx;
+      const chosen = songForecastPatternsState[safeIdx];
+      const activeCount = getActiveSongPosCount();
+
+      for (let i = 0; i < 16; i++) {
+        const m = chosen?.pattern?.[i];
+        if (m && m !== '-') {
+          currentSongPosAssignment[i] = m;
+        } else if (i < activeCount && (!currentSongPosAssignment[i] || /^Pos\d+$/i.test(currentSongPosAssignment[i]))) {
+          currentSongPosAssignment[i] = `Pos${i + 1}`;
+        }
+      }
+
+      renderSongPosSelectors();
+      renderSongForecastCandidateTable();
+      renderSongParts();
+    }
+
+    function renderSongForecastCandidateTable() {
+      const area = document.getElementById('songForecastCandidateTableArea');
+      if (!area) return;
+
+      const stageKey = document.getElementById('songStageSelect')?.value;
+      const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
+      const rawText = document.getElementById('songInputText')?.value || "";
+      const parsedNames = parseMemberNamesFromText(rawText);
+
+      if (
+        !stageObj ||
+        !stageObj.fixed ||
+        stageObj.fixed.length === 0 ||
+        parsedNames.length === 0 ||
+        songForecastPatternsState.length <= 1 ||
+        songForecastFixedPosSet.size >= stageObj.fixed.length
+      ) {
+        area.classList.add('hidden');
+        area.innerHTML = '';
+        return;
+      }
+
+      area.classList.remove('hidden');
+
+      let html = `
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span class="text-xs font-bold text-slate-700">
+            <i class="fa-solid fa-table-list text-pink-500 mr-1"></i> ポジション候補表（クリックしてパターンを選択）
+          </span>
+          <span class="text-[11px] text-slate-500">全${songForecastPatternsState.length}パターン</span>
+        </div>
+        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-inner">
+          <table class="w-full text-left text-xs border-collapse min-w-max">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200">
+                <th class="p-2 min-w-[90px] text-center border-r border-slate-200 whitespace-nowrap sticky-col-1 bg-slate-50 font-bold text-slate-600">ポジション</th>
+      `;
+
+      songForecastPatternsState.forEach((item, colIdx) => {
+        const isSelected = colIdx === songForecastSelectedIndex;
+        const pctColor = item.matchedInfo ? 'text-emerald-600' : 'text-pink-600';
+        const selectedCls = isSelected ? 'bg-pink-100/80 ring-2 ring-inset ring-pink-400' : 'hover:bg-pink-50/70';
+        html += `
+          <th onclick="applySongForecastPatternIndex(${colIdx})"
+              class="p-2 min-w-[90px] text-center border-r border-slate-200 whitespace-nowrap cursor-pointer transition ${selectedCls}">
+            <span class="font-bold ${pctColor}">${item.probability}%</span>
+          </th>
+        `;
+      });
+
+      html += `</tr></thead><tbody class="divide-y divide-slate-100">`;
+
+      stageObj.fixed.forEach((fixedMember, pIdx) => {
+        const isFixedPos = songForecastFixedPosSet.has(pIdx);
+        const rowBadge = isFixedPos
+          ? ' <span class="text-[9px] bg-emerald-100 text-emerald-700 px-1 rounded">確定</span>'
+          : ' <span class="text-[9px] bg-pink-100 text-pink-700 px-1 rounded">選択可</span>';
+        html += `
+          <tr class="border-b border-slate-100">
+            <td class="p-2 min-w-[90px] text-center border-r border-slate-100 whitespace-nowrap font-bold text-slate-700 sticky-col-1 bg-white">
+              ${escapeHtml(fixedMember || `${pIdx + 1}番目`)}${rowBadge}
+            </td>
+        `;
+        songForecastPatternsState.forEach(({ pattern }, colIdx) => {
+          const assignedMember = pattern[pIdx] || "-";
+          const isSelected = colIdx === songForecastSelectedIndex;
+          const cellBg = isSelected ? 'bg-pink-50/80 font-bold text-slate-900' : 'text-slate-700';
+          html += `
+            <td onclick="applySongForecastPatternIndex(${colIdx})"
+                class="p-2 min-w-[90px] text-center border-r border-slate-100 whitespace-nowrap cursor-pointer hover:bg-pink-50 transition ${cellBg}">
+              ${escapeHtml(assignedMember)}
+            </td>
+          `;
+        });
+        html += `</tr>`;
+      });
+
+      html += `</tbody></table></div>`;
+      area.innerHTML = html;
+    }
+
     function onSongInputTextChange() {
       autoResizeSongTextarea();
       const rawText = document.getElementById('songInputText')?.value || "";
@@ -3260,10 +3270,16 @@
       const stageKey = document.getElementById('songStageSelect')?.value;
       const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
 
+      songForecastPatternsState = [];
+      songForecastSelectedIndex = 0;
+      songForecastFixedPosSet = new Set();
+
       let assignedByExp = null;
       if (stageObj && stageObj.fixed && stageObj.fixed.length > 0 && parsedNames.length > 0) {
         const forecast = computeExperiencePositionForecast(stageObj, parsedNames);
-        const topPattern = forecast?.rankedPatterns?.[0]?.pattern;
+        songForecastPatternsState = forecast?.rankedPatterns || [];
+        songForecastFixedPosSet = forecast?.fixedPositionIndices || new Set();
+        const topPattern = songForecastPatternsState[0]?.pattern;
         if (topPattern) {
           assignedByExp = Array.from({ length: 16 }, (_, i) => {
             const m = topPattern[i];
@@ -3273,7 +3289,7 @@
       }
 
       for (let i = 0; i < 16; i++) {
-        if (assignedByExp && i < stageObj.fixed.length) {
+        if (assignedByExp && stageObj && i < stageObj.fixed.length) {
           currentSongPosAssignment[i] = assignedByExp[i];
         } else if (i < parsedNames.length) {
           currentSongPosAssignment[i] = parsedNames[i];
@@ -3283,6 +3299,7 @@
       }
 
       renderSongPosSelectors();
+      renderSongForecastCandidateTable();
       renderSongParts();
     }
 
@@ -3292,11 +3309,15 @@
         textarea.value = '';
         autoResizeSongTextarea();
       }
+      songForecastPatternsState = [];
+      songForecastSelectedIndex = 0;
+      songForecastFixedPosSet = new Set();
       const activeCount = getActiveSongPosCount();
       for (let i = 0; i < 16; i++) {
         currentSongPosAssignment[i] = `Pos${i + 1}`;
       }
       renderSongPosSelectors();
+      renderSongForecastCandidateTable();
       renderSongHighlightChips(activeCount);
       renderSongParts();
     }
@@ -3407,6 +3428,10 @@
       const presetId = document.getElementById('songSchedulePresetSelect').value;
       const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
 
+      songForecastPatternsState = [];
+      songForecastSelectedIndex = 0;
+      songForecastFixedPosSet = new Set();
+
       let basePositions = [];
       if (presetId !== 'DEFAULT' && stageObj && stageObj.schedules) {
         const found = stageObj.schedules.find(s => s.id === presetId);
@@ -3435,6 +3460,7 @@
       }
 
       renderSongPosSelectors();
+      renderSongForecastCandidateTable();
       renderSongParts();
     }
 
@@ -3502,9 +3528,12 @@
         btn.type = 'button';
         btn.className = `px-2.5 py-1 rounded-full text-xs font-bold transition border ${
           isHighlighted
-            ? 'bg-amber-400 text-slate-900 border-amber-500 shadow-sm ring-2 ring-amber-200'
+            ? 'text-slate-900 border-amber-400 shadow-sm ring-2 ring-amber-200'
             : 'bg-white text-slate-700 border-slate-300 hover:bg-pink-50'
         }`;
+        if (isHighlighted) {
+          btn.style.backgroundColor = HIGHLIGHT_YELLOW_BG;
+        }
         btn.innerHTML = `<span class="text-[10px] opacity-75 mr-1">P${posNum}</span>${escapeHtml(name)}`;
         btn.onclick = () => {
           if (highlightedSongPosSet.has(posNum)) highlightedSongPosSet.delete(posNum);
@@ -3522,47 +3551,46 @@
       renderSongParts();
     }
 
+    // フォーメーション図：16名が7.5〜7.5に0.5ずつ1列に並んでもぶつからないように丸アイコンを小さくし、メンバー名は入れない
     function buildFormationDiagramHtml(formation) {
       if (!Array.isArray(formation) || formation.length === 0) return '';
 
-      const xs = formation.map(p => p.x);
-      const ys = formation.map(p => p.y);
-      const maxAbsX = Math.max(5.5, ...xs.map(x => Math.abs(x))) + 1.3;
+      const xs = formation.map(p => Number(p.x) || 0);
+      const ys = formation.map(p => Number(p.y) || 0);
+      const minX = Math.min(-7.5, ...xs) - 0.5;
+      const maxX = Math.max(7.5, ...xs) + 0.5;
+      const spanX = Math.max(1, maxX - minX);
       const minY = Math.min(1, ...ys);
       const maxY = Math.max(1, ...ys);
       const rowCount = maxY - minY + 1;
-      const boxHeight = Math.max(100, rowCount * 54 + 28);
+      const boxHeight = Math.max(68, rowCount * 36 + 24);
+      const minDiagramWidth = Math.max(320, Math.round(((maxX - minX) / 0.5 + 1) * 20));
 
       let dotsHtml = '';
       formation.forEach(pt => {
-        const posIdx = pt.pos - 1;
-        const memberName = currentSongPosAssignment[posIdx] || `Pos${pt.pos}`;
         const isHighlighted = highlightedSongPosSet.has(pt.pos);
+        const xVal = Number(pt.x) || 0;
+        const yVal = Number(pt.y) || 1;
 
-        const leftPct = 50 + (pt.x / maxAbsX) * 44;
+        const leftPct = 4 + ((xVal - minX) / spanX) * 92;
         const bottomPct = rowCount === 1
           ? 50
-          : 22 + ((pt.y - minY) / (maxY - minY)) * 56;
+          : 22 + ((yVal - minY) / (maxY - minY)) * 56;
 
-        const circleClass = isHighlighted
-          ? 'bg-amber-400 text-slate-900 border-amber-600 ring-2 ring-amber-300 font-extrabold shadow-md'
-          : 'bg-pink-600 text-white border-white font-bold shadow-sm';
+        const circleStyle = isHighlighted
+          ? `background-color: ${HIGHLIGHT_YELLOW_BG}; color: #0f172a; border-color: #d97706;`
+          : `background-color: #db2777; color: #ffffff; border-color: #ffffff;`;
 
-        const nameClass = isHighlighted
-          ? 'bg-amber-100 text-slate-900 border-amber-400 font-extrabold shadow-sm'
-          : 'bg-white/95 text-slate-700 border-slate-200 font-bold';
-
-        const wrapperZ = isHighlighted ? 'z-20 scale-105' : 'z-10';
+        const ringClass = isHighlighted
+          ? 'ring-2 ring-amber-300 font-extrabold shadow-sm z-20'
+          : 'font-bold shadow-sm z-10';
 
         dotsHtml += `
-          <div style="left: ${leftPct.toFixed(1)}%; bottom: ${bottomPct.toFixed(1)}%; transform: translate(-50%, 50%);"
-               class="absolute flex flex-col items-center pointer-events-none transition-all ${wrapperZ}">
-            <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-[11px] leading-none ${circleClass}">
+          <div style="left: ${leftPct.toFixed(2)}%; bottom: ${bottomPct.toFixed(2)}%; transform: translate(-50%, 50%);"
+               class="absolute flex items-center justify-center pointer-events-none transition-all ${ringClass}">
+            <div style="${circleStyle}" class="w-4 h-4 rounded-full border flex items-center justify-center text-[9px] leading-none">
               ${pt.pos}
             </div>
-            <span class="mt-0.5 px-1 py-px rounded border text-[9px] leading-tight whitespace-nowrap ${nameClass}">
-              ${escapeHtml(memberName)}
-            </span>
           </div>
         `;
       });
@@ -3573,9 +3601,11 @@
             <span><i class="fa-solid fa-people-arrows text-pink-400 mr-1"></i>フォーメーション</span>
             <span>▲ ステージ奥</span>
           </div>
-          <div style="height: ${boxHeight}px;" class="relative w-full bg-slate-100/80 rounded-lg border border-slate-200 overflow-hidden">
-            <div class="absolute inset-y-0 left-1/2 border-l border-dashed border-slate-300 pointer-events-none"></div>
-            ${dotsHtml}
+          <div class="w-full overflow-x-auto bg-slate-100/80 rounded-lg border border-slate-200">
+            <div style="height: ${boxHeight}px; min-width: ${minDiagramWidth}px;" class="relative w-full overflow-hidden">
+              <div class="absolute inset-y-0 left-1/2 border-l border-dashed border-slate-300 pointer-events-none"></div>
+              ${dotsHtml}
+            </div>
           </div>
           <div class="text-center text-[10px] font-bold text-pink-600 tracking-widest mt-1">
             ▼ 客席側(FRONT)
@@ -3615,25 +3645,36 @@
         } else {
           singersHtml = singers.map(posNum => {
             const name = currentSongPosAssignment[posNum - 1] || `Pos${posNum}`;
+            const initialPosLabel = getInitialPosLabel(posNum);
             const isHit = highlightedSongPosSet.has(posNum);
             const chipClass = isHit
-              ? 'bg-amber-400 text-slate-900 border-amber-500 font-extrabold shadow-sm'
-              : 'bg-pink-50 text-pink-700 border-pink-200 font-bold';
-            return `<span class="inline-block px-2 py-0.5 rounded border text-xs ${chipClass}">${escapeHtml(name)}</span>`;
+              ? 'text-slate-900 border-amber-400 shadow-sm'
+              : 'bg-pink-50 text-pink-700 border-pink-200';
+            const chipStyle = isHit ? `style="background-color: ${HIGHLIGHT_YELLOW_BG};"` : '';
+            return `
+              <div ${chipStyle} class="inline-flex flex-col items-center px-2 py-1 rounded border text-center leading-tight ${chipClass}">
+                <span class="text-xs font-bold">${escapeHtml(name)}</span>
+                <span class="text-[9px] text-slate-500 font-medium mt-0.5">${escapeHtml(initialPosLabel)}</span>
+              </div>
+            `;
           }).join('');
         }
 
         const cardClass = hasHighlight
           ? (isSectionHighlighted
-              ? 'bg-amber-50/40 border-amber-400 ring-1 ring-amber-300 shadow-sm'
+              ? 'border-amber-400 ring-1 ring-amber-300 shadow-sm'
               : 'bg-white border-slate-200 opacity-60')
           : 'bg-white border-slate-200 shadow-sm';
 
+        const cardStyle = (hasHighlight && isSectionHighlighted)
+          ? `style="background-color: ${HIGHLIGHT_YELLOW_BG};"`
+          : '';
+
         html += `
-          <div class="rounded-xl border p-3.5 transition ${cardClass}">
+          <div ${cardStyle} class="rounded-xl border p-3.5 transition ${cardClass}">
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-white">${escapeHtml(sec.partTitle || '')}</span>
-              ${isSectionHighlighted ? '<span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">歌唱パート</span>' : ''}
+              ${isSectionHighlighted ? `<span style="background-color: ${HIGHLIGHT_YELLOW_BG};" class="text-[10px] font-bold text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full">歌唱パート</span>` : ''}
             </div>
 
             <div class="flex flex-wrap gap-1.5 mb-2">
@@ -3720,7 +3761,6 @@
       });
       memberPerfs.sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
 
-      // 1. 連続出演記録(現在): カレンダー上で日付が連続している記録のみカウント
       const streakBox = document.getElementById('memberStreakRecordBox');
       if (streakBox) {
         if (memberPerfs.length === 0) {
@@ -3766,7 +3806,6 @@
                 continue;
               }
 
-              // カレンダー上で前日（currentDayNum - 1）と連続している場合のみカウント
               if (prevDayNum === currentDayNum - 1) {
                 streakShowsCount += 1;
                 startPerf = prevPerf;
@@ -3786,7 +3825,6 @@
         }
       }
 
-      // 2. 出演推移 年セレクト初期化
       const trendYearSel = document.getElementById('memberMonthlyTrendYearSelect');
       if (trendYearSel) {
         const prevYear = trendYearSel.value || 'ALL';
@@ -4319,7 +4357,6 @@
       achievements.forEach(ach => container.appendChild(buildMilestoneRowElement(ach)));
     }
 
-    // --- 生誕祭タブ（例: 秋山由奈 → 秋山由奈生誕祭 のイベントのみをカレンダーリスト形式で抽出） ---
     function clearBirthdayFilters() {
       const gSel = document.getElementById('birthdayGroupFilter');
       const mInp = document.getElementById('birthdayMemberFilter');
@@ -4482,44 +4519,38 @@
         return;
       }
 
-      suggestBox.innerHTML = '';
-      stageMatches.forEach(stageKey => {
-        const displayLabel = formatStageTitle(stageKey);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'w-full text-left px-4 py-2.5 hover:bg-pink-50 flex items-center justify-between transition border-b border-slate-100 last:border-none';
-        btn.innerHTML = `
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-masks-theater text-pink-500 text-xs"></i>
-            <span class="font-bold text-slate-700">${escapeHtml(displayLabel)}</span>
-          </div>
-          <span class="text-[10px] bg-pink-100 text-pink-700 px-2 py-0.5 rounded font-bold">演目</span>
-        `;
-        btn.onclick = () => { selectStage(stageKey); suggestBox.classList.add('hidden'); document.getElementById('searchInput').value = ''; };
-        suggestBox.appendChild(btn);
+      let html = '';
+      stageMatches.slice(0, 8).forEach(st => {
+        const displayName = formatStageTitle(st);
+        const stObj = GLOBAL_STAGE_DATABASE[st];
+        const grp = stObj ? stObj.group : '';
+        html += `<div onclick="selectStageFromSearch('${escapeHtml(st)}')" class="px-3 py-2 cursor-pointer hover:bg-pink-50 flex items-center justify-between text-xs transition"><span class="font-bold text-slate-800">${escapeHtml(displayName)}</span><span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded">${escapeHtml(grp)}</span></div>`;
+      });
+      memberMatches.slice(0, 12).forEach(m => {
+        html += `<div onclick="openMemberDetailFromSearch('${escapeHtml(m)}')" class="px-3 py-2 cursor-pointer hover:bg-pink-50 flex items-center justify-between text-xs transition"><span class="font-bold text-slate-700">${escapeHtml(m)}</span><span class="text-[10px] text-slate-400">メンバー</span></div>`;
       });
 
-      memberMatches.forEach(memberName => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'w-full text-left px-4 py-2.5 hover:bg-pink-50 flex items-center justify-between transition border-b border-slate-100 last:border-none';
-        btn.innerHTML = `
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-user text-pink-500 text-xs"></i>
-            <span class="font-bold text-slate-700">　${escapeHtml(memberName)}</span>
-          </div>
-          <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold">メンバー</span>
-        `;
-        btn.onclick = () => { openMemberDetail(memberName); suggestBox.classList.add('hidden'); document.getElementById('searchInput').value = ''; };
-        suggestBox.appendChild(btn);
-      });
-
+      suggestBox.innerHTML = html;
       suggestBox.classList.remove('hidden');
+    }
+
+    function selectStageFromSearch(st) {
+      document.getElementById('searchSuggest').classList.add('hidden');
+      document.getElementById('searchInput').value = '';
+      selectStage(st);
+    }
+
+    function openMemberDetailFromSearch(m) {
+      document.getElementById('searchSuggest').classList.add('hidden');
+      document.getElementById('searchInput').value = '';
+      openMemberDetail(m);
     }
 
     function escapeHtml(str) {
       if (!str) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
     }
   </script>
 </body>
