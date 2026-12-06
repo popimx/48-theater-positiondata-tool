@@ -785,6 +785,9 @@
     // 予想結果の複数一致パターン切り替え状態
     let forecastMatchedPatternsState = [];
     let forecastActiveMatchIndex = 0;
+    // 予想表の選択中パターン切り替え状態（1通り・複数通り共通）
+    let forecastRankedPatternsState = [];
+    let forecastSelectedPatternIndex = 0;
 
     // 歌割り・フォーメーション状態
     let SONG_PARTS_INDEX = {};       // songparts_index.json の中身
@@ -2343,6 +2346,8 @@
       forecastExcludedMembers.clear();
       forecastMatchedPatternsState = [];
       forecastActiveMatchIndex = 0;
+      forecastRankedPatternsState = [];
+      forecastSelectedPatternIndex = 0;
       renderForecastConstraints();
       document.getElementById('forecastResultArea').classList.add('hidden');
     }
@@ -2369,21 +2374,72 @@
       return `このポジションの組み合わせは、${dateLabel}などの${count}公演と一致しています。`;
     }
 
+    function updateForecastSelectedPatternUI(patternIdx) {
+      if (!Array.isArray(forecastRankedPatternsState) || forecastRankedPatternsState.length === 0) return;
+      forecastSelectedPatternIndex = Math.max(0, Math.min(patternIdx, forecastRankedPatternsState.length - 1));
+
+      const selector = document.getElementById('forecastPatternSwitcherSelect');
+      if (selector && String(selector.value) !== String(forecastSelectedPatternIndex)) {
+        selector.value = String(forecastSelectedPatternIndex);
+      }
+
+      const prevBtn = document.getElementById('forecastPrevPatternBtn');
+      const nextBtn = document.getElementById('forecastNextPatternBtn');
+      if (prevBtn) prevBtn.disabled = forecastSelectedPatternIndex <= 0;
+      if (nextBtn) nextBtn.disabled = forecastSelectedPatternIndex >= forecastRankedPatternsState.length - 1;
+
+      document.querySelectorAll('[data-forecast-col-header]').forEach(el => {
+        const idx = parseInt(el.getAttribute('data-forecast-col-header'), 10);
+        const isSelected = idx === forecastSelectedPatternIndex;
+        el.classList.toggle('bg-pink-100/80', isSelected);
+        el.classList.toggle('ring-2', isSelected);
+        el.classList.toggle('ring-inset', isSelected);
+        el.classList.toggle('ring-pink-400', isSelected);
+      });
+
+      document.querySelectorAll('[data-forecast-col-cell]').forEach(el => {
+        const idx = parseInt(el.getAttribute('data-forecast-col-cell'), 10);
+        const isSelected = idx === forecastSelectedPatternIndex;
+        el.classList.toggle('bg-pink-50/70', isSelected);
+        el.classList.toggle('ring-1', isSelected);
+        el.classList.toggle('ring-inset', isSelected);
+        el.classList.toggle('ring-pink-200', isSelected);
+      });
+
+      const activeItem = forecastRankedPatternsState[forecastSelectedPatternIndex];
+      if (activeItem && activeItem.matchedInfo && forecastMatchedPatternsState.length > 0) {
+        const matchedIdx = forecastMatchedPatternsState.findIndex(m => m.patternKey === activeItem.matchedInfo.patternKey);
+        if (matchedIdx >= 0) {
+          forecastActiveMatchIndex = matchedIdx;
+          const summaryEl = document.getElementById('forecastMatchSummaryText');
+          if (summaryEl) {
+            summaryEl.textContent = buildMatchSummaryText(forecastMatchedPatternsState, forecastActiveMatchIndex);
+          }
+        }
+      }
+    }
+
+    function stepForecastPattern(delta) {
+      if (!Array.isArray(forecastRankedPatternsState) || forecastRankedPatternsState.length === 0) return;
+      updateForecastSelectedPatternUI(forecastSelectedPatternIndex + delta);
+    }
+
     function selectForecastMatchedPattern(matchIdx) {
       if (!Array.isArray(forecastMatchedPatternsState) || forecastMatchedPatternsState.length === 0) return;
       forecastActiveMatchIndex = Math.max(0, Math.min(matchIdx, forecastMatchedPatternsState.length - 1));
+      const targetMatch = forecastMatchedPatternsState[forecastActiveMatchIndex];
       const summaryEl = document.getElementById('forecastMatchSummaryText');
       if (summaryEl) {
         summaryEl.textContent = buildMatchSummaryText(forecastMatchedPatternsState, forecastActiveMatchIndex);
       }
-      document.querySelectorAll('[data-forecast-match-header]').forEach(el => {
-        const idx = parseInt(el.getAttribute('data-forecast-match-header'), 10);
-        if (idx === forecastActiveMatchIndex) {
-          el.classList.add('bg-emerald-50', 'ring-1', 'ring-inset', 'ring-emerald-300');
-        } else {
-          el.classList.remove('bg-emerald-50', 'ring-1', 'ring-inset', 'ring-emerald-300');
+      if (targetMatch && Array.isArray(forecastRankedPatternsState)) {
+        const rankedIdx = forecastRankedPatternsState.findIndex(
+          item => item.matchedInfo && item.matchedInfo.patternKey === targetMatch.patternKey
+        );
+        if (rankedIdx >= 0) {
+          updateForecastSelectedPatternUI(rankedIdx);
         }
-      });
+      }
     }
 
     // 最大剰余法（Hamilton法）で合計が必ず100%になる整数%を算出する
@@ -2439,14 +2495,14 @@
       return exactShares.map(item => item.floored);
     }
 
-    function runForecast() {
-      const stage = GLOBAL_STAGE_DATABASE[currentStageKey] || STAGE_DATABASE[currentStageKey];
-      if (!stage) { alert("先に公演を選択してください。"); return; }
+    // 出演メンバー配列を各メンバー経験ポジションへ割り当てて予想結果を算出する共通関数
+    function computeExperiencePositionForecast(stage, memberNames, options = {}) {
+      const lockedPositions = options.lockedPositions || {};
+      const excludedMembers = options.excludedMembers || new Set();
 
-      const rawNames = getForecastInputNames();
-      const filteredSet = new Set(rawNames.filter(m => !forecastExcludedMembers.has(m)));
-      Object.values(forecastLockedPositions).forEach(m => {
-        if (!forecastExcludedMembers.has(m)) filteredSet.add(m);
+      const filteredSet = new Set((memberNames || []).filter(m => !excludedMembers.has(m)));
+      Object.values(lockedPositions).forEach(m => {
+        if (m && !excludedMembers.has(m)) filteredSet.add(m);
       });
       const inputNames = Array.from(filteredSet);
 
@@ -2457,15 +2513,6 @@
       const inputSet = new Set(inputNames);
       const inputOrderIndexMap = new Map(inputNames.map((name, idx) => [name, idx]));
       const inputMemberList = [...inputNames];
-      const resultArea = document.getElementById('forecastResultArea');
-      const expListArea = document.getElementById('forecastExpListArea');
-      const positionsList = document.getElementById('forecastPositionsList');
-
-      resultArea.classList.remove('hidden');
-      positionsList.innerHTML = '';
-      if (expListArea) expListArea.innerHTML = '';
-      forecastMatchedPatternsState = [];
-      forecastActiveMatchIndex = 0;
 
       const validShows = (stage.schedules || []).filter(s => s.positionsArray && s.positionsArray.length > 0);
       const historyNow = Date.now();
@@ -2524,116 +2571,55 @@
         }
       });
 
-      const initialAttendingExpMap = {}, appearanceCountMap = {}, lastAppearedDateMap = {};
+      const initialAttendingExpMap = {};
+      const appearanceCountMap = {};
+      const lastAppearedDateMap = {};
+      const rowDataList = getPositionRowDataList(stage);
+      const preparedExpRows = [];
+
       stage.fixed.forEach((fixedMember, pIdx) => {
         initialAttendingExpMap[pIdx] = [];
         appearanceCountMap[pIdx] = {};
         lastAppearedDateMap[pIdx] = {};
       });
 
-      if (expListArea) {
-        const rowDataList = getPositionRowDataList(stage);
-        const preparedRows = [];
+      rowDataList.forEach(({ fixedMember, orderedMembers }, pIdx) => {
+        const cleanFixed = (fixedMember && fixedMember !== '-' && fixedMember !== '－') ? fixedMember.trim() : '';
+        const attendingExperienced = orderedMembers.filter(member => member && member !== '-' && member !== '－' && inputSet.has(member));
 
-        rowDataList.forEach(({ fixedMember, orderedMembers }, pIdx) => {
-          const cleanFixed = (fixedMember && fixedMember !== '-' && fixedMember !== '－') ? fixedMember.trim() : '';
-          const attendingExperienced = orderedMembers.filter(member => member && member !== '-' && member !== '－' && inputSet.has(member));
+        const allExpForCalc = [];
+        if (cleanFixed) allExpForCalc.push(cleanFixed);
+        attendingExperienced.forEach(m => {
+          if (!allExpForCalc.includes(m)) allExpForCalc.push(m);
+        });
 
-          const allExpForCalc = [];
-          if (cleanFixed) allExpForCalc.push(cleanFixed);
-          attendingExperienced.forEach(m => {
-            if (!allExpForCalc.includes(m)) allExpForCalc.push(m);
-          });
+        allExpForCalc.forEach(member => {
+          if (!initialAttendingExpMap[pIdx].includes(member)) {
+            initialAttendingExpMap[pIdx].push(member);
+          }
+          const showsWithMember = historyShows.filter(show => show.positionsArray && show.positionsArray[pIdx] === member);
+          appearanceCountMap[pIdx][member] = showsWithMember.length;
+          if (showsWithMember.length > 0) {
+            const sortedDates = showsWithMember.map(show => parseShowTimestampMs(show)).filter(t => Number.isFinite(t)).sort((a, b) => b - a);
+            lastAppearedDateMap[pIdx][member] = sortedDates[0] || 0;
+          } else {
+            lastAppearedDateMap[pIdx][member] = 0;
+          }
+        });
 
-          allExpForCalc.forEach(member => {
-            if (!initialAttendingExpMap[pIdx].includes(member)) {
-              initialAttendingExpMap[pIdx].push(member);
-            }
-            const showsWithMember = historyShows.filter(show => show.positionsArray && show.positionsArray[pIdx] === member);
-            appearanceCountMap[pIdx][member] = showsWithMember.length;
-            if (showsWithMember.length > 0) {
-              const sortedDates = showsWithMember.map(show => parseShowTimestampMs(show)).filter(t => Number.isFinite(t)).sort((a,b) => b-a);
-              lastAppearedDateMap[pIdx][member] = sortedDates[0] || 0;
-            } else { lastAppearedDateMap[pIdx][member] = 0; }
-          });
+        const subsequentMembers = [...attendingExperienced].sort((a, b) => {
+          const idxA = inputOrderIndexMap.has(a) ? inputOrderIndexMap.get(a) : Number.MAX_SAFE_INTEGER;
+          const idxB = inputOrderIndexMap.has(b) ? inputOrderIndexMap.get(b) : Number.MAX_SAFE_INTEGER;
+          return idxA - idxB;
+        });
 
-          const firstColMember = cleanFixed || '';
-
-          const subsequentMembers = [...attendingExperienced].sort((a, b) => {
-            const idxA = inputOrderIndexMap.has(a) ? inputOrderIndexMap.get(a) : Number.MAX_SAFE_INTEGER;
-            const idxB = inputOrderIndexMap.has(b) ? inputOrderIndexMap.get(b) : Number.MAX_SAFE_INTEGER;
-            return idxA - idxB;
-          });
-
-          if (subsequentMembers.length === 0) return;
-
-          preparedRows.push({
-            firstColMember,
+        if (subsequentMembers.length > 0) {
+          preparedExpRows.push({
+            firstColMember: cleanFixed || '',
             subsequentMembers
           });
-        });
-
-        let maxSubsequentCols = 0;
-        preparedRows.forEach(r => {
-          if (r.subsequentMembers.length > maxSubsequentCols) {
-            maxSubsequentCols = r.subsequentMembers.length;
-          }
-        });
-
-        const expListContainer = document.createElement('div');
-        expListContainer.className = "bg-white p-4 rounded-lg border border-slate-200 shadow-sm space-y-3 mb-4";
-
-        if (preparedRows.length === 0) {
-          expListContainer.innerHTML = `
-            <div class="font-bold text-slate-800 text-xs mb-1">【ポジション経験者一覧】</div>
-            <p class="text-xs text-slate-400 py-2">該当する経験者行はありません。</p>
-          `;
-        } else {
-          let expTableHtml = `
-            <div class="font-bold text-slate-800 text-xs mb-1">【ポジション経験者一覧】</div>
-            <div class="overflow-x-auto rounded-lg border border-slate-200 shadow-inner">
-              <table class="w-full text-left text-sm border-collapse min-w-max">
-                <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200">
-                    <th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap text-xs font-bold text-slate-600">初日</th>
-          `;
-
-          for (let i = 1; i <= maxSubsequentCols; i++) {
-            expTableHtml += `<th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap text-xs font-bold text-slate-600">${i}人目</th>`;
-          }
-
-          expTableHtml += `
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-          `;
-
-          preparedRows.forEach(({ firstColMember, subsequentMembers }) => {
-            expTableHtml += `<tr class="border-b border-slate-100 hover:bg-slate-50 transition">`;
-
-            if (firstColMember) {
-              expTableHtml += `<td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap"><span class="member-link text-xs font-bold" onclick="openMemberDetail('${escapeHtml(firstColMember)}')">${escapeHtml(firstColMember)}</span></td>`;
-            } else {
-              expTableHtml += `<td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap"></td>`;
-            }
-
-            for (let c = 0; c < maxSubsequentCols; c++) {
-              const member = subsequentMembers[c];
-              if (member) {
-                expTableHtml += `<td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap bg-pink-50/50"><span class="member-link text-xs font-bold" onclick="openMemberDetail('${escapeHtml(member)}')">${escapeHtml(member)}</span></td>`;
-              } else {
-                expTableHtml += `<td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap"></td>`;
-              }
-            }
-
-            expTableHtml += `</tr>`;
-          });
-
-          expTableHtml += `</tbody></table></div>`;
-          expListContainer.innerHTML = expTableHtml;
         }
-        expListArea.appendChild(expListContainer);
-      }
+      });
 
       const positionCount = stage.fixed.length;
       let minNewPosCount = Infinity;
@@ -2643,7 +2629,7 @@
 
       const unlockedPositions = [];
       for (let pIdx = 0; pIdx < positionCount; pIdx++) {
-        const lockedMember = forecastLockedPositions[pIdx];
+        const lockedMember = lockedPositions[pIdx];
         if (lockedMember && inputSet.has(lockedMember) && !usedMembers.has(lockedMember)) {
           currentAssignment[pIdx] = lockedMember;
           usedMembers.add(lockedMember);
@@ -2751,7 +2737,6 @@
         rawPatterns = [fallback];
       }
 
-      // --- 貼られた出演メンバーが全て一致する過去公演のポジションを抽出（直近順＋同一組み合わせ回数集計） ---
       const matchedPastPatterns = [];
       const matchedPatternMap = new Map();
 
@@ -2772,7 +2757,7 @@
         stage.fixed.forEach((_, pIdx) => {
           const m = String(posArr[pIdx] || '').trim();
           const assigned = (m && m !== '-' && m !== '－') ? m : "-";
-          if (forecastLockedPositions[pIdx] && forecastLockedPositions[pIdx] !== assigned) {
+          if (lockedPositions[pIdx] && lockedPositions[pIdx] !== assigned) {
             conflictWithLock = true;
           }
           patternObj[pIdx] = assigned;
@@ -2799,7 +2784,6 @@
       });
 
       const matchedKeyToInfo = new Map(matchedPastPatterns.map(item => [item.patternKey, item]));
-
       const combinedPatternMap = new Map();
       rawPatterns.forEach(p => combinedPatternMap.set(makePatternKey(p), p));
       matchedPastPatterns.forEach(m => combinedPatternMap.set(m.patternKey, m.pattern));
@@ -2882,10 +2866,8 @@
       const totalAllPatternsCount = scoredPatterns.length;
       const topPatterns = scoredPatterns.slice(0, 100);
 
-      // 表示対象パターンの合計が必ず100%になるよう配分
       const allocatedPercentages = allocateExactHundredPercent(topPatterns.map(p => p.rawScore));
 
-      // 過去一致と非一致が混在し、かつ整数丸め後に同値になった場合は過去一致を非一致より高く調整して合計100%を維持
       if (hasAnyMatchedPattern && hasAnyUnmatchedPattern && allocatedPercentages.length > 1) {
         const matchedIndices = [];
         const unmatchedIndices = [];
@@ -2923,11 +2905,114 @@
       const rankedPatterns = topPatterns.map((p, idx) => ({
         pattern: p.pattern,
         probability: allocatedPercentages[idx] ?? 0,
-        matchedInfo: p.matchedInfo
+        matchedInfo: p.matchedInfo || null,
+        patternKey: p.patternKey
       }));
 
+      return {
+        inputNames,
+        minNewPosCount,
+        totalAllPatternsCount,
+        rankedPatterns,
+        matchedPastPatterns,
+        initialAttendingExpMap,
+        preparedExpRows
+      };
+    }
+
+    function runForecast() {
+      const stage = GLOBAL_STAGE_DATABASE[currentStageKey] || STAGE_DATABASE[currentStageKey];
+      if (!stage) { alert("先に公演を選択してください。"); return; }
+
+      const rawNames = getForecastInputNames();
+      const forecastResult = computeExperiencePositionForecast(stage, rawNames, {
+        lockedPositions: forecastLockedPositions,
+        excludedMembers: forecastExcludedMembers
+      });
+
+      const {
+        minNewPosCount,
+        totalAllPatternsCount,
+        rankedPatterns,
+        matchedPastPatterns,
+        initialAttendingExpMap,
+        preparedExpRows
+      } = forecastResult;
+
+      const resultArea = document.getElementById('forecastResultArea');
+      const expListArea = document.getElementById('forecastExpListArea');
+      const positionsList = document.getElementById('forecastPositionsList');
+
+      resultArea.classList.remove('hidden');
+      positionsList.innerHTML = '';
+      if (expListArea) expListArea.innerHTML = '';
       forecastMatchedPatternsState = matchedPastPatterns;
       forecastActiveMatchIndex = 0;
+      forecastRankedPatternsState = rankedPatterns;
+      forecastSelectedPatternIndex = 0;
+
+      if (expListArea) {
+        let maxSubsequentCols = 0;
+        preparedExpRows.forEach(r => {
+          if (r.subsequentMembers.length > maxSubsequentCols) {
+            maxSubsequentCols = r.subsequentMembers.length;
+          }
+        });
+
+        const expListContainer = document.createElement('div');
+        expListContainer.className = "bg-white p-4 rounded-lg border border-slate-200 shadow-sm space-y-3 mb-4";
+
+        if (preparedExpRows.length === 0) {
+          expListContainer.innerHTML = `
+            <div class="font-bold text-slate-800 text-xs mb-1">【ポジション経験者一覧】</div>
+            <p class="text-xs text-slate-400 py-2">該当する経験者行はありません。</p>
+          `;
+        } else {
+          let expTableHtml = `
+            <div class="font-bold text-slate-800 text-xs mb-1">【ポジション経験者一覧】</div>
+            <div class="overflow-x-auto rounded-lg border border-slate-200 shadow-inner">
+              <table class="w-full text-left text-sm border-collapse min-w-max">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200">
+                    <th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap text-xs font-bold text-slate-600">初日</th>
+          `;
+
+          for (let i = 1; i <= maxSubsequentCols; i++) {
+            expTableHtml += `<th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap text-xs font-bold text-slate-600">${i}人目</th>`;
+          }
+
+          expTableHtml += `
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+          `;
+
+          preparedExpRows.forEach(({ firstColMember, subsequentMembers }) => {
+            expTableHtml += `<tr class="border-b border-slate-100 hover:bg-slate-50 transition">`;
+
+            if (firstColMember) {
+              expTableHtml += `<td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap"><span class="member-link text-xs font-bold" onclick="openMemberDetail('${escapeHtml(firstColMember)}')">${escapeHtml(firstColMember)}</span></td>`;
+            } else {
+              expTableHtml += `<td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap"></td>`;
+            }
+
+            for (let c = 0; c < maxSubsequentCols; c++) {
+              const member = subsequentMembers[c];
+              if (member) {
+                expTableHtml += `<td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap bg-pink-50/50"><span class="member-link text-xs font-bold" onclick="openMemberDetail('${escapeHtml(member)}')">${escapeHtml(member)}</span></td>`;
+              } else {
+                expTableHtml += `<td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap"></td>`;
+              }
+            }
+
+            expTableHtml += `</tr>`;
+          });
+
+          expTableHtml += `</tbody></table></div>`;
+          expListContainer.innerHTML = expTableHtml;
+        }
+        expListArea.appendChild(expListContainer);
+      }
 
       const container = document.createElement('div');
       container.className = "bg-white p-4 rounded-lg border border-slate-200 shadow-sm space-y-3";
@@ -2935,21 +3020,45 @@
         ? `最小新ポジ数:${minNewPosCount} ／ 該当パターン数:${totalAllPatternsCount}通り(上位100通り表示)`
         : `最小新ポジ数:${minNewPosCount} ／ 該当パターン数:${totalAllPatternsCount}通り`;
 
-      let html = `<div class="text-xs text-slate-500">${countSummaryText}</div>`;
+      let switcherHtml = '';
+      if (rankedPatterns.length > 1) {
+        const optionTags = rankedPatterns.map((item, idx) => {
+          const matchBadge = item.matchedInfo ? ' [過去一致]' : '';
+          return `<option value="${idx}">パターン${idx + 1} (${item.probability}%)${matchBadge}</option>`;
+        }).join('');
+
+        switcherHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-xs">
+            <span class="font-bold text-slate-700"><i class="fa-solid fa-arrows-left-right text-pink-500 mr-1"></i>パターン切り替え（%または操作で選択）</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="forecastPrevPatternBtn" onclick="stepForecastPattern(-1)" class="px-2 py-1 rounded bg-white border border-slate-300 text-slate-700 hover:bg-pink-50 hover:text-pink-600 font-bold disabled:opacity-40" disabled>
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <select id="forecastPatternSwitcherSelect" onchange="updateForecastSelectedPatternUI(parseInt(this.value, 10))" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-300">
+                ${optionTags}
+              </select>
+              <button type="button" id="forecastNextPatternBtn" onclick="stepForecastPattern(1)" class="px-2 py-1 rounded bg-white border border-slate-300 text-slate-700 hover:bg-pink-50 hover:text-pink-600 font-bold disabled:opacity-40">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      let html = `<div class="text-xs text-slate-500">${countSummaryText}</div>${switcherHtml}`;
       html += `<div class="overflow-x-auto rounded-lg border border-slate-200 shadow-inner"><table class="w-full text-left text-xs border-collapse min-w-max"><thead><tr class="bg-slate-50 border-b border-slate-200"><th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap sticky-col-1 bg-slate-50 font-bold text-slate-600 text-xs">ポジション</th>`;
 
-      rankedPatterns.forEach(item => {
+      rankedPatterns.forEach((item, colIdx) => {
+        const isSelectedCol = colIdx === 0;
+        const selectedHeaderClass = isSelectedCol ? 'bg-pink-100/80 ring-2 ring-inset ring-pink-400' : '';
         if (item.matchedInfo) {
           const matchIdx = matchedPastPatterns.findIndex(m => m.patternKey === item.matchedInfo.patternKey);
-          const isMultiple = matchedPastPatterns.length > 1;
-          const activeRing = isMultiple && matchIdx === 0 ? 'bg-emerald-50 ring-1 ring-inset ring-emerald-300' : '';
-          const clickAttr = isMultiple && matchIdx >= 0
-            ? `data-forecast-match-header="${matchIdx}" onclick="selectForecastMatchedPattern(${matchIdx})" title="タップして表記文を切り替え"`
-            : '';
-          const cursorCls = isMultiple ? 'cursor-pointer hover:bg-emerald-50/70 transition' : '';
-          html += `<th ${clickAttr} class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap ${cursorCls} ${activeRing}"><span class="font-bold text-emerald-600 text-xs no-underline">${item.probability}%</span></th>`;
+          const clickAttr = matchIdx >= 0
+            ? `data-forecast-col-header="${colIdx}" onclick="selectForecastMatchedPattern(${matchIdx})" title="タップしてパターン選択・表記文切り替え"`
+            : `data-forecast-col-header="${colIdx}" onclick="updateForecastSelectedPatternUI(${colIdx})" title="タップしてパターン選択"`;
+          html += `<th ${clickAttr} class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap cursor-pointer hover:bg-emerald-50/70 transition ${selectedHeaderClass}"><span class="font-bold text-emerald-600 text-xs no-underline">${item.probability}%</span></th>`;
         } else {
-          html += `<th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap"><span class="font-bold text-pink-600 text-xs">${item.probability}%</span></th>`;
+          html += `<th data-forecast-col-header="${colIdx}" onclick="updateForecastSelectedPatternUI(${colIdx})" title="タップしてパターン選択" class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap cursor-pointer hover:bg-pink-50/80 transition ${selectedHeaderClass}"><span class="font-bold text-pink-600 text-xs">${item.probability}%</span></th>`;
         }
       });
 
@@ -2957,11 +3066,12 @@
       stage.fixed.forEach((fixedMember, pIdx) => {
         const isLockedPos = Boolean(forecastLockedPositions[pIdx]);
         html += `<tr class="border-b border-slate-100 hover:bg-slate-50 transition"><td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap font-bold text-slate-700 sticky-col-1 bg-white text-xs">${escapeHtml(fixedMember)}${isLockedPos ? ' <i class="fa-solid fa-thumbtack text-pink-500 text-[10px]"></i>' : ''}</td>`;
-        rankedPatterns.forEach(({ pattern }) => {
+        rankedPatterns.forEach(({ pattern }, colIdx) => {
           const assignedMember = pattern[pIdx] || "-";
           const isExp = (initialAttendingExpMap[pIdx] || []).includes(assignedMember);
           const cellClass = assignedMember === "-" ? "text-slate-400 text-xs" : (isExp ? "text-slate-800 font-medium text-xs" : "text-amber-600 font-bold bg-amber-50/50 text-xs");
-          html += `<td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap ${cellClass}"><span class="text-xs">${escapeHtml(assignedMember)}</span></td>`;
+          const selectedCellClass = colIdx === 0 ? "bg-pink-50/70 ring-1 ring-inset ring-pink-200" : "";
+          html += `<td data-forecast-col-cell="${colIdx}" onclick="updateForecastSelectedPatternUI(${colIdx})" class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap cursor-pointer transition ${cellClass} ${selectedCellClass}"><span class="text-xs">${escapeHtml(assignedMember)}</span></td>`;
         });
         html += `</tr>`;
       });
@@ -2977,6 +3087,7 @@
 
       container.innerHTML = html;
       positionsList.appendChild(container);
+      updateForecastSelectedPatternUI(0);
     }
 
     // --- 共演検索・共演率分析 ---
@@ -3146,9 +3257,25 @@
       const rawText = document.getElementById('songInputText')?.value || "";
       const parsedNames = parseMemberNamesFromText(rawText);
       const activeCount = getActiveSongPosCount();
+      const stageKey = document.getElementById('songStageSelect')?.value;
+      const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
+
+      let assignedByExp = null;
+      if (stageObj && stageObj.fixed && stageObj.fixed.length > 0 && parsedNames.length > 0) {
+        const forecast = computeExperiencePositionForecast(stageObj, parsedNames);
+        const topPattern = forecast?.rankedPatterns?.[0]?.pattern;
+        if (topPattern) {
+          assignedByExp = Array.from({ length: 16 }, (_, i) => {
+            const m = topPattern[i];
+            return (m && m !== '-') ? m : `Pos${i + 1}`;
+          });
+        }
+      }
 
       for (let i = 0; i < 16; i++) {
-        if (i < parsedNames.length) {
+        if (assignedByExp && i < stageObj.fixed.length) {
+          currentSongPosAssignment[i] = assignedByExp[i];
+        } else if (i < parsedNames.length) {
           currentSongPosAssignment[i] = parsedNames[i];
         } else if (i < activeCount) {
           currentSongPosAssignment[i] = `Pos${i + 1}`;
