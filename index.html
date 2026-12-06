@@ -1860,11 +1860,13 @@
 
       arr.forEach((item) => {
         const li = document.createElement('li');
-        li.className = "flex items-center h-8 px-2 border-b border-slate-100 text-xs leading-none rounded list-none m-0";
+        li.className = "flex items-center justify-between gap-2 py-2 px-2.5 border-b border-slate-100 text-xs rounded list-none m-0";
         li.innerHTML = `
-          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
-          <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-9 shrink-0 text-right font-bold text-slate-400">${item.rank}位</span>
+            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 truncate" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
+          </div>
+          <span class="font-bold text-pink-600 shrink-0">${item.count}回</span>
         `;
         listEl.appendChild(li);
       });
@@ -1880,7 +1882,7 @@
       let titleText = item.displayTitle;
       if (item.subTitle) {
         const isFirstOrFinal = item.subTitle.includes("初日") || item.subTitle.includes("千秋楽");
-        titleText += `${isFirstOrFinal ? " " : "　　"}${item.subTitle}`;
+        titleText += `${isFirstOrFinal ? " " : "  "}${item.subTitle}`;
       }
       document.getElementById('modalTitle').innerText = titleText;
       document.getElementById('modalDate').innerText = `${item.date} ${item.time || ''}`;
@@ -3201,7 +3203,7 @@
       const totalCount = matchingShows.length;
       matchingShows.forEach((item, index) => {
         const baseTitle = formatStageTitle(item.baseStageName);
-        const subTitleStr = (item.subTitle && item.subTitle.trim()) ? `　　${item.subTitle.trim()}` : "";
+        const subTitleStr = (item.subTitle && item.subTitle.trim()) ? `  ${item.subTitle.trim()}` : "";
         const perfNumber = totalCount - index;
 
         const div = document.createElement('div');
@@ -4252,7 +4254,7 @@
           
           let stageTitleWithSub = formatStageTitle(item.baseStageName);
           if (item.subTitle && item.subTitle.trim()) {
-            stageTitleWithSub += `　　${item.subTitle.trim()}`;
+            stageTitleWithSub += `  ${item.subTitle.trim()}`;
           }
 
           const div = document.createElement('div');
@@ -4334,11 +4336,13 @@
       displayRanking.forEach((item) => {
         const isHighlighted = selectedMemberName && item.name === selectedMemberName;
         const li = document.createElement('li');
-        li.className = `flex items-center h-8 px-2 border-b border-slate-100 text-xs leading-none rounded list-none m-0 ${isHighlighted ? 'bg-pink-50 font-bold' : ''}`;
+        li.className = `flex items-center justify-between gap-2 py-2 px-2.5 border-b border-slate-100 text-xs rounded list-none m-0 ${isHighlighted ? 'bg-pink-50 font-bold' : ''}`;
         li.innerHTML = `
-          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
-          <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-9 shrink-0 text-right font-bold text-slate-400">${item.rank}位</span>
+            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 truncate" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
+          </div>
+          <span class="font-bold text-pink-600 shrink-0">${item.count}回</span>
         `;
         rankingList.appendChild(li);
       });
@@ -4382,11 +4386,13 @@
       const displayCoapp = showAllCoappearanceRanking ? coappArr : coappArr.slice(0, 10);
       displayCoapp.forEach((item) => {
         const li = document.createElement('li');
-        li.className = "flex items-center h-8 px-2 border-b border-slate-100 text-xs leading-none rounded list-none m-0";
+        li.className = "flex items-center justify-between gap-2 py-2 px-2.5 border-b border-slate-100 text-xs rounded list-none m-0";
         li.innerHTML = `
-          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
-          <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-9 shrink-0 text-right font-bold text-slate-400">${item.rank}位</span>
+            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 truncate" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
+          </div>
+          <span class="font-bold text-pink-600 shrink-0">${item.count}回</span>
         `;
         coappList.appendChild(li);
       });
@@ -4633,51 +4639,66 @@
         count: counts[m],
         firstDate: firstDateMap[m]
       }));
+
       sortMemberRankingsWithFirstDate(arr, priorityOrderList);
 
       arr.forEach((item) => {
         const li = document.createElement('li');
-        li.className = `flex items-center h-8 px-2 border-b border-slate-100 text-xs leading-none rounded list-none m-0`;
+        li.className = "flex items-center justify-between gap-2 py-2 px-2.5 border-b border-slate-100 text-xs rounded list-none m-0";
         li.innerHTML = `
-          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
-          <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-9 shrink-0 text-right font-bold text-slate-400">${item.rank}位</span>
+            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 truncate" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
+          </div>
+          <span class="font-bold text-pink-600 shrink-0">${item.count}回</span>
         `;
         listEl.appendChild(li);
       });
     }
 
-    function onSearchInput(query) {
+    // --- 全体検索 ＆ サジェスト ---
+    function onSearchInput(val) {
       const suggestBox = document.getElementById('searchSuggest');
-      const q = (query || "").trim().toLowerCase();
-      if (!q) { suggestBox.classList.add('hidden'); return; }
-      const stages = Object.keys(GLOBAL_STAGE_DATABASE).filter(key => {
-        const st = GLOBAL_STAGE_DATABASE[key];
-        const hasValidPos = st && st.schedules && st.schedules.some(s => s.hasValidPositions);
-        return hasValidPos && (key.toLowerCase().includes(q) || (st && st.name && st.name.toLowerCase().includes(q)));
-      });
+      const query = val.trim().toLowerCase();
+      if (!query) { suggestBox.classList.add('hidden'); return; }
+
       const allUniqueMembers = getAllUniqueMembers();
-      const members = allUniqueMembers.filter(m => m.toLowerCase().includes(q));
+      const matchedMembers = allUniqueMembers.filter(m => m.toLowerCase().includes(query)).slice(0, 10);
+      const allStageKeys = Object.keys(GLOBAL_STAGE_DATABASE);
+      const matchedStages = allStageKeys.filter(k => {
+        const st = GLOBAL_STAGE_DATABASE[k];
+        const stageHasValidPos = st && st.schedules && st.schedules.some(s => s.hasValidPositions);
+        if (!stageHasValidPos) return false;
+        const displayName = st ? st.name : formatStageTitle(k);
+        return displayName.toLowerCase().includes(query) || k.toLowerCase().includes(query);
+      }).slice(0, 8);
+
       let html = '';
-      stages.forEach(sKey => {
-        const st = GLOBAL_STAGE_DATABASE[sKey];
-        const displayName = st ? st.name : formatStageTitle(sKey);
-        const safeKey = String(sKey).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        const rightSideHtml = assertNoRightSideLabelAllowed('suggest_stage') ? '<span class="text-xs text-pink-600 font-semibold">演目</span>' : '';
-        html += `<div onclick="selectStage('${safeKey}'); document.getElementById('searchSuggest').classList.add('hidden');" class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between"><span class="font-bold text-slate-800">${escapeHtml(displayName)}</span>${rightSideHtml}</div>`;
+      matchedStages.forEach(stKey => {
+        const stObj = GLOBAL_STAGE_DATABASE[stKey];
+        const stageName = stObj ? stObj.name : formatStageTitle(stKey);
+        html += `
+          <div onclick="selectStage('${escapeHtml(stKey)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value='';" class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-xs">
+            <span class="font-bold text-slate-800">${escapeHtml(stageName)}</span>
+          </div>
+        `;
       });
-      members.forEach(m => {
-        const safeName = String(m).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        const rightSideHtml = assertNoRightSideLabelAllowed('suggest_member') ? '<span class="text-xs text-slate-400">メンバー</span>' : '';
-        html += `<div onclick="openMemberDetail('${safeName}'); document.getElementById('searchSuggest').classList.add('hidden');" class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between"><span class="font-bold text-slate-800">${escapeHtml(m)}</span>${rightSideHtml}</div>`;
+      matchedMembers.forEach(m => {
+        html += `
+          <div onclick="openMemberDetail('${escapeHtml(m)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value='';" class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-xs">
+            <span class="font-bold text-slate-800">${escapeHtml(m)}</span>
+          </div>
+        `;
       });
-      if (!html) html = `<div class="p-3 text-xs text-slate-400 text-center">該当する演目やメンバーが見つかりません。</div>`;
-      suggestBox.innerHTML = html; suggestBox.classList.remove('hidden');
+
+      if (html === '') suggestBox.innerHTML = `<div class="p-3 text-slate-400 text-xs text-center">該当する項目はありません。</div>`;
+      else suggestBox.innerHTML = html;
+      suggestBox.classList.remove('hidden');
     }
 
     function escapeHtml(str) {
-      if (!str) return "";
-      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
   </script>
 </body>
