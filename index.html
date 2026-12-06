@@ -700,6 +700,15 @@
 
   <!-- JavaScript Logic -->
   <script>
+    // 検索欄の演目名 / メンバー名の右横にラベル・文を表示することを禁止するガード
+    const SEARCH_RIGHT_SIDE_LABEL_FORBIDDEN = true;
+    function assertNoRightSideLabelAllowed(context = "") {
+      if (SEARCH_RIGHT_SIDE_LABEL_FORBIDDEN) {
+        return false;
+      }
+      return false;
+    }
+
     const MASTER_MEMBER_ORDER_BY_GROUP = {
       AKB48: [
         "秋山由奈", "新井彩永", "伊藤百花", "岩立沙穂", "太田有紀", "奥本カイリ", "小栗有以", "川村結衣", "行天優莉奈", "工藤華純", "久保姫菜乃", "倉野尾成美", "黒須遥香", "坂川陽香", "迫由芽実", "佐藤綺星", "下尾みう", "髙橋彩音", "千葉恵里", "徳永羚海", "長友彩海", "永野芹佳", "成田香姫奈", "橋本恵理子", "橋本陽菜", "畠山希美", "平田侑希", "福岡聖菜", "布袋百椛", "正鋳真優", "水島美結", "武藤小麟", "八木愛月", "山内瑞葵", "山口結愛", "山﨑空", "山根涼羽", "大賀彩姫", "近藤沙樹", "丸山ひなた", "髙橋舞桜", "田中沙友利", "牧戸愛茉", "森川優", "渡邉葵心", "大西ゆな", "長谷川百々花", "前田衣澄", "山内利乃明"
@@ -1788,7 +1797,7 @@
       items.forEach((item) => {
         const isHighlighted = highlightName && item.name === highlightName;
         const li = document.createElement('li');
-        li.className = `flex justify-between items-center py-1.5 border-b border-slate-100 text-xs leading-normal ${isHighlighted ? 'bg-pink-50 font-bold' : ''}`;
+        li.className = `flex items-center justify-between min-h-[30px] py-1.5 border-b border-slate-100 text-xs leading-none ${isHighlighted ? 'bg-pink-50 font-bold' : ''}`;
         li.innerHTML = `
           <div class="flex items-center gap-2">
             <span class="w-10 text-right font-bold text-slate-400 whitespace-nowrap">${item.rank}位</span>
@@ -3312,7 +3321,8 @@
       const area = document.getElementById('songForecastCandidateTableArea');
       if (!area) return;
 
-      if (isSongDatePresetSelected) {
+      const presetId = document.getElementById('songSchedulePresetSelect')?.value || 'DEFAULT';
+      if (isSongDatePresetSelected || presetId === 'DEFAULT') {
         area.classList.add('hidden');
         area.innerHTML = '';
         return;
@@ -3623,6 +3633,14 @@
         displayOrder: cleanedMembers,
         directPositions: isSongDatePresetSelected ? forecastInputList : null
       });
+
+      if (!isSongDatePresetSelected) {
+        const candidateArea = document.getElementById('songForecastCandidateTableArea');
+        if (candidateArea) {
+          candidateArea.classList.add('hidden');
+          candidateArea.innerHTML = '';
+        }
+      }
     }
 
     function getPosNumbersForMemberName(memberName, activeCount) {
@@ -4621,44 +4639,50 @@
       });
 
       if (memberMatches.length === 0 && stageMatches.length === 0) {
-        suggestBox.innerHTML = `<div class="p-3 text-slate-400 text-xs text-center">該当する項目がありません</div>`;
-        suggestBox.classList.remove('hidden'); return;
+        suggestBox.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">該当する演目・メンバーが見つかりません。</div>`;
+        suggestBox.classList.remove('hidden');
+        return;
       }
 
       let html = '';
-      if (memberMatches.length > 0) {
-        html += `<div class="p-2 bg-slate-50 text-[10px] font-bold text-slate-500">メンバー</div>`;
-        memberMatches.forEach(m => {
-          html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between text-xs" onclick="selectSuggestMember('${escapeHtml(m)}')"><span class="font-bold text-slate-800">${escapeHtml(m)}</span><span class="text-[10px] text-pink-600 font-semibold">詳細を開く</span></div>`;
-        });
-      }
-      if (stageMatches.length > 0) {
-        html += `<div class="p-2 bg-slate-50 text-[10px] font-bold text-slate-500 border-t border-slate-100">演目</div>`;
-        stageMatches.forEach(st => {
-          const obj = GLOBAL_STAGE_DATABASE[st];
-          const display = obj ? obj.name : formatStageTitle(st);
-          html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between text-xs" onclick="selectSuggestStage('${escapeHtml(st)}')"><span class="font-bold text-slate-800">${escapeHtml(display)}</span><span class="text-[10px] text-pink-600 font-semibold">一覧表を見る</span></div>`;
-        });
-      }
+      stageMatches.forEach(st => {
+        const displayName = GLOBAL_STAGE_DATABASE[st]?.name || formatStageTitle(st);
+        const rightLabelHtml = assertNoRightSideLabelAllowed('stage-suggest') ? '' : '';
+        html += `
+          <div class="p-2.5 flex items-center justify-start hover:bg-pink-50 cursor-pointer transition" onclick="onSelectStageFromSearch('${escapeHtml(st)}')">
+            <span class="font-bold text-slate-800">${escapeHtml(displayName)}</span>${rightLabelHtml}
+          </div>
+        `;
+      });
+
+      memberMatches.forEach(m => {
+        const rightLabelHtml = assertNoRightSideLabelAllowed('member-suggest') ? '' : '';
+        html += `
+          <div class="p-2.5 flex items-center justify-start hover:bg-pink-50 cursor-pointer transition" onclick="onSelectMemberFromSearch('${escapeHtml(m)}')">
+            <span class="font-bold text-slate-800">${escapeHtml(m)}</span>${rightLabelHtml}
+          </div>
+        `;
+      });
+
       suggestBox.innerHTML = html;
       suggestBox.classList.remove('hidden');
     }
 
-    function selectSuggestMember(m) {
-      document.getElementById('searchInput').value = '';
+    function onSelectStageFromSearch(stageKey) {
       document.getElementById('searchSuggest').classList.add('hidden');
-      openMemberDetail(m);
+      document.getElementById('searchInput').value = '';
+      selectStage(stageKey);
     }
 
-    function selectSuggestStage(st) {
-      document.getElementById('searchInput').value = '';
+    function onSelectMemberFromSearch(memberName) {
       document.getElementById('searchSuggest').classList.add('hidden');
-      selectStage(st);
+      document.getElementById('searchInput').value = '';
+      openMemberDetail(memberName);
     }
 
-    function escapeHtml(text) {
-      if (!text) return "";
-      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
   </script>
 </body>
