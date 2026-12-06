@@ -101,10 +101,13 @@
 
     <!-- 検索バー ＆ サジェスト -->
     <div class="max-w-4xl mx-auto mt-3 relative">
-      <div class="relative">
-        <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="演目  メンバー" 
-               class="w-full pl-9 pr-4 py-2 bg-white text-slate-800 text-sm rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-pink-300">
-        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="演目名 または メンバー名で検索"
+                 class="w-full pl-9 pr-4 py-2 bg-white text-slate-800 text-sm rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-pink-300">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+        </div>
+        <span id="searchTargetLabel" class="text-xs font-bold bg-pink-700/80 text-white px-2.5 py-2 rounded-lg border border-pink-400/40 whitespace-nowrap shrink-0">演目</span>
       </div>
       <div id="searchSuggest" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 text-sm"></div>
     </div>
@@ -1869,7 +1872,7 @@
       let titleText = item.displayTitle;
       if (item.subTitle) {
         const isFirstOrFinal = item.subTitle.includes("初日") || item.subTitle.includes("千秋楽");
-        titleText += `${isFirstOrFinal ? " " : "  "}${item.subTitle}`;
+        titleText += `${isFirstOrFinal ? " " : "　　"}${item.subTitle}`;
       }
       document.getElementById('modalTitle').innerText = titleText;
       document.getElementById('modalDate').innerText = `${item.date} ${item.time || ''}`;
@@ -2577,7 +2580,6 @@
           return idxA - idxB;
         });
 
-        // 経験者がいないポジションでも初日メンバー名を1人目列に表示するため行を含める
         if (cleanFixed || subsequentMembers.length > 0) {
           preparedExpRows.push({
             firstColMember: cleanFixed || '',
@@ -3031,7 +3033,6 @@
             }
 
             if (!hasExp) {
-              // 経験者がいないポジションは初日メンバー名を1人目列に表示
               for (let c = 0; c < effectiveCols; c++) {
                 if (c === 0 && firstColMember) {
                   expTableHtml += `<td class="p-2.5 min-w-[100px] text-center border-r border-slate-100 whitespace-nowrap bg-slate-50/80"><span class="member-link text-xs font-bold text-slate-600" onclick="openMemberDetail('${escapeHtml(firstColMember)}')">${escapeHtml(firstColMember)}</span></td>`;
@@ -3192,7 +3193,7 @@
       const totalCount = matchingShows.length;
       matchingShows.forEach((item, index) => {
         const baseTitle = formatStageTitle(item.baseStageName);
-        const subTitleStr = (item.subTitle && item.subTitle.trim()) ? `  ${item.subTitle.trim()}` : "";
+        const subTitleStr = (item.subTitle && item.subTitle.trim()) ? `　　${item.subTitle.trim()}` : "";
         const perfNumber = totalCount - index;
 
         const div = document.createElement('div');
@@ -3213,6 +3214,21 @@
     // ==========================================
     // 歌割り ＆ フォーメーション JSON読み込み・描画ロジック
     // ==========================================
+    function clearForecastMembersOnShowChange() {
+      const forecastTextarea = document.getElementById('forecastInputText');
+      if (forecastTextarea) {
+        forecastTextarea.value = '';
+        autoResizeForecastTextarea();
+      }
+      forecastLockedPositions = {};
+      forecastExcludedMembers.clear();
+      renderForecastConstraints();
+      const forecastResultArea = document.getElementById('forecastResultArea');
+      if (forecastResultArea) {
+        forecastResultArea.classList.add('hidden');
+      }
+    }
+
     function autoResizeSongTextarea() {
       const textarea = document.getElementById('songInputText');
       if (!textarea) return;
@@ -3291,7 +3307,6 @@
       const area = document.getElementById('songForecastCandidateTableArea');
       if (!area) return;
 
-      // 日付（公演）指定時はポジション候補表を表示しない
       if (isSongDatePresetSelected) {
         area.classList.add('hidden');
         area.innerHTML = '';
@@ -3493,6 +3508,7 @@
     }
 
     async function onSongStageChange() {
+      clearForecastMembersOnShowChange();
       const stageKey = document.getElementById('songStageSelect').value;
       const trackSelect = document.getElementById('songTrackSelect');
       const presetSelect = document.getElementById('songSchedulePresetSelect');
@@ -3516,7 +3532,7 @@
           .forEach(show => {
             const subTrim = (show.subTitle || "").trim();
             const basePart = `${show.date} ${show.time || ""}`.trim();
-            const label = subTrim ? `${basePart}  ${subTrim}` : basePart;
+            const label = subTrim ? `${basePart}\u00A0\u00A0${subTrim}` : basePart;
             presetSelect.appendChild(new Option(label, show.id));
           });
       }
@@ -3529,7 +3545,7 @@
       const fileName = document.getElementById('songTrackSelect').value;
       if (!fileName) {
         currentActiveSongData = null;
-        applySongSchedulePreset();
+        applySongSchedulePreset(false);
         return;
       }
 
@@ -3548,10 +3564,13 @@
         }
       }
 
-      applySongSchedulePreset();
+      applySongSchedulePreset(false);
     }
 
-    function applySongSchedulePreset() {
+    function applySongSchedulePreset(shouldClearForecast = true) {
+      if (shouldClearForecast) {
+        clearForecastMembersOnShowChange();
+      }
       const stageKey = document.getElementById('songStageSelect').value;
       const presetId = document.getElementById('songSchedulePresetSelect').value;
       const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
@@ -4216,7 +4235,7 @@
           
           let stageTitleWithSub = formatStageTitle(item.baseStageName);
           if (item.subTitle && item.subTitle.trim()) {
-            stageTitleWithSub += `  ${item.subTitle.trim()}`;
+            stageTitleWithSub += `　　${item.subTitle.trim()}`;
           }
 
           const div = document.createElement('div');
@@ -4617,45 +4636,60 @@
       });
     }
 
-    function onSearchInput(query) {
-      const suggestBox = document.getElementById('searchSuggest');
-      const q = query.trim().toLowerCase();
-      if (!q) { suggestBox.classList.add('hidden'); return; }
-
-      const allStageKeys = Object.keys(GLOBAL_STAGE_DATABASE);
-      const matchedStages = allStageKeys.filter(k => {
-        const s = GLOBAL_STAGE_DATABASE[k];
-        const hasPos = s && s.schedules && s.schedules.some(item => item.hasValidPositions);
-        if (!hasPos) return false;
-        return s.name.toLowerCase().includes(q) || k.toLowerCase().includes(q);
-      });
-
-      const allMembers = getAllUniqueMembers();
-      const matchedMembers = allMembers.filter(m => m.toLowerCase().includes(q));
-
-      if (matchedStages.length === 0 && matchedMembers.length === 0) {
-        suggestBox.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">該当する項目が見つかりません。</div>`;
-        suggestBox.classList.remove('hidden'); return;
+    function updateSearchTargetLabel(hasStageMatch, hasMemberMatch) {
+      const labelEl = document.getElementById('searchTargetLabel');
+      if (!labelEl) return;
+      if (hasStageMatch && !hasMemberMatch) {
+        labelEl.innerText = '演目';
+      } else if (hasMemberMatch && !hasStageMatch) {
+        labelEl.innerText = 'メンバー';
+      } else {
+        labelEl.innerText = '演目';
       }
-
-      let html = '';
-      if (matchedStages.length > 0) {
-        matchedStages.forEach(stKey => {
-          const stObj = GLOBAL_STAGE_DATABASE[stKey];
-          html += `<div onclick="selectStage('${escapeHtml(stKey)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value='';" class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between text-xs font-bold text-slate-800"><span>${escapeHtml(stObj.name)}</span><span class="text-[10px] text-slate-400 font-normal">${escapeHtml(stObj.group)}</span></div>`;
-        });
-      }
-      if (matchedMembers.length > 0) {
-        matchedMembers.forEach(m => {
-          html += `<div onclick="openMemberDetail('${escapeHtml(m)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value='';" class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center gap-2 text-xs font-bold text-slate-800"><i class="fa-solid fa-user text-slate-400"></i><span>${escapeHtml(m)}</span></div>`;
-        });
-      }
-      suggestBox.innerHTML = html; suggestBox.classList.remove('hidden');
     }
 
-    function escapeHtml(unsafe) {
-      if (!unsafe) return "";
-      return String(unsafe).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    function onSearchInput(query) {
+      const suggestBox = document.getElementById('searchSuggest');
+      const labelEl = document.getElementById('searchTargetLabel');
+      if (!query || !query.trim()) {
+        suggestBox.classList.add('hidden');
+        if (labelEl) labelEl.innerText = '演目';
+        return;
+      }
+      const q = query.trim().toLowerCase();
+      let html = '';
+      
+      const matchingStages = Object.keys(GLOBAL_STAGE_DATABASE).filter(k => {
+        const st = GLOBAL_STAGE_DATABASE[k];
+        return st && st.schedules && st.schedules.some(s => s.hasValidPositions) && st.name.toLowerCase().includes(q);
+      });
+      if (matchingStages.length > 0) {
+        html += `<div class="p-2 bg-slate-50 text-[10px] font-bold text-slate-500">演目</div>`;
+        matchingStages.forEach(k => {
+          const st = GLOBAL_STAGE_DATABASE[k];
+          html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer flex justify-between items-center" onclick="selectStage('${escapeHtml(k)}'); document.getElementById('searchSuggest').classList.add('hidden');"><span class="font-bold text-slate-700">${escapeHtml(st.name)}</span><span class="text-[10px] text-pink-600 bg-pink-50 px-1.5 py-0.5 rounded">${escapeHtml(st.group)}</span></div>`;
+        });
+      }
+
+      const matchingMembers = getAllUniqueMembers().filter(m => m.toLowerCase().includes(q));
+      if (matchingMembers.length > 0) {
+        html += `<div class="p-2 bg-slate-50 text-[10px] font-bold text-slate-500">メンバー</div>`;
+        matchingMembers.slice(0, 15).forEach(m => {
+          html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center" onclick="openMemberDetail('${escapeHtml(m)}'); document.getElementById('searchSuggest').classList.add('hidden');"><span class="font-bold text-slate-700">${escapeHtml(m)}</span></div>`;
+        });
+      }
+
+      updateSearchTargetLabel(matchingStages.length > 0, matchingMembers.length > 0);
+
+      if (!html) html = `<div class="p-4 text-center text-xs text-slate-400">一致する結果が見つかりません。</div>`;
+      suggestBox.innerHTML = html;
+      suggestBox.classList.remove('hidden');
+    }
+
+    function escapeHtml(text) {
+      if (!text) return "";
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+      return String(text).replace(/[&<>"']/g, m => map[m]);
     }
   </script>
 </body>
