@@ -159,16 +159,14 @@
       </div>
     </div>
 
-    <!-- 検索バー ＆ サジェスト（入力欄拡大・文字サイズtext-sm / 14px） -->
+    <!-- ヘッダー内の演目・メンバー検索 -->
     <div class="max-w-4xl mx-auto mt-3 relative">
-      <div class="flex items-center gap-2">
-        <div class="relative flex-1">
-          <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="演目名 または メンバー名で検索"
-                 class="w-full pl-10 pr-4 py-3 bg-white text-slate-800 placeholder:text-slate-400 placeholder:text-sm text-sm rounded-xl shadow-inner focus:outline-none focus:ring-2 focus:ring-pink-300">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
-        </div>
+      <div class="relative">
+        <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="演目名 または メンバー名で検索" 
+               class="w-full pl-9 pr-4 py-2 bg-white text-slate-800 text-sm rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-emerald-300">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
       </div>
-      <div id="searchSuggest" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 text-sm leading-normal"></div>
+      <div id="searchSuggest" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 text-sm"></div>
     </div>
   </header>
 
@@ -1850,7 +1848,6 @@
       renderScheduleMonthlyRanking();
     }
 
-    // ランキング行の共通HTML生成（1位〜最下位まで高さ・余白を完全統一、等幅数字・右揃え対応）
     function buildRankingRowHtml(item, bgClass = '') {
       return `
         <li class="rank-row text-xs ${bgClass}">
@@ -4679,69 +4676,37 @@
 
     function onSearchInput(query) {
       const suggestBox = document.getElementById('searchSuggest');
-      const trimmed = (query || "").trim().toLowerCase();
-      if (!trimmed) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
         suggestBox.classList.add('hidden');
         return;
       }
 
-      const stageMatches = [];
-      Object.keys(GLOBAL_STAGE_DATABASE).forEach(stageKey => {
-        const stageObj = GLOBAL_STAGE_DATABASE[stageKey];
-        const hasAnyPositionRecord = stageObj && stageObj.schedules && stageObj.schedules.some(s => s.hasValidPositions);
-        if (!hasAnyPositionRecord) return;
+      const memberMatches = getAllUniqueMembers().filter(m => m.toLowerCase().includes(q));
+      const stageMatches = Object.keys(GLOBAL_STAGE_DATABASE).filter(s => s.toLowerCase().includes(q));
 
-        const name = stageObj.name || formatStageTitle(stageKey);
-        if (name.toLowerCase().includes(trimmed) || stageKey.toLowerCase().includes(trimmed)) {
-          stageMatches.push({ type: 'stage', key: stageKey, label: name, group: stageObj.group });
-        }
-      });
-
-      const allMembers = getAllUniqueMembers();
-      const memberMatches = [];
-      allMembers.forEach(m => {
-        if (m.toLowerCase().includes(trimmed)) {
-          const g = getMemberGroup(m);
-          memberMatches.push({ type: 'member', name: m, label: m, group: g });
-        }
-      });
-
-      const combined = [...stageMatches, ...memberMatches];
-      if (combined.length === 0) {
-        suggestBox.innerHTML = `<div class="p-3 text-slate-400 text-center">該当する演目・メンバーが見つかりません。</div>`;
+      if (memberMatches.length === 0 && stageMatches.length === 0) {
+        suggestBox.innerHTML = `<div class="p-2.5 text-slate-400 text-xs text-center">該当する項目が見つかりません</div>`;
         suggestBox.classList.remove('hidden');
         return;
       }
 
-      suggestBox.innerHTML = combined.map(item => {
-        if (item.type === 'stage') {
-          return `
-            <div onclick="selectStage('${escapeHtml(item.key)}'); document.getElementById('searchSuggest').classList.add('hidden');"
-                 class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between gap-2 transition">
-              <span class="font-bold text-slate-800 truncate">${escapeHtml(item.label)}</span>
-            </div>
-          `;
-        } else {
-          return `
-            <div onclick="openMemberDetail('${escapeHtml(item.name)}'); document.getElementById('searchSuggest').classList.add('hidden');"
-                 class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center justify-between gap-2 transition">
-              <span class="font-bold text-slate-800 truncate">${escapeHtml(item.label)}</span>
-            </div>
-          `;
-        }
-      }).join('');
+      let html = '';
+      memberMatches.forEach(m => {
+        html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer text-xs text-slate-800 font-bold" onclick="openMemberDetail('${escapeHtml(m)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value='';"><span>${escapeHtml(m)}</span></div>`;
+      });
+      stageMatches.forEach(s => {
+        const displayName = GLOBAL_STAGE_DATABASE[s]?.name || formatStageTitle(s);
+        html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer text-xs text-slate-800 font-bold" onclick="selectStage('${escapeHtml(s)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value='';"><span>${escapeHtml(displayName)}</span></div>`;
+      });
 
+      suggestBox.innerHTML = html;
       suggestBox.classList.remove('hidden');
     }
 
     function escapeHtml(str) {
-      if (!str) return "";
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
   </script>
 </body>
