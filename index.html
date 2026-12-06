@@ -352,7 +352,7 @@
                 <label class="block text-xs font-bold text-slate-600">出演メンバー(「、」「・」区切り入力)</label>
                 <button type="button" onclick="clearForecastInputs()" class="text-[11px] text-slate-500 hover:text-pink-600 font-bold">リセット</button>
               </div>
-              <textarea id="forecastInputText" oninput="autoResizeForecastTextarea()" rows="2" placeholder="例: 小栗有以・倉野尾成美・佐藤綺星・下尾みう..." class="w-full p-2 border border-slate-300 rounded-lg text-sm overflow-hidden resize-none focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea>
+              <textarea id="forecastInputText" oninput="autoResizeForecastTextarea()" rows="2" placeholder="例: 秋山由奈・新井彩永・伊藤百花・小栗有以・行天優莉奈・倉野尾成美・坂川陽香・佐藤綺星・下尾みう・長友彩海・成田香姫奈・福岡聖菜・八木愛月・山内瑞葵・山﨑空・近藤沙樹" class="w-full p-2 border border-slate-300 rounded-lg text-sm overflow-hidden resize-none focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea>
             </div>
 
             <!-- 固定メンバー指定・除外UI -->
@@ -453,7 +453,7 @@
             </div>
           </div>
 
-          <!-- 2. メンバー割り当て(公演日から読込 or Pos1〜Pos16 個別選択) -->
+          <!-- 2. メンバー割り当て(テキスト貼り付け or 公演日から読込 or Pos1〜Pos16 個別選択) -->
           <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700">
@@ -462,6 +462,13 @@
               <select id="songSchedulePresetSelect" onchange="applySongSchedulePreset()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-300">
                 <option value="DEFAULT">初日メンバー</option>
               </select>
+            </div>
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="block text-[11px] font-bold text-slate-600">出演メンバー(「、」「・」区切り入力)</label>
+                <button type="button" onclick="clearSongInput()" class="text-[11px] text-slate-500 hover:text-pink-600 font-bold">クリア</button>
+              </div>
+              <textarea id="songInputText" oninput="onSongInputTextChange()" rows="2" placeholder="例: 秋山由奈・新井彩永・伊藤百花・小栗有以・行天優莉奈・倉野尾成美・坂川陽香・佐藤綺星・下尾みう・長友彩海・成田香姫奈・福岡聖菜・八木愛月・山内瑞葵・山﨑空・近藤沙樹" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm overflow-hidden resize-none focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea>
             </div>
             <div id="songPosSelectorsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1"></div>
           </div>
@@ -823,6 +830,7 @@
       ]);
       populateCoappYearDropdown();
       autoResizeForecastTextarea();
+      autoResizeSongTextarea();
       updateScheduleFilterUI();
       
       if (window.location.hash && window.location.hash.length > 1) {
@@ -1447,6 +1455,7 @@
         activeBtn.classList.add('text-pink-600');
       }
       if (tabName === 'forecast') autoResizeForecastTextarea();
+      if (tabName === 'songparts') autoResizeSongTextarea();
       if (tabName === 'coapp') renderCoappMemberChips();
       if (tabName === 'stats') renderStatsTab();
       if (tabName === 'milestones') renderMilestoneTabList();
@@ -2201,6 +2210,13 @@
       });
     }
 
+    // --- 共通テキストメンバー抽出ヘルパー ---
+    function parseMemberNamesFromText(rawText) {
+      return Array.from(new Set(
+        String(rawText || "").split(/[\s・、,\n/]+/).map(s => s.trim()).filter(s => s.length > 0 && s !== "-" && s !== "－")
+      ));
+    }
+
     // --- ポジション予想 UI & 計算ロジック ---
     function autoResizeForecastTextarea() {
       const textarea = document.getElementById('forecastInputText');
@@ -2239,9 +2255,7 @@
 
     function getForecastInputNames() {
       const rawInput = document.getElementById('forecastInputText')?.value || "";
-      return Array.from(new Set(
-        rawInput.split(/[\s・、,\n/]+/).map(s => s.trim()).filter(s => s.length > 0 && s !== "-" && s !== "－")
-      ));
+      return parseMemberNamesFromText(rawInput);
     }
 
     function setForecastInputNames(names) {
@@ -3110,6 +3124,56 @@
     // ==========================================
     // 歌割り ＆ フォーメーション JSON読み込み・描画ロジック
     // ==========================================
+    function autoResizeSongTextarea() {
+      const textarea = document.getElementById('songInputText');
+      if (!textarea) return;
+      textarea.style.height = 'auto';
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    }
+
+    function getActiveSongPosCount() {
+      const stageKey = document.getElementById('songStageSelect')?.value;
+      const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
+      const track = currentActiveSongData;
+      return Math.min(16, Math.max(
+        track?.posCount || 0,
+        stageObj?.fixed?.length || 8
+      ));
+    }
+
+    function onSongInputTextChange() {
+      autoResizeSongTextarea();
+      const rawText = document.getElementById('songInputText')?.value || "";
+      const parsedNames = parseMemberNamesFromText(rawText);
+      const activeCount = getActiveSongPosCount();
+
+      for (let i = 0; i < 16; i++) {
+        if (i < parsedNames.length) {
+          currentSongPosAssignment[i] = parsedNames[i];
+        } else if (i < activeCount) {
+          currentSongPosAssignment[i] = `Pos${i + 1}`;
+        }
+      }
+
+      renderSongPosSelectors();
+      renderSongParts();
+    }
+
+    function clearSongInput() {
+      const textarea = document.getElementById('songInputText');
+      if (textarea) {
+        textarea.value = '';
+        autoResizeSongTextarea();
+      }
+      const activeCount = getActiveSongPosCount();
+      for (let i = 0; i < 16; i++) {
+        currentSongPosAssignment[i] = `Pos${i + 1}`;
+      }
+      renderSongPosSelectors();
+      renderSongHighlightChips(activeCount);
+      renderSongParts();
+    }
+
     async function loadSongPartsIndex() {
       if (Object.keys(SONG_PARTS_INDEX).length > 0) return SONG_PARTS_INDEX;
       try {
@@ -3233,6 +3297,16 @@
         currentSongPosAssignment.push(m);
       }
 
+      const textarea = document.getElementById('songInputText');
+      if (textarea) {
+        const activeCount = getActiveSongPosCount();
+        const presetNames = currentSongPosAssignment
+          .slice(0, activeCount)
+          .filter(m => m && !/^Pos\d+$/i.test(m));
+        textarea.value = presetNames.join('・');
+        autoResizeSongTextarea();
+      }
+
       renderSongPosSelectors();
       renderSongParts();
     }
@@ -3240,12 +3314,7 @@
     function renderSongPosSelectors() {
       const stageKey = document.getElementById('songStageSelect').value;
       const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
-      const track = currentActiveSongData;
-
-      const activeCount = Math.min(16, Math.max(
-        track?.posCount || 0,
-        stageObj?.fixed?.length || 8
-      ));
+      const activeCount = getActiveSongPosCount();
 
       const group = normalizeGroupName(stageObj?.group) || currentMemberOrderGroup || "AKB48";
       const candidateMembers = Array.from(new Set([
@@ -3292,10 +3361,7 @@
     }
 
     function renderSongHighlightChips(forcedCount) {
-      const stageKey = document.getElementById('songStageSelect').value;
-      const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
-      const track = currentActiveSongData;
-      const activeCount = forcedCount || Math.min(16, Math.max(track?.posCount || 0, stageObj?.fixed?.length || 8));
+      const activeCount = forcedCount || getActiveSongPosCount();
 
       const chipContainer = document.getElementById('songHighlightChips');
       chipContainer.innerHTML = '';
