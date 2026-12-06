@@ -149,8 +149,8 @@
     .rank-pos {
       width: 44px;
       min-width: 44px;
-      justify-content: flex-end !important;
-      text-align: right;
+      justify-content: flex-start !important;
+      text-align: left;
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
@@ -342,7 +342,7 @@
               </select>
             </div>
             <div class="relative">
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">メンバー名検索（全期間の節目を表示）</label>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">メンバー名で検索</label>
               <div class="relative">
                 <input type="text" id="milestoneMemberFilter" oninput="renderMilestoneTabList()" placeholder="メンバー名で検索"
                        class="w-full bg-white border border-slate-300 text-xs text-slate-700 rounded-lg pl-7 pr-6 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-300">
@@ -380,9 +380,9 @@
               </select>
             </div>
             <div class="relative">
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">メンバー名検索（例：秋山由奈）</label>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">メンバー名で検索</label>
               <div class="relative">
-                <input type="text" id="birthdayMemberFilter" oninput="renderBirthdayTabList()" placeholder="メンバー名を入力"
+                <input type="text" id="birthdayMemberFilter" oninput="renderBirthdayTabList()" placeholder="メンバー名で検索"
                        class="w-full bg-white border border-slate-300 text-xs text-slate-700 rounded-lg pl-7 pr-6 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-300">
                 <i class="fa-solid fa-user-check absolute left-2.5 top-2 text-slate-400 text-[11px]"></i>
                 <button type="button" onclick="clearBirthdayFilters()" title="クリア" class="absolute right-2 top-1.5 text-slate-400 hover:text-pink-600 text-xs">
@@ -4626,27 +4626,27 @@
           </div>
           <span class="text-slate-500 font-medium">${ach.date}</span>
         </div>
-        <div class="text-[11px] font-bold text-slate-700 pl-1">${escapeHtml(stageDisplayTitle)}</div>
+        <div class="text-[11px] text-slate-600 font-medium">${escapeHtml(stageDisplayTitle)}</div>
       `;
       return div;
     }
 
     function clearMilestoneFilters() {
-      const grp = document.getElementById('milestoneGroupFilter');
-      const mem = document.getElementById('milestoneMemberFilter');
-      if (grp) grp.value = 'ALL';
-      if (mem) mem.value = '';
+      const gSel = document.getElementById('milestoneGroupFilter');
+      const mInp = document.getElementById('milestoneMemberFilter');
+      if (gSel) gSel.value = 'ALL';
+      if (mInp) mInp.value = '';
       renderMilestoneTabList();
     }
 
     function renderMilestoneTabList() {
-      const container = document.getElementById('milestoneTabList');
-      if (!container) return;
-      container.innerHTML = '';
+      const listEl = document.getElementById('milestoneTabList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
 
       const groupFilter = document.getElementById('milestoneGroupFilter')?.value || 'ALL';
-      const memberQuery = document.getElementById('milestoneMemberFilter')?.value || '';
-      const hasMemberQuery = Boolean(memberQuery.trim());
+      const memberQuery = (document.getElementById('milestoneMemberFilter')?.value || '').trim();
+      const hasMemberQuery = memberQuery.length > 0;
 
       const achievements = getMilestoneAchievements({
         filterByOneYear: !hasMemberQuery,
@@ -4655,154 +4655,138 @@
       });
 
       if (achievements.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">該当する節目達成記録はありません。</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">該当する節目達成記録はありません。</p>`;
         return;
       }
 
-      achievements.forEach(ach => {
-        container.appendChild(buildMilestoneRowElement(ach));
-      });
+      achievements.forEach(ach => listEl.appendChild(buildMilestoneRowElement(ach)));
     }
 
-    // 生誕祭タブ：〇〇劇場 と 〇〇生誕祭 の記述を削除し、【出演メンバー】（・区切り）を表示
     function getBirthdayEvents({ groupFilter = 'ALL', memberQuery = '' } = {}) {
       const q = String(memberQuery || '').trim().toLowerCase();
-      const events = [];
+      const results = [];
 
       ALL_SCHEDULE_DATA.forEach(item => {
-        const sub = String(item.subTitle || '');
-        const title = String(item.displayTitle || '');
-        const isBirthday = sub.includes('生誕祭') || title.includes('生誕祭');
+        const subTrim = (item.subTitle || '').trim();
+        const titleTrim = (item.displayTitle || '').trim();
+        const isBirthday = subTrim.includes('生誕祭') || titleTrim.includes('生誕祭');
         if (!isBirthday) return;
 
         const grp = normalizeGroupName(item.theater) || item.sourceGroup || 'AKB48';
         if (groupFilter !== 'ALL' && grp !== groupFilter) return;
 
-        const allShowMembers = Array.from(new Set([...(item.membersArray || []), ...(item.positionsArray || [])])).filter(m => m && m !== '-' && m !== '－');
+        const bdayText = `${subTrim} ${titleTrim}`;
+        const allMems = [...(item.membersArray || []), ...(item.positionsArray || [])];
         if (q) {
-          const hitMember = allShowMembers.some(m => m.toLowerCase().includes(q));
-          const hitTitle = title.toLowerCase().includes(q) || sub.toLowerCase().includes(q);
-          if (!hitMember && !hitTitle) return;
+          const hitText = bdayText.toLowerCase().includes(q);
+          const hitMember = allMems.some(m => m.toLowerCase().includes(q));
+          if (!hitText && !hitMember) return;
         }
 
-        const cleanTitle = formatStageTitle(item.baseStageName || title.replace(/\s*生誕祭.*$/, '').trim());
+        const bdayMatch = subTrim.match(/([^\s「」『』]+生誕祭)/) || titleTrim.match(/([^\s「」『』]+生誕祭)/);
+        const birthdayTitleText = bdayMatch ? bdayMatch[1] : (subTrim || titleTrim);
 
-        events.push({
-          id: item.id,
-          date: item.date || '',
-          time: item.time || '',
-          stageTitle: cleanTitle,
-          members: allShowMembers
+        results.push({
+          ...item,
+          group: grp,
+          birthdayTitleText
         });
       });
 
-      events.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-      return events;
+      results.sort((a, b) => `${b.date || ''} ${b.time || ''}`.localeCompare(`${a.date || ''} ${a.time || ''}`));
+      return results;
     }
 
     function clearBirthdayFilters() {
-      const grp = document.getElementById('birthdayGroupFilter');
-      const mem = document.getElementById('birthdayMemberFilter');
-      if (grp) grp.value = 'ALL';
-      if (mem) mem.value = '';
+      const gSel = document.getElementById('birthdayGroupFilter');
+      const mInp = document.getElementById('birthdayMemberFilter');
+      if (gSel) gSel.value = 'ALL';
+      if (mInp) mInp.value = '';
       renderBirthdayTabList();
     }
 
     function renderBirthdayTabList() {
-      const container = document.getElementById('birthdayTabList');
-      if (!container) return;
-      container.innerHTML = '';
+      const listEl = document.getElementById('birthdayTabList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
 
       const groupFilter = document.getElementById('birthdayGroupFilter')?.value || 'ALL';
-      const memberQuery = document.getElementById('birthdayMemberFilter')?.value || '';
+      const memberQuery = (document.getElementById('birthdayMemberFilter')?.value || '').trim();
 
       const events = getBirthdayEvents({ groupFilter, memberQuery });
-
       if (events.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-lg border border-slate-200">該当する生誕祭データはありません。</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-lg border border-slate-200">該当する生誕祭はありません。</p>`;
         return;
       }
 
-      events.forEach(ev => {
+      events.forEach(item => {
         const card = document.createElement('div');
-        card.className = "bg-white p-3 rounded-lg border border-slate-200 hover:border-pink-300 shadow-sm transition cursor-pointer space-y-2";
-        card.onclick = () => jumpToSchedule(ev.date, ev.id);
+        card.className = "p-3 rounded-lg border shadow-sm transition cursor-pointer bg-white border-slate-200 hover:border-pink-300";
+        card.onclick = () => jumpToSchedule(item.date, item.id);
 
-        const dateParts = (ev.date || '').split('/');
-        const monthDay = dateParts.length >= 3 ? `${dateParts[1]}/${dateParts[2]}` : ev.date;
-        const yearStr = dateParts.length >= 1 ? dateParts[0] : '';
-        const performersText = (ev.members || []).map(m => escapeHtml(m)).join('・');
+        const dateTimeStr = `${item.date} ${item.time || ''}`.trim();
+        const stageNameStr = formatStageTitle(item.baseStageName);
+        const bdayNameStr = item.birthdayTitleText || (item.subTitle || '').trim();
+        const performersHtml = (item.membersArray || []).map(m => escapeHtml(m)).join('・');
 
         card.innerHTML = `
-          <div class="flex items-center gap-3">
-            <div class="text-center bg-slate-50 border border-slate-200 px-2.5 py-1 rounded w-16 shrink-0">
-              <span class="block text-[10px] text-slate-400 font-bold">${escapeHtml(yearStr)}</span>
-              <span class="block text-xs text-slate-700 font-bold">${escapeHtml(monthDay)}</span>
-              <span class="block text-xs font-bold text-pink-600">${escapeHtml(ev.time)}</span>
+          <div class="flex flex-col gap-2">
+            <div class="space-y-0.5">
+              <div class="font-bold text-slate-800 text-xs">${escapeHtml(dateTimeStr)}</div>
+              <div class="font-bold text-slate-800 text-xs">${escapeHtml(stageNameStr)}</div>
+              ${bdayNameStr ? `<div class="font-bold text-slate-800 text-xs">${escapeHtml(bdayNameStr)}</div>` : ''}
             </div>
-            <div class="min-w-0 flex-1">
-              <h4 class="font-bold text-slate-800 text-xs">${escapeHtml(ev.stageTitle)}</h4>
-            </div>
+            ${performersHtml ? `
+              <div class="bg-slate-50 border border-slate-100 rounded p-2 text-xs text-slate-600">
+                <span class="font-bold text-slate-700 block mb-0.5">【出演メンバー】</span>
+                <span class="break-words leading-relaxed">${performersHtml}</span>
+              </div>
+            ` : ''}
           </div>
-          ${performersText ? `
-            <div class="bg-slate-50 border border-slate-100 rounded p-2 text-xs text-slate-600">
-              <span class="font-bold text-slate-700 block mb-0.5">【出演メンバー】</span>
-              <span class="break-words leading-relaxed">${performersText}</span>
-            </div>
-          ` : ''}
         `;
-        container.appendChild(card);
+        listEl.appendChild(card);
       });
     }
 
     function renderStatsStageDropdown() {
-      const sel = document.getElementById('statsStageRankingSelect');
-      if (!sel) return;
-      const prevVal = sel.value;
-      sel.innerHTML = '';
-
+      const select = document.getElementById('statsStageRankingSelect');
+      if (!select) return;
+      select.innerHTML = '';
+      
       const stageKeys = Object.keys(GLOBAL_STAGE_DATABASE);
       stageKeys.forEach(key => {
-        const st = GLOBAL_STAGE_DATABASE[key];
-        sel.appendChild(new Option(st.name || formatStageTitle(key), key));
+        const stage = GLOBAL_STAGE_DATABASE[key];
+        const count = stage.schedules.length;
+        select.appendChild(new Option(`${stage.name} (${count}公演)`, key));
       });
 
-      if (prevVal && GLOBAL_STAGE_DATABASE[prevVal]) {
-        sel.value = prevVal;
-      } else if (currentStageKey && GLOBAL_STAGE_DATABASE[currentStageKey]) {
-        sel.value = currentStageKey;
+      if (stageKeys.length > 0) {
+        select.value = stageKeys[0];
+        renderStatsStageRanking();
       }
-      renderStatsStageRanking();
     }
 
-    // 統計タブ：演目別出演回数ランキング（.rank-row 統一・ピンク化固定）
     function renderStatsStageRanking() {
-      const sel = document.getElementById('statsStageRankingSelect');
+      const stageKey = document.getElementById('statsStageRankingSelect')?.value;
       const listEl = document.getElementById('statsStageRankingList');
-      if (!sel || !listEl) return;
+      if (!listEl || !stageKey) return;
       listEl.innerHTML = '';
 
-      const stageKey = sel.value;
-      const stage = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
-      if (!stage) {
-        listEl.innerHTML = `<li class="text-xs text-slate-400 text-center py-3 list-none">演目データがありません。</li>`;
-        return;
-      }
+      const stage = GLOBAL_STAGE_DATABASE[stageKey];
+      if (!stage) return;
 
       const stageGroup = normalizeGroupName(stage.group) || "AKB48";
-      const priorityOrderList = [
-        ...(MASTER_MEMBER_ORDER_BY_GROUP[stageGroup] || []),
-        ...ALL_MASTER_MEMBERS_LIST
-      ];
+      const groupMembers = MASTER_MEMBER_ORDER_BY_GROUP[stageGroup] || [];
+      const priorityOrderList = [...groupMembers, ...ALL_MASTER_MEMBERS_LIST];
 
       const counts = {};
       const firstDateMap = {};
 
-      (stage.schedules || []).forEach(item => {
+      stage.schedules.forEach(item => {
         const unique = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
         const dateKey = `${item.date || '9999/99/99'} ${item.time || ''}`;
         unique.forEach(m => {
-          if (m && m !== '-' && m !== '－') {
+          if (m && m !== "-" && m !== "－") {
             counts[m] = (counts[m] || 0) + 1;
             if (!firstDateMap[m] || dateKey < firstDateMap[m]) {
               firstDateMap[m] = dateKey;
@@ -4819,56 +4803,44 @@
 
       sortMemberRankingsWithFirstDate(arr, priorityOrderList);
 
-      if (arr.length === 0) {
-        listEl.innerHTML = `<li class="text-xs text-slate-400 text-center py-3 list-none">出演メンバーデータがありません。</li>`;
-        return;
-      }
-
       listEl.innerHTML = arr.map(item => buildRankingRowHtml(item)).join('');
     }
 
-    // 上部検索欄（onSearchInput）：stage.schedules.some(s => s.hasValidPositions) を満たす公演のみ候補に表示されるよう固定
+    // 検索サジェスト：候補行の右側にカテゴリ表示なし＆左側に絵文字なし
     function onSearchInput(query) {
-      enforceLayoutInvariants();
+      assertNoRightSideLabelAllowed("onSearchInput");
       const suggestBox = document.getElementById('searchSuggest');
-      const q = String(query || '').trim().toLowerCase();
-      if (!q) { suggestBox.classList.add('hidden'); return; }
+      const trimmed = query.trim().toLowerCase();
+      if (!trimmed) { suggestBox.classList.add('hidden'); return; }
 
-      const allStageKeys = Object.keys(GLOBAL_STAGE_DATABASE);
-      const matchedStages = allStageKeys
-        .map(k => GLOBAL_STAGE_DATABASE[k])
-        .filter(st => {
-          if (!st || !isStageEligibleForSearch(st)) return false;
-          const displayName = (st.name || '').toLowerCase();
-          const rawId = (st.id || '').toLowerCase();
-          return displayName.includes(q) || rawId.includes(q);
-        });
+      const allUniqueMembers = getAllUniqueMembers();
+      const matchedMembers = allUniqueMembers.filter(m => m.toLowerCase().includes(trimmed));
 
-      const allMembers = getAllUniqueMembers();
-      const matchedMembers = allMembers.filter(m => m.toLowerCase().includes(q));
-
-      if (matchedStages.length === 0 && matchedMembers.length === 0) {
-        suggestBox.innerHTML = `<div class="p-2.5 text-slate-400 text-center">該当する演目・メンバーはありません</div>`;
-        suggestBox.classList.remove('hidden');
-        return;
-      }
+      const stageKeys = Object.keys(GLOBAL_STAGE_DATABASE);
+      const matchedStages = stageKeys.filter(k => {
+        const stage = GLOBAL_STAGE_DATABASE[k];
+        if (!isStageEligibleForSearch(stage)) return false;
+        const n = stage.name.toLowerCase();
+        return n.includes(trimmed) || k.toLowerCase().includes(trimmed);
+      });
 
       let html = '';
-      matchedStages.forEach(st => {
-        const displayTitle = st.name || formatStageTitle(st.id);
-        html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center" onclick="selectStage('${escapeHtml(st.id)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value='';"><span class="font-bold text-slate-800">${escapeHtml(displayTitle)}</span></div>`;
-      });
-      matchedMembers.forEach(m => {
+      matchedMembers.slice(0, 8).forEach(m => {
         html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center" onclick="openMemberDetail('${escapeHtml(m)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value='';"><span class="font-bold text-slate-800">${escapeHtml(m)}</span></div>`;
       });
+      matchedStages.slice(0, 8).forEach(k => {
+        const stage = GLOBAL_STAGE_DATABASE[k];
+        html += `<div class="p-2.5 hover:bg-pink-50 cursor-pointer flex items-center" onclick="selectStage('${escapeHtml(k)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value='';"><span class="font-bold text-slate-800">${escapeHtml(stage.name)}</span></div>`;
+      });
 
+      if (!html) html = `<div class="p-3 text-slate-400 text-center">該当する候補はありません。</div>`;
       suggestBox.innerHTML = html;
       suggestBox.classList.remove('hidden');
     }
 
-    function escapeHtml(text) {
-      if (!text) return '';
-      return String(text).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
   </script>
 </body>
