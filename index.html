@@ -52,18 +52,21 @@
       z-index: 10;
     }
 
-    /* ランキング行の高さを全順位で均一化 */
+    /* ランキング行の高さを全順位で均一化（文字欠け防止のためline-heightと高さを調整） */
     .rank-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 34px;
-      min-height: 34px;
-      max-height: 34px;
-      padding-top: 0;
-      padding-bottom: 0;
-      line-height: 1;
-      box-sizing: border-box;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      max-height: 36px !important;
+      padding: 0 10px !important;
+      line-height: 1.25 !important;
+      box-sizing: border-box !important;
+    }
+    .rank-row > div,
+    .rank-row > span {
+      line-height: 1.25 !important;
     }
 
     /* 検索候補の文字サイズを1段階大きく固定（14px） */
@@ -1812,15 +1815,15 @@
       renderScheduleMonthlyRanking();
     }
 
-    // ランキング行の共通HTML生成（全順位で同じ高さ・余白・配置）
+    // ランキング行の共通HTML生成（全順位で同じ高さ・余白・文字欠け防止）
     function buildRankingRowHtml(item, extraClass = '') {
       return `
-        <li class="rank-row flex items-center justify-between gap-2 px-2.5 py-0 border-b border-slate-100 text-xs rounded-none list-none m-0 ${extraClass}">
+        <li class="rank-row border-b border-slate-100 text-xs rounded-none list-none m-0 ${extraClass}">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-9 shrink-0 text-right font-bold text-slate-400 leading-none">${item.rank}位</span>
-            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600 truncate leading-none" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
+            <span class="w-10 shrink-0 text-right font-bold text-slate-500">${item.rank}位</span>
+            <span class="font-bold text-slate-800 cursor-pointer hover:text-pink-600 truncate" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
           </div>
-          <span class="font-bold text-pink-600 shrink-0 leading-none">${item.count}回</span>
+          <span class="font-bold text-pink-600 shrink-0 ml-2 whitespace-nowrap">${item.count}回</span>
         </li>
       `;
     }
@@ -4642,48 +4645,62 @@
 
     function onSearchInput(query) {
       const suggestBox = document.getElementById('searchSuggest');
-      suggestBox.innerHTML = '';
-      const q = query.trim().toLowerCase();
-      if (!q) { suggestBox.classList.add('hidden'); return; }
+      const q = String(query || '').trim().toLowerCase();
+      if (!q) {
+        suggestBox.classList.add('hidden');
+        return;
+      }
 
-      const matchedStages = Object.keys(GLOBAL_STAGE_DATABASE).filter(k => {
-        const stage = GLOBAL_STAGE_DATABASE[k];
-        const hasPos = stage && stage.schedules && stage.schedules.some(s => s.hasValidPositions);
-        return hasPos && (stage.name.toLowerCase().includes(q) || k.toLowerCase().includes(q));
+      const matchedStages = [];
+      Object.keys(GLOBAL_STAGE_DATABASE).forEach(stageKey => {
+        const stObj = GLOBAL_STAGE_DATABASE[stageKey];
+        const stageName = stObj ? stObj.name : formatStageTitle(stageKey);
+        if (stageName.toLowerCase().includes(q) || stageKey.toLowerCase().includes(q)) {
+          matchedStages.push({ type: 'stage', key: stageKey, label: stageName });
+        }
       });
 
       const allMembers = getAllUniqueMembers();
-      const matchedMembers = allMembers.filter(m => m.toLowerCase().includes(q));
+      const matchedMembers = [];
+      allMembers.forEach(m => {
+        if (m.toLowerCase().includes(q)) {
+          matchedMembers.push({ type: 'member', name: m, label: m });
+        }
+      });
 
-      if (matchedStages.length === 0 && matchedMembers.length === 0) {
-        suggestBox.innerHTML = `<div class="p-3 text-slate-400 text-center text-sm">該当する演目またはメンバーが見つかりません</div>`;
+      const combined = [...matchedStages.slice(0, 6), ...matchedMembers.slice(0, 10)];
+      if (combined.length === 0) {
+        suggestBox.innerHTML = `<div class="px-3.5 py-2.5 text-slate-400">該当する候補が見つかりません。</div>`;
         suggestBox.classList.remove('hidden');
         return;
       }
 
-      matchedStages.forEach(k => {
-        const stage = GLOBAL_STAGE_DATABASE[k];
-        const div = document.createElement('div');
-        div.className = "p-3 hover:bg-pink-50 cursor-pointer flex items-center justify-between text-sm";
-        div.onclick = () => { suggestBox.classList.add('hidden'); document.getElementById('searchInput').value = ''; selectStage(k); };
-        div.innerHTML = `<span class="font-bold text-slate-800 text-sm">${escapeHtml(stage.name)}</span>`;
-        suggestBox.appendChild(div);
-      });
-
-      matchedMembers.forEach(m => {
-        const div = document.createElement('div');
-        div.className = "p-3 hover:bg-pink-50 cursor-pointer flex items-center justify-between text-sm";
-        div.onclick = () => { suggestBox.classList.add('hidden'); document.getElementById('searchInput').value = ''; openMemberDetail(m); };
-        div.innerHTML = `<span class="font-bold text-slate-800 text-sm">${escapeHtml(m)}</span>`;
-        suggestBox.appendChild(div);
-      });
-
+      suggestBox.innerHTML = combined.map(item => {
+        if (item.type === 'stage') {
+          return `<div onclick="onSelectSearchSuggestion('stage', '${escapeHtml(item.key)}')" class="px-3.5 py-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-slate-800 font-medium"><span>${escapeHtml(item.label)}</span></div>`;
+        } else {
+          return `<div onclick="onSelectSearchSuggestion('member', '${escapeHtml(item.name)}')" class="px-3.5 py-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-slate-800 font-medium"><span>${escapeHtml(item.label)}</span></div>`;
+        }
+      }).join('');
       suggestBox.classList.remove('hidden');
     }
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/[&<>"']/g, function(m) {
+    async function onSelectSearchSuggestion(type, val) {
+      const suggestBox = document.getElementById('searchSuggest');
+      const searchInput = document.getElementById('searchInput');
+      if (suggestBox) suggestBox.classList.add('hidden');
+      if (searchInput) searchInput.value = '';
+
+      if (type === 'stage') {
+        await selectStage(val);
+      } else if (type === 'member') {
+        openMemberDetail(val);
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return "";
+      return String(text).replace(/[&<>"']/g, function(m) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
       });
     }
