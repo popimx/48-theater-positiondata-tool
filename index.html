@@ -702,6 +702,8 @@
   <script>
     // 検索欄の演目名 / メンバー名の右横にラベル・文を表示することを禁止するガード
     const SEARCH_RIGHT_SIDE_LABEL_FORBIDDEN = true;
+    // 検索候補（サジェスト）の左側に絵文字やアイコンを表示することを禁止するガード
+    const SEARCH_SUGGEST_LEFT_EMOJI_FORBIDDEN = true;
     function assertNoRightSideLabelAllowed(context = "") {
       if (SEARCH_RIGHT_SIDE_LABEL_FORBIDDEN) {
         return false;
@@ -1860,7 +1862,7 @@
         const li = document.createElement('li');
         li.className = "flex items-center min-h-[30px] py-1.5 border-b border-slate-100 last:border-b-0 text-xs leading-none";
         li.innerHTML = `
-          <span class="w-10 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
+          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
           <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
           <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
         `;
@@ -4334,7 +4336,7 @@
         const li = document.createElement('li');
         li.className = `flex items-center min-h-[30px] py-1.5 border-b border-slate-100 text-xs leading-none ${isHighlighted ? 'bg-pink-50 font-bold' : ''}`;
         li.innerHTML = `
-          <span class="w-10 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
+          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
           <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
           <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
         `;
@@ -4382,7 +4384,7 @@
         const li = document.createElement('li');
         li.className = "flex items-center min-h-[30px] py-1.5 border-b border-slate-100 text-xs leading-none";
         li.innerHTML = `
-          <span class="w-10 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
+          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
           <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
           <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
         `;
@@ -4638,7 +4640,7 @@
         const li = document.createElement('li');
         li.className = "flex items-center min-h-[30px] py-1.5 border-b border-slate-100 last:border-b-0 text-xs leading-none";
         li.innerHTML = `
-          <span class="w-10 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
+          <span class="inline-block w-10 shrink-0 text-right font-bold text-slate-400 whitespace-nowrap mr-2">${item.rank}位</span>
           <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
           <span class="font-bold text-pink-600 ml-auto whitespace-nowrap">${item.count}回</span>
         `;
@@ -4646,68 +4648,42 @@
       });
     }
 
-    // --- グローバル検索 ＆ サジェスト ---
-    function onSearchInput(query) {
+    function onSearchInput(val) {
       const suggestBox = document.getElementById('searchSuggest');
-      if (!query || query.trim() === '') {
+      const query = val.trim().toLowerCase();
+      if (!query) {
         suggestBox.classList.add('hidden');
         return;
       }
-      const q = query.trim().toLowerCase();
-
-      const stageHits = Object.keys(GLOBAL_STAGE_DATABASE).filter(key => {
-        const st = GLOBAL_STAGE_DATABASE[key];
-        const hasValidPos = st && st.schedules && st.schedules.some(s => s.hasValidPositions);
-        return hasValidPos && (st.name.toLowerCase().includes(q) || key.toLowerCase().includes(q));
+      let html = '';
+      const stageKeys = Object.keys(GLOBAL_STAGE_DATABASE);
+      const matchingStages = stageKeys.filter(k => {
+        const stageObj = GLOBAL_STAGE_DATABASE[k];
+        const stageTitle = stageObj ? stageObj.name : formatStageTitle(k);
+        return stageTitle.toLowerCase().includes(query) || k.toLowerCase().includes(query);
       });
-
-      const allUnique = getAllUniqueMembers();
-      const memberHits = allUnique.filter(m => m.toLowerCase().includes(q));
-
-      suggestBox.innerHTML = '';
-      if (stageHits.length === 0 && memberHits.length === 0) {
-        suggestBox.innerHTML = `<div class="p-3 text-slate-400 text-xs text-center">該当する候補はありません</div>`;
-        suggestBox.classList.remove('hidden');
-        return;
+      if (matchingStages.length > 0) {
+        matchingStages.slice(0, 5).forEach(k => {
+          const stageObj = GLOBAL_STAGE_DATABASE[k];
+          const stageTitle = stageObj ? stageObj.name : formatStageTitle(k);
+          html += `<div class="px-3 py-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-slate-800" onclick="selectStage('${escapeHtml(k)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value = '';"><span class="font-bold">${escapeHtml(stageTitle)}</span></div>`;
+        });
       }
-
-      stageHits.slice(0, 5).forEach(stKey => {
-        const st = GLOBAL_STAGE_DATABASE[stKey];
-        const div = document.createElement('div');
-        div.className = "p-2.5 hover:bg-pink-50 cursor-pointer flex items-center gap-2";
-        div.onclick = () => {
-          suggestBox.classList.add('hidden');
-          document.getElementById('searchInput').value = st.name;
-          selectStage(stKey);
-        };
-        div.innerHTML = `
-          <i class="fa-solid fa-masks-theater text-pink-500 text-xs"></i>
-          <span class="font-bold text-slate-800">${escapeHtml(st.name)}</span>
-        `;
-        suggestBox.appendChild(div);
-      });
-
-      memberHits.slice(0, 8).forEach(m => {
-        const div = document.createElement('div');
-        div.className = "p-2.5 hover:bg-pink-50 cursor-pointer flex items-center gap-2";
-        div.onclick = () => {
-          suggestBox.classList.add('hidden');
-          document.getElementById('searchInput').value = m;
-          openMemberDetail(m);
-        };
-        div.innerHTML = `
-          <i class="fa-solid fa-user text-slate-400 text-xs"></i>
-          <span class="font-bold text-slate-800">${escapeHtml(m)}</span>
-        `;
-        suggestBox.appendChild(div);
-      });
-
+      const allMembers = getAllUniqueMembers();
+      const matchingMembers = allMembers.filter(m => m.toLowerCase().includes(query));
+      if (matchingMembers.length > 0) {
+        matchingMembers.slice(0, 5).forEach(m => {
+          html += `<div class="px-3 py-2.5 hover:bg-pink-50 cursor-pointer flex items-center text-slate-800" onclick="openMemberDetail('${escapeHtml(m)}'); document.getElementById('searchSuggest').classList.add('hidden'); document.getElementById('searchInput').value = '';"><span class="font-bold">${escapeHtml(m)}</span></div>`;
+        });
+      }
+      if (!html) html = `<div class="px-3 py-2.5 text-slate-400 text-xs text-center">該当する演目・メンバーが見つかりません</div>`;
+      suggestBox.innerHTML = html;
       suggestBox.classList.remove('hidden');
     }
 
-    function escapeHtml(text) {
-      if (!text) return '';
-      return String(text).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
   </script>
 </body>
