@@ -712,10 +712,10 @@
 
       <!-- メンバー詳細: 検索ビュー -->
       <div id="memberSubView-search" class="hidden space-y-4">
-        <!-- 連続出演記録(現在) -->
+        <!-- 現在の連続出演記録 -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-2">
           <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
-            <i class="fa-solid fa-fire text-pink-500"></i> 連続出演記録(現在)
+            <i class="fa-solid fa-fire text-pink-500"></i> 現在の連続出演記録
           </h3>
           <div id="memberStreakRecordBox" class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm font-bold text-slate-800">
             -
@@ -735,6 +735,95 @@
           </div>
           <div id="memberMonthlyTrendChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
           <div id="memberMonthlyTrendList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- 年・月あたりの平均出演ペース & 前年同時期比較 -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-gauge-high text-pink-500"></i> 平均出演ペース・前年同時期比較
+            </h3>
+            <select id="memPaceYearSelect" onchange="renderMemberPaceAndComparison()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1 focus:outline-none">
+              <option value="ALL">全期間</option>
+            </select>
+          </div>
+          <div id="memPaceSummaryBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
+        </div>
+
+        <!-- 曜日別の分布(全期間 / 年ごと) -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <h3 id="memWeekdayHeading" class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-week text-pink-500"></i> 曜日別出演分布
+            </h3>
+            <select id="memWeekdayYearSelect" onchange="renderMemberWeekdayDistribution()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1 focus:outline-none">
+              <option value="ALL">全期間</option>
+            </select>
+          </div>
+          <div id="memWeekdayChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
+          <div id="memWeekdayList" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs"></div>
+        </div>
+
+        <!-- タイムライン(〇〇ポジで初出演 の抽出) -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-timeline text-pink-500"></i> タイムライン（ポジション初出演）
+            </h3>
+            <select id="memFirstPosStageFilter" onchange="renderMemberFirstPosTimeline()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1 focus:outline-none">
+              <option value="ALL">すべての演目</option>
+            </select>
+          </div>
+          <div id="memFirstPosTimelineList" class="space-y-2 max-h-80 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+
+        <!-- 出演履歴の条件検索・絞り込み -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between border-b pb-2">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-filter text-pink-500"></i> 出演履歴の条件検索・絞り込み
+            </h3>
+            <button type="button" onclick="resetMemberHistorySearch()" class="text-[11px] font-bold text-pink-600 hover:underline">リセット</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <input type="text" id="memHistKeyword" oninput="renderMemberHistorySearch()" placeholder="演目・サブタイトル・劇場で検索"
+                   class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-300">
+            <select id="memHistStage" onchange="renderMemberHistorySearch()" class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold focus:outline-none">
+              <option value="">すべての演目</option>
+            </select>
+            <select id="memHistTheater" onchange="renderMemberHistorySearch()" class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold focus:outline-none">
+              <option value="ALL">すべての劇場</option>
+              <option value="AKB48">AKB48劇場</option>
+              <option value="SKE48">SKE48劇場</option>
+              <option value="NMB48">NMB48劇場</option>
+              <option value="HKT48">HKT48劇場</option>
+              <option value="NGT48">NGT48劇場</option>
+              <option value="STU48">STU48劇場</option>
+            </select>
+            <select id="memHistWeekday" onchange="renderMemberHistorySearch()" class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold focus:outline-none">
+              <option value="ALL">すべての曜日</option>
+              <option value="0">日曜日</option>
+              <option value="1">月曜日</option>
+              <option value="2">火曜日</option>
+              <option value="3">水曜日</option>
+              <option value="4">木曜日</option>
+              <option value="5">金曜日</option>
+              <option value="6">土曜日</option>
+            </select>
+            <div class="flex items-center gap-1.5 sm:col-span-2">
+              <input type="date" id="memHistDateFrom" onchange="renderMemberHistorySearch()" class="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none">
+              <span class="text-slate-400">〜</span>
+              <input type="date" id="memHistDateTo" onchange="renderMemberHistorySearch()" class="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none">
+              <label class="inline-flex items-center gap-1 font-bold text-slate-700 px-2 whitespace-nowrap cursor-pointer">
+                <input type="checkbox" id="memHistSpecialOnly" onchange="renderMemberHistorySearch()" class="accent-pink-600">
+                生誕・初日・千秋楽
+              </label>
+            </div>
+          </div>
+
+          <div id="memHistResultCount" class="text-[11px] font-bold text-slate-500">0件ヒット</div>
+          <div id="memHistResultList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
