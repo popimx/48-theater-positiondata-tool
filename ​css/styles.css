@@ -122,7 +122,6 @@ body { padding-bottom: 75px; }
   min-height: 36px !important;
   max-height: 36px !important;
 }
-.rank-row > div,
 .rank-row > span {
   margin: 0 !important;
   padding-top: 0 !important;
@@ -132,8 +131,7 @@ body { padding-bottom: 75px; }
   align-items: center;
 }
 .rank-pos {
-  width: 44px;
-  min-width: 44px;
+  width: 3.6em;
   justify-content: flex-start !important;
   text-align: left;
   font-variant-numeric: tabular-nums;
@@ -141,7 +139,7 @@ body { padding-bottom: 75px; }
 }
 .rank-num {
   display: inline-block;
-  width: 3ch;
+  width: 2.2em;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
