@@ -4249,6 +4249,10 @@
         trendYearSel.value = (prevYear === 'ALL' || years.includes(prevYear)) ? prevYear : 'ALL';
       }
       renderMemberMonthlyTrend();
+      renderMemberPaceAndComparison();
+      renderMemberWeekdayDistribution();
+      renderMemberFirstPosTimeline();
+      renderMemberHistorySearch();
     }
 
     function renderMemberMonthlyTrend() {
