@@ -4773,6 +4773,11 @@ function populateMemberHistoryFilterOptions() {
   }
 }
 
+ function onMemberHistoryStageChange() {
+  populateMemberHistoryFilterOptions();
+  renderMemberHistorySearch();
+}
+
 function resetMemberHistorySearch() {
   ['memHistKeyword', 'memHistStage', 'memHistDateFrom', 'memHistDateTo'].forEach(id => {
     const el = document.getElementById(id);
