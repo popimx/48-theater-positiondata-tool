@@ -4086,7 +4086,26 @@
       resultArea.innerHTML = html;
     }
 
+      function resetMemberSearchFiltersOnMemberChange() {
+      const trendYearSel = document.getElementById('memberMonthlyTrendYearSelect');
+      if (trendYearSel) trendYearSel.value = 'ALL';
+
+      const weekdayYearSel = document.getElementById('memberWeekdayYearSelect');
+      if (weekdayYearSel) {
+        weekdayYearSel.innerHTML = '<option value="ALL">全期間</option>';
+        weekdayYearSel.value = 'ALL';
+      }
+
+      ['searchHistFilterYear', 'searchHistFilterStage', 'searchHistFilterTheater', 'searchHistFilterEventType'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = 'ALL';
+      });
+      const kw = document.getElementById('searchHistFilterKeyword');
+      if (kw) kw.value = '';
+    }
+
     function openMemberDetail(memberName, skipHash = false) {
+      const isMemberChanged = selectedMemberName !== memberName;
       selectedMemberName = memberName;
       currentStageKey = null;
       document.getElementById('mainTabsContainer').classList.add('hidden');
@@ -4100,6 +4119,10 @@
       currentSelectedMemberYear = 'ALL';
       showAllAppearanceRanking = false;
       showAllCoappearanceRanking = false;
+
+      if (isMemberChanged) {
+        resetMemberSearchFiltersOnMemberChange();
+      }
 
       renderMemberDetail();
       switchMemberSubTab(currentMemberSubTab || 'stats');
