@@ -4450,83 +4450,97 @@
       });
     }
 
-    // メンバー詳細内の出演回数ランキング・共演回数ランキング描画（.rank-row 統一・ピンク化固定）
-    function renderMemberRankings() {
-      const targetYear = currentSelectedMemberYear;
-      const memberGroup = getMemberGroup(selectedMemberName);
-      
-      document.getElementById('rankingGroupBadge').innerText = `${memberGroup}限定 (${targetYear === 'ALL' ? '通算' : targetYear + '年'})`;
+  function renderMemberRankings() {
+  const targetYear = currentSelectedMemberYear;
+  const memberGroup = getMemberGroup(selectedMemberName);
 
-      const groupMembers = MASTER_MEMBER_ORDER_BY_GROUP[memberGroup] || [];
-      const yearPerfs = targetYear === 'ALL' ? ALL_SCHEDULE_DATA : ALL_SCHEDULE_DATA.filter(item => item.date.startsWith(targetYear));
+  // バッジ表記もグループ限定ではなく対象期間表示にする場合
+  document.getElementById('rankingGroupBadge').innerText = `${targetYear === 'ALL' ? '通算' : targetYear + '年'}`;
 
-      const appearanceCounts = {};
-      groupMembers.forEach(m => { appearanceCounts[m] = 0; });
+  const yearPerfs = targetYear === 'ALL'
+    ? ALL_SCHEDULE_DATA
+    : ALL_SCHEDULE_DATA.filter(item => item.date && item.date.startsWith(`${targetYear}/`));
 
-      yearPerfs.forEach(item => {
-        const uniqueInShow = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
-        uniqueInShow.forEach(m => {
-          if (groupMembers.includes(m)) appearanceCounts[m] = (appearanceCounts[m] || 0) + 1;
-        });
-      });
+  // MASTER_MEMBER_ORDER_BY_GROUP で絞らず、対象期間に出演したメンバー全員を集計
+  const appearanceCounts = {};
+  const firstDateMap = {};
 
-      const rankingArr = Object.keys(appearanceCounts).filter(m => appearanceCounts[m] > 0).map(m => ({ name: m, count: appearanceCounts[m] }));
-      sortMemberRankings(rankingArr);
-
-      let currentRank = 1;
-      rankingArr.forEach((item, index, arr) => {
-        if (index > 0 && item.count < arr[index - 1].count) currentRank = index + 1;
-        item.rank = currentRank;
-      });
-
-      const rankingList = document.getElementById('memberRankingList');
-      rankingList.innerHTML = '';
-      const displayRanking = showAllAppearanceRanking ? rankingArr : rankingArr.slice(0, 10);
-      rankingList.innerHTML = displayRanking.map((item) =>
-        buildRankingRowHtml(item, item.name === selectedMemberName ? 'bg-pink-50/80' : '')
-      ).join('');
-
-      if (rankingArr.length > 10) {
-        const btn = document.createElement('button');
-        btn.className = "w-full mt-2 py-1.5 text-xs text-pink-600 font-bold bg-pink-50 hover:bg-pink-100 rounded-lg border border-pink-200 transition";
-        btn.innerText = showAllAppearanceRanking ? "閉じる" : "もっと見る";
-        btn.onclick = () => { showAllAppearanceRanking = !showAllAppearanceRanking; renderMemberRankings(); };
-        rankingList.appendChild(btn);
+  yearPerfs.forEach(item => {
+    const uniqueInShow = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
+    const dateKey = `${item.date || '9999/99/99'} ${item.time || ''}`;
+    uniqueInShow.forEach(m => {
+      const name = String(m || '').trim();
+      if (!name || name === '-' || name === '－') return;
+      appearanceCounts[name] = (appearanceCounts[name] || 0) + 1;
+      if (!firstDateMap[name] || dateKey < firstDateMap[name]) {
+        firstDateMap[name] = dateKey;
       }
+    });
+  });
 
-      const coappCounts = {};
-      const memberShows = yearPerfs.filter(item => {
-        return (item.membersArray && item.membersArray.includes(selectedMemberName)) || (item.positionsArray && item.positionsArray.includes(selectedMemberName));
-      });
-      memberShows.forEach(item => {
-        const uniqueInShow = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
-        uniqueInShow.forEach(m => {
-          if (m && m !== "-" && m !== "－" && m !== selectedMemberName) coappCounts[m] = (coappCounts[m] || 0) + 1;
-        });
-      });
+  const rankingArr = Object.keys(appearanceCounts)
+    .filter(m => appearanceCounts[m] > 0)
+    .map(m => ({
+      name: m,
+      count: appearanceCounts[m],
+      firstDate: firstDateMap[m]
+    }));
 
-      const coappArr = Object.keys(coappCounts).map(m => ({ name: m, count: coappCounts[m] }));
-      sortMemberRankings(coappArr);
+  const priorityOrder = MASTER_MEMBER_ORDER_BY_GROUP[memberGroup]
+    ? [...MASTER_MEMBER_ORDER_BY_GROUP[memberGroup], ...ALL_MASTER_MEMBERS_LIST]
+    : ALL_MASTER_MEMBERS_LIST;
 
-      let currentCoappRank = 1;
-      coappArr.forEach((item, index, arr) => {
-        if (index > 0 && item.count < arr[index - 1].count) currentCoappRank = index + 1;
-        item.rank = currentCoappRank;
-      });
+  sortMemberRankingsWithFirstDate(rankingArr, priorityOrder);
 
-      const coappList = document.getElementById('coappearanceTopList');
-      coappList.innerHTML = '';
-      const displayCoapp = showAllCoappearanceRanking ? coappArr : coappArr.slice(0, 10);
-      coappList.innerHTML = displayCoapp.map((item) => buildRankingRowHtml(item)).join('');
+  const rankingList = document.getElementById('memberRankingList');
+  rankingList.innerHTML = '';
+  const displayRanking = showAllAppearanceRanking ? rankingArr : rankingArr.slice(0, 10);
+  rankingList.innerHTML = displayRanking.map((item) =>
+    buildRankingRowHtml(item, item.name === selectedMemberName ? 'bg-pink-50/80' : '')
+  ).join('');
 
-      if (coappArr.length > 10) {
-        const btn = document.createElement('button');
-        btn.className = "w-full mt-2 py-1.5 text-xs text-pink-600 font-bold bg-pink-50 hover:bg-pink-100 rounded-lg border border-pink-200 transition";
-        btn.innerText = showAllCoappearanceRanking ? "閉じる" : "もっと見る";
-        btn.onclick = () => { showAllCoappearanceRanking = !showAllCoappearanceRanking; renderMemberRankings(); };
-        coappList.appendChild(btn);
-      }
-    }
+  if (rankingArr.length > 10) {
+    const btn = document.createElement('button');
+    btn.className = "w-full mt-2 py-1.5 text-xs text-pink-600 font-bold bg-pink-50 hover:bg-pink-100 rounded-lg border border-pink-200 transition";
+    btn.innerText = showAllAppearanceRanking ? "閉じる" : "もっと見る";
+    btn.onclick = () => { showAllAppearanceRanking = !showAllAppearanceRanking; renderMemberRankings(); };
+    rankingList.appendChild(btn);
+  }
+
+  // 共演回数ランキング（既存のまま）
+  const coappCounts = {};
+  const memberShows = yearPerfs.filter(item => {
+    return (item.membersArray && item.membersArray.includes(selectedMemberName)) || (item.positionsArray && item.positionsArray.includes(selectedMemberName));
+  });
+  memberShows.forEach(item => {
+    const uniqueInShow = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
+    uniqueInShow.forEach(m => {
+      if (m && m !== "-" && m !== "－" && m !== selectedMemberName) coappCounts[m] = (coappCounts[m] || 0) + 1;
+    });
+  });
+
+  const coappArr = Object.keys(coappCounts).map(m => ({ name: m, count: coappCounts[m] }));
+  sortMemberRankings(coappArr);
+
+  let currentCoappRank = 1;
+  coappArr.forEach((item, index, arr) => {
+    if (index > 0 && item.count < arr[index - 1].count) currentCoappRank = index + 1;
+    item.rank = currentCoappRank;
+  });
+
+  const coappList = document.getElementById('coappearanceTopList');
+  coappList.innerHTML = '';
+  const displayCoapp = showAllCoappearanceRanking ? coappArr : coappArr.slice(0, 10);
+  coappList.innerHTML = displayCoapp.map((item) => buildRankingRowHtml(item)).join('');
+
+  if (coappArr.length > 10) {
+    const btn = document.createElement('button');
+    btn.className = "w-full mt-2 py-1.5 text-xs text-pink-600 font-bold bg-pink-50 hover:bg-pink-100 rounded-lg border border-pink-200 transition";
+    btn.innerText = showAllCoappearanceRanking ? "閉じる" : "もっと見る";
+    btn.onclick = () => { showAllCoappearanceRanking = !showAllCoappearanceRanking; renderMemberRankings(); };
+    coappList.appendChild(btn);
+  }
+}
 
     // ランキング配列の並び替え（回数降順 → マスター順 → 五十音順）
     function sortMemberRankings(arr) {
