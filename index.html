@@ -779,28 +779,14 @@
         </div>
 
         <!-- 出演履歴の条件検索・絞り込み -->
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
-          <div class="flex items-center justify-between border-b pb-2">
-            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-filter text-pink-500"></i> 出演履歴の条件検索・絞り込み
-            </h3>
-            <button type="button" onclick="resetMemberHistorySearch()" class="text-[11px] font-bold text-pink-600 hover:underline">リセット</button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <input type="text" id="memHistKeyword" oninput="renderMemberHistorySearch()" placeholder="演目・サブタイトル・劇場で検索"
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <input type="text" id="memHistKeyword" oninput="renderMemberHistorySearch()" placeholder="演目・サブタイトルで検索"
                    class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-300">
             <select id="memHistStage" onchange="renderMemberHistorySearch()" class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold focus:outline-none">
               <option value="">すべての演目</option>
             </select>
-            <select id="memHistTheater" onchange="renderMemberHistorySearch()" class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold focus:outline-none">
-              <option value="ALL">すべての劇場</option>
-              <option value="AKB48">AKB48劇場</option>
-              <option value="SKE48">SKE48劇場</option>
-              <option value="NMB48">NMB48劇場</option>
-              <option value="HKT48">HKT48劇場</option>
-              <option value="NGT48">NGT48劇場</option>
-              <option value="STU48">STU48劇場</option>
+            <select id="memHistPosition" onchange="renderMemberHistorySearch()" class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold focus:outline-none">
+              <option value="ALL">すべてのポジション</option>
             </select>
             <select id="memHistWeekday" onchange="renderMemberHistorySearch()" class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold focus:outline-none">
               <option value="ALL">すべての曜日</option>
@@ -822,13 +808,6 @@
               </label>
             </div>
           </div>
-
-          <div id="memHistResultCount" class="text-[11px] font-bold text-slate-500">0件ヒット</div>
-          <div id="memHistResultList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-        </div>
-      </div>
-    </section>
-  </main>
 
   <!-- スケジュール詳細ポップアップ モーダル -->
   <div id="scheduleModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
