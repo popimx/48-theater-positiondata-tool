@@ -4413,242 +4413,399 @@
         .sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
     }
 
-    function renderMemberPaceAndComparison() {
-      if (!selectedMemberName) return;
-      const box = document.getElementById('memPaceSummaryBox');
-      const yearSel = document.getElementById('memPaceYearSelect');
-      if (!box) return;
+// 【1】平均出演ペース・前年同時期比較（その年の今日時点 MM/DD までで比較）
+function renderMemberPaceAndComparison() {
+  if (!selectedMemberName) return;
+  const box = document.getElementById('memPaceSummaryBox');
+  const yearSel = document.getElementById('memPaceYearSelect');
+  if (!box) return;
 
-      const perfs = getSelectedMemberAllPerfs(selectedMemberName).filter(p => p.date);
-      if (perfs.length === 0) {
-        box.innerHTML = `<p class="text-xs text-slate-400 col-span-3 text-center py-3">出演データがありません。</p>`;
-        return;
-      }
+  const perfs = getSelectedMemberAllPerfs(selectedMemberName).filter(p => p.date);
+  if (perfs.length === 0) {
+    box.innerHTML = `<p class="text-xs text-slate-400 col-span-3 text-center py-3">出演データがありません。</p>`;
+    return;
+  }
 
-      const selectedYear = yearSel?.value || 'ALL';
-      const targetPerfs = selectedYear === 'ALL'
-        ? perfs
-        : perfs.filter(p => p.date.startsWith(`${selectedYear}/`));
+  const now = new Date();
+  const refDateStr = todayString || `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+  const refParts = refDateStr.replace(/-/g, '/').split('/');
+  const cutoffMMDD = `${(refParts[1] || '12').padStart(2, '0')}/${(refParts[2] || '31').padStart(2, '0')}`;
+  const cutoffLabel = `${parseInt(refParts[1] || '12', 10)}/${parseInt(refParts[2] || '31', 10)}時点`;
 
-      const activeMonths = new Set(targetPerfs.map(p => p.date.slice(0, 7)));
-      const activeYears = new Set(targetPerfs.map(p => p.date.split('/')[0]));
-      const monthAvg = activeMonths.size > 0 ? (targetPerfs.length / activeMonths.size).toFixed(1) : '0.0';
-      const yearAvg = activeYears.size > 0 ? (targetPerfs.length / activeYears.size).toFixed(1) : '0.0';
+  const isOnOrBeforeCutoffInYear = (dateStr, targetYear) => {
+    const norm = String(dateStr || '').replace(/-/g, '/');
+    if (!norm.startsWith(`${targetYear}/`)) return false;
+    const mmdd = norm.slice(5, 10);
+    return mmdd <= cutoffMMDD;
+  };
 
-      const compareYear = selectedYear === 'ALL'
-        ? (todayString ? todayString.split('/')[0] : String(new Date().getFullYear()))
-        : selectedYear;
-      const prevYear = String(parseInt(compareYear, 10) - 1);
+  const selectedYear = yearSel?.value || 'ALL';
+  const targetPerfs = selectedYear === 'ALL'
+    ? perfs
+    : perfs.filter(p => p.date.startsWith(`${selectedYear}/`));
 
-      const curCount = perfs.filter(p => p.date.startsWith(`${compareYear}/`)).length;
-      const prevCount = perfs.filter(p => p.date.startsWith(`${prevYear}/`)).length;
-      const diff = curCount - prevCount;
-      const diffSign = diff > 0 ? `+${diff}` : `${diff}`;
-      const diffColor = diff >= 0 ? 'text-pink-600' : 'text-slate-600';
+  const activeMonths = new Set(targetPerfs.map(p => p.date.slice(0, 7)));
+  const activeYears = new Set(targetPerfs.map(p => p.date.split('/')[0]));
+  const monthAvg = activeMonths.size > 0 ? (targetPerfs.length / activeMonths.size).toFixed(1) : '0.0';
+  const yearAvg = activeYears.size > 0 ? (targetPerfs.length / activeYears.size).toFixed(1) : '0.0';
 
-      box.innerHTML = `
-        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
-          <div class="text-[11px] text-slate-500 font-bold">月平均ペース（出演月基準）</div>
-          <div class="text-base font-bold text-slate-800 mt-1">${monthAvg}回 / 月</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">${targetPerfs.length}回 ÷ ${activeMonths.size}ヶ月</div>
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
-          <div class="text-[11px] text-slate-500 font-bold">年平均ペース（出演年基準）</div>
-          <div class="text-base font-bold text-slate-800 mt-1">${yearAvg}回 / 年</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">${targetPerfs.length}回 ÷ ${activeYears.size}年</div>
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
-          <div class="text-[11px] text-slate-500 font-bold">${escapeHtml(compareYear)}年 vs ${escapeHtml(prevYear)}年</div>
-          <div class="text-base font-bold ${diffColor} mt-1">${curCount}回 <span class="text-xs">(${diffSign}回)</span></div>
-          <div class="text-[10px] text-slate-400 mt-0.5">前年 ${prevCount}回</div>
-        </div>
-      `;
-    }
+  const compareYear = selectedYear === 'ALL'
+    ? (refParts[0] || String(now.getFullYear()))
+    : selectedYear;
+  const prevYear = String(parseInt(compareYear, 10) - 1);
 
-    function renderMemberWeekdayDistribution() {
-      if (!selectedMemberName) return;
-      const yearSel = document.getElementById('memWeekdayYearSelect');
-      const headingEl = document.getElementById('memWeekdayHeading');
-      const chartBox = document.getElementById('memWeekdayChart');
-      const listBox = document.getElementById('memWeekdayList');
-      if (!chartBox || !listBox) return;
+  const curCount = perfs.filter(p => isOnOrBeforeCutoffInYear(p.date, compareYear)).length;
+  const prevCount = perfs.filter(p => isOnOrBeforeCutoffInYear(p.date, prevYear)).length;
+  const diff = curCount - prevCount;
+  const diffSign = diff > 0 ? `+${diff}` : `${diff}`;
+  const diffColor = diff >= 0 ? 'text-pink-600' : 'text-slate-600';
 
-      const perfs = getSelectedMemberAllPerfs(selectedMemberName).filter(p => p.date);
-      const selectedYear = yearSel?.value || 'ALL';
-      if (headingEl) {
-        headingEl.innerHTML = `<i class="fa-solid fa-calendar-week text-pink-500"></i> 曜日別出演分布（${selectedYear === 'ALL' ? '全期間' : `${escapeHtml(selectedYear)}年`}）`;
-      }
+  box.innerHTML = `
+    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+      <div class="text-[11px] text-slate-500 font-bold">月平均ペース（出演月基準）</div>
+      <div class="text-base font-bold text-slate-800 mt-1">${monthAvg}回 / 月</div>
+      <div class="text-[10px] text-slate-400 mt-0.5">${targetPerfs.length}回 ÷ ${activeMonths.size}ヶ月</div>
+    </div>
+    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+      <div class="text-[11px] text-slate-500 font-bold">年平均ペース（出演年基準）</div>
+      <div class="text-base font-bold text-slate-800 mt-1">${yearAvg}回 / 年</div>
+      <div class="text-[10px] text-slate-400 mt-0.5">${targetPerfs.length}回 ÷ ${activeYears.size}年</div>
+    </div>
+    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+      <div class="text-[11px] text-slate-500 font-bold">${escapeHtml(compareYear)}年 vs ${escapeHtml(prevYear)}年（${escapeHtml(cutoffLabel)}）</div>
+      <div class="text-base font-bold ${diffColor} mt-1">${curCount}回 <span class="text-xs">(${diffSign}回)</span></div>
+      <div class="text-[10px] text-slate-400 mt-0.5">前年同時期 ${prevCount}回</div>
+    </div>
+  `;
+}
 
-      const counts = Array(7).fill(0);
-      perfs.forEach(item => {
-        if (selectedYear !== 'ALL' && !item.date.startsWith(`${selectedYear}/`)) return;
-        const [y, m, d] = item.date.replace(/-/g, '/').split('/').map(n => parseInt(n, 10));
-        const dt = new Date(y, (m || 1) - 1, d || 1);
-        if (!Number.isNaN(dt.getTime())) counts[dt.getDay()] += 1;
+// 【2】曜日別出演分布で回数が多いメンバーを表示
+function renderMemberWeekdayDistribution() {
+  if (!selectedMemberName) return;
+  const yearSel = document.getElementById('memWeekdayYearSelect');
+  const headingEl = document.getElementById('memWeekdayHeading');
+  const chartBox = document.getElementById('memWeekdayChart');
+  const listBox = document.getElementById('memWeekdayList');
+  const topMembersBox = document.getElementById('memWeekdayTopMembersBox');
+  if (!chartBox || !listBox) return;
+
+  const perfs = getSelectedMemberAllPerfs(selectedMemberName).filter(p => p.date);
+  const selectedYear = yearSel?.value || 'ALL';
+  if (headingEl) {
+    headingEl.innerHTML = `<i class="fa-solid fa-calendar-week text-pink-500"></i> 曜日別出演分布（${selectedYear === 'ALL' ? '全期間' : `${escapeHtml(selectedYear)}年`}）`;
+  }
+
+  const counts = Array(7).fill(0);
+  perfs.forEach(item => {
+    if (selectedYear !== 'ALL' && !item.date.startsWith(`${selectedYear}/`)) return;
+    const [y, m, d] = item.date.replace(/-/g, '/').split('/').map(n => parseInt(n, 10));
+    const dt = new Date(y, (m || 1) - 1, d || 1);
+    if (!Number.isNaN(dt.getTime())) counts[dt.getDay()] += 1;
+  });
+
+  const labels = ['日', '月', '火', '水', '木', '金', '土'];
+  const maxCount = Math.max(...counts, 1);
+  const svgWidth = 320, leftPad = 24, rightPad = 10, topPad = 18, bottomPad = 24, plotHeight = 95;
+  const svgHeight = topPad + plotHeight + bottomPad;
+  const slotWidth = (svgWidth - leftPad - rightPad) / 7;
+  const barWidth = Math.max(16, Math.floor(slotWidth * 0.55));
+
+  const barsSvg = counts.map((cnt, idx) => {
+    const cx = leftPad + idx * slotWidth + slotWidth / 2;
+    const x = cx - barWidth / 2;
+    const h = Math.round((cnt / maxCount) * plotHeight);
+    const y = topPad + (plotHeight - h);
+    const labelColor = idx === 0 ? '#ef4444' : (idx === 6 ? '#3b82f6' : '#475569');
+    return `
+      <g>
+        <text x="${cx}" y="${Math.max(10, y - 4)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#db2777">${cnt}</text>
+        <rect x="${x}" y="${y}" width="${barWidth}" height="${Math.max(2, h)}" rx="3" fill="#ec4899"></rect>
+        <text x="${cx}" y="${topPad + plotHeight + 13}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="${labelColor}">${labels[idx]}</text>
+      </g>
+    `;
+  }).join('');
+
+  chartBox.innerHTML = `
+    <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto block">
+      <line x1="${leftPad - 3}" y1="${topPad + plotHeight}" x2="${svgWidth - rightPad}" y2="${topPad + plotHeight}" stroke="#cbd5e1" stroke-width="1"></line>
+      <text x="${leftPad - 6}" y="${topPad + 6}" text-anchor="end" font-size="8.5" fill="#94a3b8">${maxCount}</text>
+      <text x="${leftPad - 6}" y="${topPad + plotHeight}" text-anchor="end" font-size="8.5" fill="#94a3b8">0</text>
+      ${barsSvg}
+    </svg>
+  `;
+
+  listBox.innerHTML = labels.map((lb, idx) => `
+    <div class="bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5 flex justify-between items-center">
+      <span class="font-bold text-slate-700">${lb}曜日</span>
+      <span class="font-bold text-pink-600">${counts[idx]}回</span>
+    </div>
+  `).join('');
+
+  if (topMembersBox) {
+    const memberGroup = getMemberGroup(selectedMemberName);
+    const scopedShows = ALL_SCHEDULE_DATA.filter(item => {
+      if (!item.date) return false;
+      if (selectedYear !== 'ALL' && !item.date.startsWith(`${selectedYear}/`)) return false;
+      const showGroup = normalizeGroupName(item.theater) || item.sourceGroup;
+      return showGroup === memberGroup;
+    });
+
+    const byWeekdayCounts = Array.from({ length: 7 }, () => ({}));
+    scopedShows.forEach(item => {
+      const [y, m, d] = item.date.replace(/-/g, '/').split('/').map(n => parseInt(n, 10));
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      if (Number.isNaN(dt.getTime())) return;
+      const wd = dt.getDay();
+      const uniqueMembers = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
+      uniqueMembers.forEach(mName => {
+        const clean = String(mName || '').trim();
+        if (clean && clean !== '-' && clean !== '－') {
+          byWeekdayCounts[wd][clean] = (byWeekdayCounts[wd][clean] || 0) + 1;
+        }
       });
+    });
 
-      const labels = ['日', '月', '火', '水', '木', '金', '土'];
-      const maxCount = Math.max(...counts, 1);
-      const svgWidth = 320, leftPad = 24, rightPad = 10, topPad = 18, bottomPad = 24, plotHeight = 95;
-      const svgHeight = topPad + plotHeight + bottomPad;
-      const slotWidth = (svgWidth - leftPad - rightPad) / 7;
-      const barWidth = Math.max(16, Math.floor(slotWidth * 0.55));
-
-      const barsSvg = counts.map((cnt, idx) => {
-        const cx = leftPad + idx * slotWidth + slotWidth / 2;
-        const x = cx - barWidth / 2;
-        const h = Math.round((cnt / maxCount) * plotHeight);
-        const y = topPad + (plotHeight - h);
-        const labelColor = idx === 0 ? '#ef4444' : (idx === 6 ? '#3b82f6' : '#475569');
-        return `
-          <g>
-            <text x="${cx}" y="${Math.max(10, y - 4)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#db2777">${cnt}</text>
-            <rect x="${x}" y="${y}" width="${barWidth}" height="${Math.max(2, h)}" rx="3" fill="#ec4899"></rect>
-            <text x="${cx}" y="${topPad + plotHeight + 13}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="${labelColor}">${labels[idx]}</text>
-          </g>
-        `;
-      }).join('');
-
-      chartBox.innerHTML = `
-        <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto block">
-          <line x1="${leftPad - 3}" y1="${topPad + plotHeight}" x2="${svgWidth - rightPad}" y2="${topPad + plotHeight}" stroke="#cbd5e1" stroke-width="1"></line>
-          <text x="${leftPad - 6}" y="${topPad + 6}" text-anchor="end" font-size="8.5" fill="#94a3b8">${maxCount}</text>
-          <text x="${leftPad - 6}" y="${topPad + plotHeight}" text-anchor="end" font-size="8.5" fill="#94a3b8">0</text>
-          ${barsSvg}
-        </svg>
-      `;
-
-      listBox.innerHTML = labels.map((lb, idx) => `
-        <div class="bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5 flex justify-between items-center">
-          <span class="font-bold text-slate-700">${lb}曜日</span>
-          <span class="font-bold text-pink-600">${counts[idx]}回</span>
+    const rowsHtml = labels.map((lb, wd) => {
+      const topList = Object.entries(byWeekdayCounts[wd])
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'))
+        .slice(0, 3);
+      const topText = topList.length > 0
+        ? topList.map(([name, cnt]) => `${escapeHtml(name)}(${cnt}回)`).join(' / ')
+        : '-';
+      return `
+        <div class="flex items-baseline justify-between gap-2 border-b border-pink-100 last:border-b-0 pb-1 last:pb-0">
+          <span class="font-bold text-slate-700 shrink-0">${lb}曜</span>
+          <span class="text-slate-800 font-medium text-right truncate" title="${topText}">${topText}</span>
         </div>
-      `).join('');
+      `;
+    }).join('');
+
+    topMembersBox.innerHTML = `
+      <div class="font-bold text-pink-700 flex items-center gap-1">
+        <i class="fa-solid fa-crown"></i> 曜日別 出演回数が多いメンバー（${escapeHtml(memberGroup)}・${selectedYear === 'ALL' ? '全期間' : `${escapeHtml(selectedYear)}年`}）
+      </div>
+      <div class="space-y-1">${rowsHtml}</div>
+    `;
+  }
+}
+
+// 【3】タイムライン（ポジション初出演）：ポジションが1個も入っていない公演を除外
+function renderMemberFirstPosTimeline() {
+  if (!selectedMemberName) return;
+  const listEl = document.getElementById('memFirstPosTimelineList');
+  const stageSel = document.getElementById('memFirstPosStageFilter');
+  if (!listEl) return;
+
+  const memberPerfs = getSelectedMemberAllPerfs(selectedMemberName);
+  const stageFilter = stageSel?.value || 'ALL';
+  const seenStagePos = new Set();
+  const firstEvents = [];
+
+  memberPerfs.forEach(item => {
+    if (!Array.isArray(item.positionsArray) || item.positionsArray.length === 0) return;
+    const validPosMembers = item.positionsArray.filter(p => p && String(p).trim() !== '' && p !== '-' && p !== '－');
+    if (validPosMembers.length === 0) return;
+
+    const pIdx = item.positionsArray.indexOf(selectedMemberName);
+    if (pIdx === -1) return;
+
+    const stageObj = GLOBAL_STAGE_DATABASE[item.baseStageName] || STAGE_DATABASE[item.baseStageName];
+    const posName = (stageObj && stageObj.fixed && stageObj.fixed[pIdx]) ? stageObj.fixed[pIdx] : `${pIdx + 1}番目`;
+    const key = `${item.baseStageName}::${posName}`;
+    if (!seenStagePos.has(key)) {
+      seenStagePos.add(key);
+      if (stageFilter === 'ALL' || item.baseStageName === stageFilter) {
+        firstEvents.push({
+          date: item.date,
+          id: item.id,
+          theater: item.theater,
+          stageName: formatStageTitle(item.baseStageName),
+          posName
+        });
+      }
     }
+  });
 
-    function renderMemberFirstPosTimeline() {
-      if (!selectedMemberName) return;
-      const listEl = document.getElementById('memFirstPosTimelineList');
-      const stageSel = document.getElementById('memFirstPosStageFilter');
-      if (!listEl) return;
+  if (firstEvents.length === 0) {
+    listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">該当するポジション初出演記録がありません。</p>`;
+    return;
+  }
 
-      const memberPerfs = getSelectedMemberAllPerfs(selectedMemberName);
-      const stageFilter = stageSel?.value || 'ALL';
-      const seenStagePos = new Set();
-      const firstEvents = [];
+  listEl.innerHTML = firstEvents.reverse().map(ev => `
+    <div onclick="jumpToSchedule('${escapeHtml(ev.date)}', '${escapeHtml(ev.id)}')" class="bg-slate-50 border border-slate-200 hover:border-pink-300 rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 cursor-pointer transition">
+      <div>
+        <span class="inline-block bg-pink-100 text-pink-700 font-bold px-2 py-0.5 rounded text-[10px] mr-1.5">
+          ${escapeHtml(ev.posName)}ポジ初出演
+        </span>
+        <span class="font-bold text-slate-800">${escapeHtml(ev.stageName)}</span>
+      </div>
+      <div class="text-[11px] text-slate-500 font-medium">
+        ${escapeHtml(ev.date)}（${escapeHtml(ev.theater)}）
+      </div>
+    </div>
+  `).join('');
+}
 
-      memberPerfs.forEach(item => {
-        if (!Array.isArray(item.positionsArray) || item.positionsArray.length === 0) return;
-        const pIdx = item.positionsArray.indexOf(selectedMemberName);
-        if (pIdx === -1) return;
+// 【4】出演履歴の条件検索・絞り込み（すべての演目・すべてのポジション・すべての曜日）
+function populateMemberHistoryFilterOptions() {
+  const histStageSel = document.getElementById('memHistStage');
+  const histPosSel = document.getElementById('memHistPosition');
+  const histWeekdaySel = document.getElementById('memHistWeekday');
 
-        const stageObj = GLOBAL_STAGE_DATABASE[item.baseStageName] || STAGE_DATABASE[item.baseStageName];
-        const posName = (stageObj && stageObj.fixed && stageObj.fixed[pIdx]) ? stageObj.fixed[pIdx] : `${pIdx + 1}番目`;
-        const key = `${item.baseStageName}::${posName}`;
-        if (!seenStagePos.has(key)) {
-          seenStagePos.add(key);
-          if (stageFilter === 'ALL' || item.baseStageName === stageFilter) {
-            firstEvents.push({
-              date: item.date,
-              id: item.id,
-              theater: item.theater,
-              stageName: formatStageTitle(item.baseStageName),
-              posName
-            });
+  if (histStageSel) {
+    const prevStage = histStageSel.value || '';
+    const allStages = Array.from(new Set(
+      ALL_SCHEDULE_DATA.map(item => item.baseStageName).filter(Boolean)
+    ));
+    histStageSel.innerHTML = '<option value="">すべての演目</option>';
+    allStages.forEach(st => {
+      histStageSel.appendChild(new Option(formatStageTitle(st), st));
+    });
+    histStageSel.value = allStages.includes(prevStage) ? prevStage : '';
+  }
+
+  if (histPosSel) {
+    const prevPos = histPosSel.value || 'ALL';
+    const allPositions = new Set();
+    Object.values(GLOBAL_STAGE_DATABASE).forEach(stageObj => {
+      if (Array.isArray(stageObj.fixed)) {
+        stageObj.fixed.forEach(p => {
+          const clean = String(p || '').trim();
+          if (clean && clean !== '-' && clean !== '－') allPositions.add(clean);
+        });
+      }
+    });
+    ALL_SCHEDULE_DATA.forEach(item => {
+      if (Array.isArray(item.positionsArray)) {
+        item.positionsArray.forEach((p, idx) => {
+          const clean = String(p || '').trim();
+          if (clean && clean !== '-' && clean !== '－') {
+            const stObj = GLOBAL_STAGE_DATABASE[item.baseStageName];
+            const posLabel = (stObj && stObj.fixed && stObj.fixed[idx]) ? stObj.fixed[idx] : clean;
+            if (posLabel && posLabel !== '-' && posLabel !== '－') allPositions.add(posLabel);
           }
-        }
-      });
-
-      if (firstEvents.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">該当するポジション初出演記録がありません。</p>`;
-        return;
+        });
       }
+    });
+    histPosSel.innerHTML = '<option value="ALL">すべてのポジション</option>';
+    Array.from(allPositions).forEach(posName => {
+      histPosSel.appendChild(new Option(`${posName}ポジ`, posName));
+    });
+    histPosSel.value = (prevPos === 'ALL' || allPositions.has(prevPos)) ? prevPos : 'ALL';
+  }
 
-      listEl.innerHTML = firstEvents.reverse().map(ev => `
-        <div onclick="jumpToSchedule('${escapeHtml(ev.date)}', '${escapeHtml(ev.id)}')" class="bg-slate-50 border border-slate-200 hover:border-pink-300 rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 cursor-pointer transition">
-          <div>
-            <span class="inline-block bg-pink-100 text-pink-700 font-bold px-2 py-0.5 rounded text-[10px] mr-1.5">
-              ${escapeHtml(ev.posName)}ポジ初出演
-            </span>
-            <span class="font-bold text-slate-800">${escapeHtml(ev.stageName)}</span>
-          </div>
-          <div class="text-[11px] text-slate-500 font-medium">
-            ${escapeHtml(ev.date)}（${escapeHtml(ev.theater)}）
-          </div>
+  if (histWeekdaySel) {
+    const prevWd = histWeekdaySel.value || 'ALL';
+    const weekdayOptions = [
+      ['ALL', 'すべての曜日'],
+      ['0', '日曜日'],
+      ['1', '月曜日'],
+      ['2', '火曜日'],
+      ['3', '水曜日'],
+      ['4', '木曜日'],
+      ['5', '金曜日'],
+      ['6', '土曜日']
+    ];
+    histWeekdaySel.innerHTML = '';
+    weekdayOptions.forEach(([val, label]) => {
+      histWeekdaySel.appendChild(new Option(label, val));
+    });
+    histWeekdaySel.value = weekdayOptions.some(([v]) => v === prevWd) ? prevWd : 'ALL';
+  }
+}
+
+function resetMemberHistorySearch() {
+  ['memHistKeyword', 'memHistStage', 'memHistDateFrom', 'memHistDateTo'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const posSel = document.getElementById('memHistPosition');
+  if (posSel) posSel.value = 'ALL';
+  const theaterSel = document.getElementById('memHistTheater');
+  if (theaterSel) theaterSel.value = 'ALL';
+  const weekdaySel = document.getElementById('memHistWeekday');
+  if (weekdaySel) weekdaySel.value = 'ALL';
+  const specialChk = document.getElementById('memHistSpecialOnly');
+  if (specialChk) specialChk.checked = false;
+  renderMemberHistorySearch();
+}
+
+function renderMemberHistorySearch() {
+  if (!selectedMemberName) return;
+  const countEl = document.getElementById('memHistResultCount');
+  const listEl = document.getElementById('memHistResultList');
+  const histStageSel = document.getElementById('memHistStage');
+  const histPosSel = document.getElementById('memHistPosition');
+  if (!countEl || !listEl) return;
+
+  const allPerfs = getSelectedMemberAllPerfs(selectedMemberName);
+  const kw = (document.getElementById('memHistKeyword')?.value || '').trim().toLowerCase();
+  const stageVal = histStageSel?.value || '';
+  const posVal = histPosSel?.value || 'ALL';
+  const theaterVal = document.getElementById('memHistTheater')?.value || 'ALL';
+  const weekdayVal = document.getElementById('memHistWeekday')?.value || 'ALL';
+  const dateFrom = document.getElementById('memHistDateFrom')?.value || '';
+  const dateTo = document.getElementById('memHistDateTo')?.value || '';
+  const specialOnly = Boolean(document.getElementById('memHistSpecialOnly')?.checked);
+
+  const filtered = allPerfs.filter(item => {
+    if (stageVal && item.baseStageName !== stageVal) return false;
+    if (theaterVal !== 'ALL' && !(item.theater || '').includes(theaterVal)) return false;
+
+    if (posVal !== 'ALL') {
+      const stageObj = GLOBAL_STAGE_DATABASE[item.baseStageName] || STAGE_DATABASE[item.baseStageName];
+      const pIdx = Array.isArray(item.positionsArray) ? item.positionsArray.indexOf(selectedMemberName) : -1;
+      const itemPosName = pIdx !== -1
+        ? ((stageObj && stageObj.fixed && stageObj.fixed[pIdx]) ? stageObj.fixed[pIdx] : item.positionsArray[pIdx])
+        : '';
+      if (itemPosName !== posVal) return false;
+    }
+
+    const isoDate = (item.date || '').replace(/\//g, '-');
+    if (dateFrom && isoDate < dateFrom) return false;
+    if (dateTo && isoDate > dateTo) return false;
+
+    if (weekdayVal !== 'ALL') {
+      const [y, m, d] = (item.date || '').replace(/-/g, '/').split('/').map(n => parseInt(n, 10));
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      if (Number.isNaN(dt.getTime()) || String(dt.getDay()) !== weekdayVal) return false;
+    }
+
+    const combinedText = `${item.displayTitle || ''} ${item.subTitle || ''} ${item.theater || ''}`;
+    if (specialOnly && !/(生誕祭|初日|千秋楽)/.test(combinedText)) return false;
+    if (kw && !combinedText.toLowerCase().includes(kw)) return false;
+    return true;
+  }).reverse();
+
+  countEl.innerText = `${filtered.length}件ヒット`;
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">条件に一致する出演履歴はありません。</p>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(item => {
+    let posName = "";
+    const stageObj = GLOBAL_STAGE_DATABASE[item.baseStageName] || STAGE_DATABASE[item.baseStageName];
+    if (Array.isArray(item.positionsArray) && item.positionsArray.length > 0) {
+      const pIdx = item.positionsArray.indexOf(selectedMemberName);
+      if (pIdx !== -1) posName = (stageObj && stageObj.fixed && stageObj.fixed[pIdx]) ? stageObj.fixed[pIdx] : "";
+    }
+    const titleStr = formatStageTitle(item.baseStageName) + (item.subTitle ? `  ${item.subTitle.trim()}` : '');
+    return `
+      <div onclick="jumpToSchedule('${escapeHtml(item.date)}', '${escapeHtml(item.id)}')" class="bg-slate-50 border border-slate-200 hover:border-pink-300 rounded-lg p-2.5 space-y-1 cursor-pointer transition">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-slate-500 font-medium">${escapeHtml(item.date)} ${escapeHtml(item.time || '')}</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.theater)}</span>
         </div>
-      `).join('');
-    }
-
-    function resetMemberHistorySearch() {
-      ['memHistKeyword', 'memHistStage', 'memHistDateFrom', 'memHistDateTo'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      const theaterSel = document.getElementById('memHistTheater');
-      if (theaterSel) theaterSel.value = 'ALL';
-      const weekdaySel = document.getElementById('memHistWeekday');
-      if (weekdaySel) weekdaySel.value = 'ALL';
-      const specialChk = document.getElementById('memHistSpecialOnly');
-      if (specialChk) specialChk.checked = false;
-      renderMemberHistorySearch();
-    }
-
-    function renderMemberHistorySearch() {
-      if (!selectedMemberName) return;
-      const countEl = document.getElementById('memHistResultCount');
-      const listEl = document.getElementById('memHistResultList');
-      const histStageSel = document.getElementById('memHistStage');
-      if (!countEl || !listEl) return;
-
-      const allPerfs = getSelectedMemberAllPerfs(selectedMemberName);
-      const kw = (document.getElementById('memHistKeyword')?.value || '').trim().toLowerCase();
-      const stageVal = histStageSel?.value || '';
-      const theaterVal = document.getElementById('memHistTheater')?.value || 'ALL';
-      const weekdayVal = document.getElementById('memHistWeekday')?.value || 'ALL';
-      const dateFrom = document.getElementById('memHistDateFrom')?.value || '';
-      const dateTo = document.getElementById('memHistDateTo')?.value || '';
-      const specialOnly = Boolean(document.getElementById('memHistSpecialOnly')?.checked);
-
-      const filtered = allPerfs.filter(item => {
-        if (stageVal && item.baseStageName !== stageVal) return false;
-        if (theaterVal !== 'ALL' && !(item.theater || '').includes(theaterVal)) return false;
-
-        const isoDate = (item.date || '').replace(/\//g, '-');
-        if (dateFrom && isoDate < dateFrom) return false;
-        if (dateTo && isoDate > dateTo) return false;
-
-        if (weekdayVal !== 'ALL') {
-          const [y, m, d] = (item.date || '').replace(/-/g, '/').split('/').map(n => parseInt(n, 10));
-          const dt = new Date(y, (m || 1) - 1, d || 1);
-          if (Number.isNaN(dt.getTime()) || String(dt.getDay()) !== weekdayVal) return false;
-        }
-
-        const combinedText = `${item.displayTitle || ''} ${item.subTitle || ''} ${item.theater || ''}`;
-        if (specialOnly && !/(生誕祭|初日|千秋楽)/.test(combinedText)) return false;
-        if (kw && !combinedText.toLowerCase().includes(kw)) return false;
-        return true;
-      }).reverse();
-
-      countEl.innerText = `${filtered.length}件ヒット`;
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">条件に一致する出演履歴はありません。</p>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(item => {
-        const titleStr = formatStageTitle(item.baseStageName) + (item.subTitle ? `  ${item.subTitle.trim()}` : '');
-        return `
-          <div onclick="jumpToSchedule('${escapeHtml(item.date)}', '${escapeHtml(item.id)}')" class="bg-slate-50 border border-slate-200 hover:border-pink-300 rounded-lg p-2.5 space-y-1 cursor-pointer transition">
-            <div class="flex items-center gap-2 text-xs">
-              <span class="text-slate-500 font-medium">${escapeHtml(item.date)} ${escapeHtml(item.time || '')}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.theater)}</span>
-            </div>
-            <div class="text-xs font-bold text-slate-800 whitespace-pre-wrap">${escapeHtml(titleStr)}</div>
-          </div>
-        `;
-      }).join('');
-    }
+        <div class="flex justify-between items-center text-xs">
+          <span class="font-bold text-slate-800 whitespace-pre-wrap">${escapeHtml(titleStr)}</span>
+          ${posName ? `<span class="text-[10px] text-slate-500 font-medium ml-auto whitespace-nowrap">${escapeHtml(posName)}ポジ</span>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
 
      function renderMemberDetail() {
       if (!selectedMemberName) return;
