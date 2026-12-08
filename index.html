@@ -710,17 +710,25 @@
         </div>
       </div>
 
-      <!-- メンバー詳細: 検索ビュー -->
+     <!-- メンバー詳細: 検索ビュー -->
       <div id="memberSubView-search" class="hidden space-y-4">
         <!-- 連続出演記録(現在) -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-2">
           <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
-            <i class="fa-solid fa-fire text-pink-500"></i> 連続出演記録(現在)
+            <i class="fa-solid fa-fire text-pink-500"></i> 現在の連続出演記録
           </h3>
           <div id="memberStreakRecordBox" class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm font-bold text-slate-800">
             -
           </div>
           <p class="text-[11px] text-slate-400">※カレンダー上で日付が連続している出演記録のみカウントします。</p>
+        </div>
+
+        <!-- 年・月あたりの平均出演ペース ＆ 去年の同時期との比較 -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
+            <i class="fa-solid fa-gauge-high text-pink-500"></i> 出演ペース
+          </h3>
+          <div id="memberPaceSummaryBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-slate-50 border border-slate-200 rounded-lg p-3"></div>
         </div>
 
         <!-- 出演推移 + グラフ(全期間=年別 / 年選択=月別12ヶ月) -->
@@ -736,9 +744,65 @@
           <div id="memberMonthlyTrendChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
           <div id="memberMonthlyTrendList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs max-h-56 overflow-y-auto pr-1"></div>
         </div>
+
+        <!-- 曜日別出演分布（全期間 / 年ごと） -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <h3 id="memberWeekdayHeading" class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-week text-pink-500"></i> 曜日別出演分布
+            </h3>
+            <select id="memberWeekdayYearSelect" onchange="renderMemberWeekdayDistribution()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1 focus:outline-none">
+              <option value="ALL">全期間</option>
+            </select>
+          </div>
+          <div id="memberWeekdayChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
+          <div id="memberWeekdayList" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs"></div>
+        </div>
+
+        <!-- 出演履歴のタイムライン（「〇〇ポジで初出演」の抽出） -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
+            <i class="fa-solid fa-timeline text-pink-500"></i> 出演履歴タイムライン
+          </h3>
+          <div id="memberFirstPosTimeline" class="space-y-2 max-h-80 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+
+        <!-- 出演履歴の条件検索・絞り込み -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
+            <i class="fa-solid fa-filter text-pink-500"></i> 出演履歴の条件検索・絞り込み
+          </h3>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-2 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="searchHistFilterYear" onchange="renderSearchFilteredHistory()" class="bg-white border border-slate-300 rounded px-2 py-1.5 font-bold text-slate-700">
+                <option value="ALL">すべての年</option>
+              </select>
+              <select id="searchHistFilterStage" onchange="renderSearchFilteredHistory()" class="bg-white border border-slate-300 rounded px-2 py-1.5 font-bold text-slate-700">
+                <option value="ALL">すべての演目</option>
+              </select>
+              <select id="searchHistFilterTheater" onchange="renderSearchFilteredHistory()" class="bg-white border border-slate-300 rounded px-2 py-1.5 font-bold text-slate-700">
+                <option value="ALL">すべての劇場</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap gap-2">
+              <select id="searchHistFilterEventType" onchange="renderSearchFilteredHistory()" class="bg-white border border-slate-300 rounded px-2 py-1.5 font-bold text-slate-700">
+                <option value="ALL">全公演種別</option>
+                <option value="初日">初日</option>
+                <option value="千秋楽">千秋楽</option>
+                <option value="生誕祭">生誕祭</option>
+                <option value="卒業">卒業</option>
+              </select>
+              <input type="text" id="searchHistFilterKeyword" oninput="renderSearchFilteredHistory()" placeholder="公演名・〇〇ポジ・日付で検索"
+                     class="flex-1 min-w-[160px] bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-700">
+              <button type="button" onclick="resetSearchHistoryFilters()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2.5 py-1.5 rounded whitespace-nowrap">
+                リセット
+              </button>
+            </div>
+            <div id="searchHistFilterSummary" class="text-[11px] text-slate-500 font-bold"></div>
+          </div>
+          <div id="searchFilteredHistoryList" class="space-y-2 max-h-80 overflow-y-auto pr-1 text-xs"></div>
+        </div>
       </div>
-    </section>
-  </main>
 
   <!-- スケジュール詳細ポップアップ モーダル -->
   <div id="scheduleModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
