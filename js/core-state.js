@@ -654,12 +654,14 @@ function getAllUniqueMembers() {
   return Array.from(set);
 }
 
-function buildRankingRowHtml(item, extraClass = '') {
+function buildRankingRowHtml(item, bgClass = '') {
   return `
-    <li class="rank-row text-xs ${extraClass}">
-      <span class="rank-pos font-bold text-slate-500"><span class="rank-num">${item.rank}</span>位</span>
-      <span class="font-bold text-slate-800 cursor-pointer hover:text-pink-600 truncate flex-1" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-      <span class="font-bold text-pink-600 ml-2 whitespace-nowrap">${item.count}回</span>
+    <li class="rank-row text-xs ${bgClass}">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="rank-pos font-bold text-slate-500"><span class="rank-num">${item.rank}</span>位</span>
+        <span class="font-bold text-slate-800 cursor-pointer hover:text-pink-600 truncate" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
+      </div>
+      <span class="font-bold text-pink-600 shrink-0 ml-2 whitespace-nowrap">${item.count}回</span>
     </li>
   `;
 }
