@@ -4272,6 +4272,7 @@
         histStageSel.value = stages.includes(prev) ? prev : '';
       }
 
+      populateMemberHistoryFilterOptions();
       renderMemberMonthlyTrend();
       renderMemberPaceAndComparison();
       renderMemberWeekdayDistribution();
@@ -4736,8 +4737,6 @@ function resetMemberHistorySearch() {
   });
   const posSel = document.getElementById('memHistPosition');
   if (posSel) posSel.value = 'ALL';
-  const theaterSel = document.getElementById('memHistTheater');
-  if (theaterSel) theaterSel.value = 'ALL';
   const weekdaySel = document.getElementById('memHistWeekday');
   if (weekdaySel) weekdaySel.value = 'ALL';
   const specialChk = document.getElementById('memHistSpecialOnly');
@@ -4757,7 +4756,6 @@ function renderMemberHistorySearch() {
   const kw = (document.getElementById('memHistKeyword')?.value || '').trim().toLowerCase();
   const stageVal = histStageSel?.value || '';
   const posVal = histPosSel?.value || 'ALL';
-  const theaterVal = document.getElementById('memHistTheater')?.value || 'ALL';
   const weekdayVal = document.getElementById('memHistWeekday')?.value || 'ALL';
   const dateFrom = document.getElementById('memHistDateFrom')?.value || '';
   const dateTo = document.getElementById('memHistDateTo')?.value || '';
@@ -4765,7 +4763,6 @@ function renderMemberHistorySearch() {
 
   const filtered = allPerfs.filter(item => {
     if (stageVal && item.baseStageName !== stageVal) return false;
-    if (theaterVal !== 'ALL' && !(item.theater || '').includes(theaterVal)) return false;
 
     if (posVal !== 'ALL') {
       const stageObj = GLOBAL_STAGE_DATABASE[item.baseStageName] || STAGE_DATABASE[item.baseStageName];
@@ -4786,7 +4783,7 @@ function renderMemberHistorySearch() {
       if (Number.isNaN(dt.getTime()) || String(dt.getDay()) !== weekdayVal) return false;
     }
 
-    const combinedText = `${item.displayTitle || ''} ${item.subTitle || ''} ${item.theater || ''}`;
+    const combinedText = `${item.displayTitle || ''} ${item.subTitle || ''}`;
     if (specialOnly && !/(生誕祭|初日|千秋楽)/.test(combinedText)) return false;
     if (kw && !combinedText.toLowerCase().includes(kw)) return false;
     return true;
