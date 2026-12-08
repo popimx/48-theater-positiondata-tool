@@ -762,7 +762,7 @@
           </div>
           <div id="memWeekdayChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
           <div id="memWeekdayList" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs"></div>
-          <div id="memWeekdayTopMembersBox" class="bg-white border border-slate-200 rounded-lg p-2.5 text-xs space-y-1.5"></div>
+         <div id="memWeekdayTopMembersBox" class="pt-2 border-t border-slate-200 text-xs space-y-1.5"></div>
         </div>
 
         <!-- タイムライン(〇〇ポジで初出演 の抽出) -->
@@ -4624,14 +4624,14 @@ function renderMemberWeekdayDistribution() {
       ? rankingArr.map(item => buildRankingRowHtml(item, item.name === selectedMemberName ? 'bg-pink-50/80' : '')).join('')
       : `<li class="text-xs text-slate-400 text-center py-3 list-none">該当データがありません。</li>`;
 
-    topMembersBox.innerHTML = `
-      <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+      topMembersBox.innerHTML = `
+      <div class="flex items-center justify-between pb-1">
         <span class="font-bold text-slate-800 flex items-center gap-1">
           <i class="fa-solid fa-trophy text-pink-500"></i> ${escapeHtml(labels[wd])}曜日 出演回数ランキング（${escapeHtml(memberGroup)}・${selectedYear === 'ALL' ? '全期間' : `${escapeHtml(selectedYear)}年`}）
         </span>
         <button type="button" onclick="selectMemberWeekdayRanking(${wd})" class="text-[11px] font-bold text-slate-500 hover:text-pink-600">閉じる</button>
       </div>
-      <ul class="rank-list text-xs max-h-64 overflow-y-auto bg-white rounded border border-slate-200">${rowsHtml}</ul>
+      <ul class="rank-list text-xs max-h-64 overflow-y-auto">${rowsHtml}</ul>
     `;
   }
 }
