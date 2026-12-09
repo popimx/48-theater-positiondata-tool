@@ -3946,8 +3946,11 @@
       }
     }
 
-    function buildFormationDiagramHtml(formation) {
-      if (!Array.isArray(formation) || formation.length === 0) return '';
+    function buildFormationDiagramHtml(formationData) {
+      const formation = Array.isArray(formationData)
+        ? formationData
+        : (formationData && Array.isArray(formationData.members) ? formationData.members : []);
+      if (formation.length === 0) return '';
       const hasHighlight = highlightedSongPosSet.size > 0;
 
       const xs = formation.map(p => Number(p.x) || 0);
@@ -4010,7 +4013,7 @@
           </div>
         </div>
       `;
-    }
+    }      
 
     function renderSongParts() {
       const resultArea = document.getElementById('songPartsResult');
