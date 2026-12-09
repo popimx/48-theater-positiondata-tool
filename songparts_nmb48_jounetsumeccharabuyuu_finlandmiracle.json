@@ -1,0 +1,277 @@
+{
+  "stage": "NMB48「情熱！めっちゃ楽舞友」公演",
+  "title": "フィンランド・ミラクル",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ ①",
+      "singers": [11, 4, 16],
+      "lyrics": "フィンランドの湖には 恋が叶うレジェンドがあるって聞いた",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 2 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ ②",
+      "singers": [11, 4],
+      "lyrics": "好きな人を そう振り向かせる",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ③",
+      "singers": [4, 16],
+      "lyrics": "女神様が 眠ってるらしい",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ①",
+      "singers": [4],
+      "lyrics": "世界中の誰もが 手に入れたくなる",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "1番Bメロ ②",
+      "singers": [11],
+      "lyrics": "氷に覆われた奇跡",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ③",
+      "singers": [16],
+      "lyrics": "岸辺で水面(みなも)を見つめ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ④",
+      "singers": [11, 4, 16],
+      "lyrics": "そっと つぶやいてみる",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ①",
+      "singers": [11, 4, 16],
+      "lyrics": "気まぐれだっていい  私だけを見てよ",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ ②",
+      "singers": [11, 4],
+      "lyrics": "ほんの1秒くらい  目が合うだけで…",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ ③",
+      "singers": [11, 4, 16],
+      "lyrics": "気まぐれだっていい  視線に気づいてよ",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ ④",
+      "singers": [4, 16],
+      "lyrics": "厚い雲の切れ間  射し込む陽で",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ ⑤",
+      "singers": [11, 4, 16],
+      "lyrics": "愛を溶かして欲しい",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ ①",
+      "singers": [11, 4, 16],
+      "lyrics": "フィンランドの湖には行けないけど  ネット上で見つけた",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ②",
+      "singers": [4, 16],
+      "lyrics": "ごく普通の風景なのに",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ③",
+      "singers": [11, 4],
+      "lyrics": "どこで何が 起きるのでしょうか?",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ①",
+      "singers": [4],
+      "lyrics": "眺めていて気づいた  本当のことを…",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ②",
+      "singers": [16],
+      "lyrics": "奇跡なんかじゃなくて",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ③",
+      "singers": [11],
+      "lyrics": "勇気がレジェンドなんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ④",
+      "singers": [11, 4, 16],
+      "lyrics": "誰の心にもある",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ ①",
+      "singers": [11, 4, 16],
+      "lyrics": "偶然だっていい  その笑顔を分けて",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ ②",
+      "singers": [11, 16],
+      "lyrics": "好きになってなんて 思わないから",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ ③",
+      "singers": [11, 4, 16],
+      "lyrics": "偶然だっていい  すぐ近くで見てる",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ ④",
+      "singers": [11, 4],
+      "lyrics": "私のこと覚えて  まずそこから",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ ⑤",
+      "singers": [11, 4, 16],
+      "lyrics": "愛に自信を持とう",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ ⑥",
+      "singers": [11, 4, 16],
+      "lyrics": "フィンランド・ミラクル  フィンランド・ミラクル\nフィンランド・ミラクル  フィンランド・ミラクル",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏",
+      "singers": null,
+      "lyrics": "（間奏）",
+      "formation": [
+        { "pos": 11, "x": -3, "y": 1 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ ①",
+      "singers": [11, 4, 16],
+      "lyrics": "気まぐれだっていい  私だけを見てよ",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ ②",
+      "singers": [4, 16],
+      "lyrics": "ほんの1秒くらい  目が合うだけで…",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ ③",
+      "singers": [11, 4, 16],
+      "lyrics": "気まぐれだっていい  視線に気づいてよ",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ ④",
+      "singers": [11, 16],
+      "lyrics": "厚い雲の切れ間  射し込む陽で",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ ⑤",
+      "singers": [11, 4, 16],
+      "lyrics": "愛を溶かして欲しい",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 1 },
+        { "pos": 16, "x": 2, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "アウトロ ①",
+      "singers": [11, 4, 16],
+      "lyrics": "フィンランド・ミラクル  フィンランド・ミラクル",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ②",
+      "singers": [16, 11, 4],
+      "lyrics": "フィンランド・ミラクル  フィンランド・ミラクル",
+      "formation": null
+    }
+  ]
+}
