@@ -35,7 +35,7 @@
     },
     {
       "partTitle": "イントロ",
-      "singers": null,
+      "singers": [],
       "lyrics": null,
       "formation": [
         { "pos": 6, "x": -2.5, "y": 3 },
@@ -133,7 +133,7 @@
     },
     {
       "partTitle": "間奏",
-      "singers": null,
+      "singers": [],
       "lyrics": null,
       "formation": [
         { "pos": 12, "x": -5.5, "y": 3 },
