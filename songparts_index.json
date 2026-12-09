@@ -64,5 +64,88 @@
       "title": "やさしさの地図",
       "file": "songparts_akb48_yumenopopstar_yasashisanochizu.json"
     }
+  ],
+
+  "NMB48「情熱！めっちゃ楽舞友」公演": [
+    {
+      "title": "難波愛",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_nambaai.json"
+    },
+    {
+      "title": "空から愛が降って来る",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_sorakaraaigafuttekuru.json"
+    },
+    {
+      "title": "あまのじゃくバッタ",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_amanojakubatta.json"
+    },
+    {
+      "title": "めっちゃラブユー",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_meccharabuyuu.json"
+    },
+    {
+      "title": "清純タイアド",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_seijuntired.json"
+    },
+    {
+      "title": "プラスティックの唇",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_plasticnokuchibiru.json"
+    },
+    {
+      "title": "フィンランド・ミラクル",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_finlandmiracle.json"
+    },
+    {
+      "title": "Teacher Teacher",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_teacherteacher.json"
+    },
+    {
+      "title": "アボガドじゃね〜し",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_avocadojaneeshi.json"
+    },
+    {
+      "title": "愛が終わってもSelfish",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_aigaowattemoselfish.json"
+    },
+    {
+      "title": "ごめん 愛せないんだ",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_gomenaisenainda.json"
+    },
+    {
+      "title": "妄想マシーン3号機",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_mousoumachine3gouki.json"
+    },
+    {
+      "title": "波が伝えるもの",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_namigatsutaerumono.json"
+    },
+    {
+      "title": "母校へ帰れ!",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_bokouekaere.json"
+    },
+    {
+      "title": "チューストライク",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_chuustrike.json"
+    },
+    {
+      "title": "青春のデッドライン",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_seishunnodeadline.json"
+    },
+    {
+      "title": "初めてのオール",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_hajimetenoall.json"
+    },
+    {
+      "title": "人生 味変や！",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_jinseiajihenya.json"
+    },
+    {
+      "title": "上方ストロングスタイル",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_kamigatastrongstyle.json"
+    },
+    {
+      "title": "光と影の日々",
+      "file": "songparts_nmb48_jounetsumeccharabuyuu_hikaritokagenohibi.json"
+    }
   ]
 }
