@@ -4036,15 +4036,22 @@
         `;
       }
 
+      const activeCount = getActiveSongPosCount();
+
       track.sections.forEach(sec => {
-        const singers = Array.isArray(sec.singers) ? sec.singers : [];
+        const isSingersNull = sec.singers === null || typeof sec.singers === 'undefined';
+        const isSingersArray = Array.isArray(sec.singers);
+        const singers = isSingersNull
+          ? Array.from({ length: activeCount }, (_, idx) => idx + 1)
+          : (isSingersArray ? sec.singers : []);
+
         const hasHighlight = highlightedSongPosSet.size > 0;
         const isSectionHighlighted = singers.some(posNum => highlightedSongPosSet.has(posNum));
 
         let singersHtml = '';
-        if (singers.length === 0) {
+        if (isSingersArray && singers.length === 0) {
           singersHtml = `<span class="text-[11px] font-bold text-slate-400">(間奏・ダンスパート)</span>`;
-        } else {
+        } else if (singers.length > 0) {
           singersHtml = singers.map(posNum => {
             const initialMemberName = getInitialPosMemberName(posNum);
             const name = currentSongPosAssignment[posNum - 1] || initialMemberName;
@@ -4068,6 +4075,45 @@
             `;
           }).join('');
         }
+
+        const cardClass = hasHighlight
+          ? (isSectionHighlighted
+              ? 'border-amber-400 ring-1 ring-amber-300 shadow-sm'
+              : 'bg-white border-slate-200 opacity-45')
+          : 'bg-white border-slate-200 shadow-sm';
+
+        const cardStyle = (hasHighlight && isSectionHighlighted)
+          ? `style="background-color: ${HIGHLIGHT_YELLOW_BG};"`
+          : '';
+
+        const lyricsBorderClass = (hasHighlight && !isSectionHighlighted)
+          ? 'border-slate-200 opacity-50'
+          : (isSectionHighlighted ? 'border-amber-400' : 'border-pink-300');
+
+        html += `
+          <div ${cardStyle} class="rounded-xl border p-3.5 transition ${cardClass}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-white">${escapeHtml(sec.partTitle || '')}</span>
+              ${isSectionHighlighted ? `<span style="background-color: ${HIGHLIGHT_YELLOW_BG};" class="text-[10px] font-bold text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full">歌唱パート</span>` : ''}
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-2 items-start">
+              ${singersHtml}
+            </div>
+
+            ${sec.lyrics ? `
+              <div class="text-xs leading-relaxed text-slate-800 whitespace-pre-line font-medium pl-2 border-l-2 transition ${lyricsBorderClass}">
+                ${escapeHtml(sec.lyrics)}
+              </div>
+            ` : ''}
+
+            ${buildFormationDiagramHtml(sec.formation)}
+          </div>
+        `;
+      });
+
+      resultArea.innerHTML = html;
+    }
 
         const cardClass = hasHighlight
           ? (isSectionHighlighted
