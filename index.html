@@ -3961,7 +3961,7 @@
       const minY = Math.min(1, ...ys);
       const maxY = Math.max(1, ...ys);
       const rowCount = maxY - minY + 1;
-      const boxHeight = Math.max(88, rowCount * 46 + 28);
+      const boxHeight = Math.max(92, rowCount * 50 + 28);
 
       let dotsHtml = '';
       formation.forEach(pt => {
@@ -3975,22 +3975,22 @@
           : 22 + ((yVal - minY) / (maxY - minY)) * 56;
 
         const circleStyle = isHighlighted
-          ? 'background-color: #facc15; border-color: #ca8a04;'
-          : 'background-color: #db2777; border-color: #ffffff;';
+          ? 'background-color: #facc15; color: #1e293b;'
+          : 'background-color: #db2777; color: #ffffff;';
 
-        const stateClass = isHighlighted
-          ? 'ring-2 ring-yellow-300 shadow-sm z-20'
-          : (hasHighlight ? 'opacity-45 z-10' : 'shadow-sm z-10');
+        const itemClass = isHighlighted
+          ? 'z-20'
+          : (hasHighlight ? 'opacity-45 z-10' : 'z-10');
 
-        const numColorClass = isHighlighted
-          ? 'text-slate-900 font-extrabold'
-          : 'text-slate-700 font-bold';
+        const xLabelColor = isHighlighted
+          ? 'text-slate-900 font-bold'
+          : 'text-slate-600 font-medium';
 
         dotsHtml += `
           <div style="left: ${leftPct.toFixed(2)}%; bottom: ${bottomPct.toFixed(2)}%; transform: translate(-50%, 50%);"
-               class="absolute flex flex-col items-center pointer-events-none transition-all ${stateClass}">
-            <div style="${circleStyle}" class="w-4 h-4 rounded-full border"></div>
-            <span class="text-[10px] leading-none mt-1 ${numColorClass}">${escapeHtml(String(pt.pos))}</span>
+               class="absolute flex flex-col items-center pointer-events-none transition-all ${itemClass}">
+            <div style="${circleStyle}" class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold leading-none">${escapeHtml(String(pt.pos))}</div>
+            <span class="text-[9px] leading-none mt-1 ${xLabelColor}">${escapeHtml(String(xVal))}</span>
           </div>
         `;
       });
@@ -4009,11 +4009,11 @@
           </div>
           <div class="text-center text-[10px] font-bold text-pink-600 tracking-widest mt-1">
             ▼ 客席側
-          </div>
+            </div>
         </div>
       `;
-    }   
-      
+    }
+
     function renderSongParts() {
       const resultArea = document.getElementById('songPartsResult');
       const track = currentActiveSongData;
