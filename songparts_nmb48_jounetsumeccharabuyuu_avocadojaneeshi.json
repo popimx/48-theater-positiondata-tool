@@ -1,0 +1,139 @@
+{
+  "stage": "NMB48「情熱！めっちゃ楽舞友」公演",
+  "title": "アボガドじゃね〜し…",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "イントロ",
+      "singers": [5, 2],
+      "lyrics": "イチゴ バナナ アップル\nメロン チェリー オレンジ\nキウィ ピーチ アボカド",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ①",
+      "singers": [2],
+      "lyrics": "目と目が合って ピンと来たのよ  恋が始まるって…",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ②",
+      "singers": [5],
+      "lyrics": "(あのね そのね だよね)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ③",
+      "singers": [2],
+      "lyrics": "今までとはどこか違うよ  胸がきゅんきゅんするの",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ④",
+      "singers": [5],
+      "lyrics": "(あのね そのね だよね)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ",
+      "singers": [5],
+      "lyrics": "だけど (だけど) 私なんかダメ  可愛くないし (自信ないし)\nまわりの女の子に負けてる  悔しいよ Ah~",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ①",
+      "singers": [5, 2],
+      "lyrics": "イチゴ バナナ アップル  甘い香りがする",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ②",
+      "singers": [2, 5],
+      "lyrics": "メロン チェリー オレンジ  ちょっと キスしたくなる\nそこに紛れてる  私はアボカド\nアボガドじゃね〜し アボカドだし…!",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏",
+      "singers": [5, 2],
+      "lyrics": "イチゴ バナナ アップル\nメロン チェリー オレンジ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ①",
+      "singers": [2],
+      "lyrics": "友達までで満足するなら  何も問題はない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ②",
+      "singers": [5],
+      "lyrics": "(あのね そのね かもね)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ③",
+      "singers": [5],
+      "lyrics": "私 それ以上近づきたいよ  もっと仲良くなりたい",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ④",
+      "singers": [2],
+      "lyrics": "(あのね そのね かもね)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ①",
+      "singers": [2],
+      "lyrics": "どんな (どんな) 冷たい仕打ち  仲間外れに (されたって)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ②",
+      "singers": [5],
+      "lyrics": "絶対 あなたをあきらめないよ  恋心 Ah~",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ ①",
+      "singers": [5, 2],
+      "lyrics": "イチゴ バナナ アップル  見た目 可愛いよね",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ ②",
+      "singers": [2, 5],
+      "lyrics": "メロン チェリー オレンジ  ちょっと 付き合いたくなる\nそこに紛れてる  私はアボカド\nアボガドじゃね〜し アボカドだし…!",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏 ②",
+      "singers": [5, 2],
+      "lyrics": "イチゴ バナナ アップル\nメロン チェリー オレンジ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ ①",
+      "singers": [2, 5],
+      "lyrics": "イチゴ バナナ アップル  甘い香りがする\nメロン チェリー オレンジ  ちょっと キスしたくなる\nそこに紛れてる  私はアボカド\nアボガドじゃね〜し アボカドだし…!",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ ②",
+      "singers": [5, 2],
+      "lyrics": "イチゴ バナナ アップル  見た目 可愛いよね",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ ③",
+      "singers": [2, 5],
+      "lyrics": "メロン チェリー オレンジ  ちょっと 付き合いたくなる\nそこに紛れてる  私はアボカド\nアボガドじゃね〜し アボカドだし…!",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": [5, 2],
+      "lyrics": "イチゴ バナナ アップル\nメロン チェリー オレンジ\nイチゴ バナナ アップル\nキウィ ピーチ アボカド",
+      "formation": null
+    }
+  ]
+}
