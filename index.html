@@ -4049,57 +4049,57 @@
         const isSectionHighlighted = singers.some(posNum => highlightedSongPosSet.has(posNum));
 
         let singersHtml = '';
-        if (isSingersArray && singers.length === 0) {
-          singersHtml = `<span class="text-[11px] font-bold text-slate-400">(間奏・ダンスパート)</span>`;
-        } else if (singers.length > 0) {
-          singersHtml = singers.map(posNum => {
-            const initialMemberName = getInitialPosMemberName(posNum);
-            const name = currentSongPosAssignment[posNum - 1] || initialMemberName;
-            const isHit = highlightedSongPosSet.has(posNum);
-            const itemDimClass = (hasHighlight && !isHit) ? 'opacity-35' : '';
-            const chipClass = isHit
-              ? 'text-slate-900 border-amber-400 shadow-sm'
-              : 'bg-pink-50 text-pink-700 border-pink-200';
-            const chipStyle = isHit ? `style="background-color: ${HIGHLIGHT_YELLOW_BG};"` : '';
-            return `
-              <div class="inline-flex flex-col items-center leading-tight transition ${itemDimClass}">
-                <span ${chipStyle} class="px-2 py-1 rounded border text-xs font-bold text-center ${chipClass}">
-                  ${escapeHtml(name)}
-                </span>
-                ${initialMemberName ? `
-                  <span class="text-[9px] text-slate-500 font-medium mt-0.5 text-center">
-                    ${escapeHtml(initialMemberName)}
+        if (!isSingersNull) {
+          if (isSingersArray && singers.length === 0) {
+            singersHtml = `<span class="text-[11px] font-bold text-slate-400">(間奏・ダンスパート)</span>`;
+          } else if (singers.length > 0) {
+            singersHtml = singers.map(posNum => {
+              const initialMemberName = getInitialPosMemberName(posNum);
+              const name = currentSongPosAssignment[posNum - 1] || initialMemberName;
+              const isHit = highlightedSongPosSet.has(posNum);
+              const itemDimClass = (hasHighlight && !isHit) ? 'opacity-35' : '';
+              const chipClass = isHit
+                ? 'text-slate-900 border-amber-400 shadow-sm'
+                : 'bg-pink-50 text-pink-700 border-pink-200';
+              const chipStyle = isHit ? `style="background-color: ${HIGHLIGHT_YELLOW_BG};"` : '';
+              return `
+                <div class="inline-flex flex-col items-center leading-tight transition ${itemDimClass}">
+                  <span ${chipStyle} class="px-2 py-1 rounded border text-xs font-bold text-center ${chipClass}">
+                    ${escapeHtml(name)}
                   </span>
-                ` : ''}
-              </div>
-            `;
-          }).join('');
+                  ${initialMemberName ? `
+                    <span class="text-[9px] text-slate-500 font-medium mt-0.5 text-center">
+                      ${escapeHtml(initialMemberName)}
+                    </span>
+                  ` : ''}
+                </div>
+              `;
+            }).join('');
+          }
         }
 
         const cardClass = hasHighlight
           ? (isSectionHighlighted
-              ? 'border-amber-400 ring-1 ring-amber-300 shadow-sm'
+              ? 'bg-white border-amber-400 ring-1 ring-amber-300 shadow-sm'
               : 'bg-white border-slate-200 opacity-45')
           : 'bg-white border-slate-200 shadow-sm';
-
-        const cardStyle = (hasHighlight && isSectionHighlighted)
-          ? `style="background-color: ${HIGHLIGHT_YELLOW_BG};"`
-          : '';
 
         const lyricsBorderClass = (hasHighlight && !isSectionHighlighted)
           ? 'border-slate-200 opacity-50'
           : (isSectionHighlighted ? 'border-amber-400' : 'border-pink-300');
 
         html += `
-          <div ${cardStyle} class="rounded-xl border p-3.5 transition ${cardClass}">
+          <div class="rounded-xl border p-3.5 transition ${cardClass}">
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-white">${escapeHtml(sec.partTitle || '')}</span>
               ${isSectionHighlighted ? `<span style="background-color: ${HIGHLIGHT_YELLOW_BG};" class="text-[10px] font-bold text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full">歌唱パート</span>` : ''}
             </div>
 
-            <div class="flex flex-wrap gap-2 mb-2 items-start">
-              ${singersHtml}
-            </div>
+            ${singersHtml ? `
+              <div class="flex flex-wrap gap-2 mb-2 items-start">
+                ${singersHtml}
+              </div>
+            ` : ''}
 
             ${sec.lyrics ? `
               <div class="text-xs leading-relaxed text-slate-800 whitespace-pre-line font-medium pl-2 border-l-2 transition ${lyricsBorderClass}">
@@ -4114,7 +4114,7 @@
 
       resultArea.innerHTML = html;
     }
-        
+      
     function openMemberDetail(memberName, skipHash = false) {
       selectedMemberName = memberName;
       currentStageKey = null;
