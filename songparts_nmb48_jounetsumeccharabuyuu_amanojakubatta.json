@@ -184,31 +184,31 @@
       "formation": null
     },
     {
-      "partTitle": "1番Bメロ ①",
+      "partTitle": "間奏",
       "singers": [12, 5, 11, 13],
       "lyrics": "ぴょんぴょんぴょんぴょんぴょんぴょんぴょんぴょん\n反対に跳んでる",
       "formation": null
     },
     {
-      "partTitle": "1番Bメロ ②",
+      "partTitle": "1番Bメロ ①",
       "singers": [6, 3, 7],
       "lyrics": "何歳(いくつ)になっても 私は\"チュウニビョウ\"",
       "formation": null
     },
     {
-      "partTitle": "1番Bメロ ③",
+      "partTitle": "1番Bメロ ②",
       "singers": [2, 1, 4],
       "lyrics": "ほっといて! ほっといて! 一人でも生きて行ける",
       "formation": null
     },
     {
-      "partTitle": "1番Bメロ ④",
+      "partTitle": "1番Bメロ ③",
       "singers": [16, 9, 8],
       "lyrics": "大人が言うこと すべてがうるさい",
       "formation": null
     },
     {
-      "partTitle": "1番Bメロ ⑤",
+      "partTitle": "1番Bメロ ④",
       "singers": [15, 14, 10],
       "lyrics": "思春期は難しい 話してもわからないよ",
       "formation": null
@@ -253,7 +253,13 @@
     {
       "partTitle": "間奏 ③",
       "singers": [13, 11, 5, 12],
-      "lyrics": "リカカーカカーカカー 理解しない\n右は左 左は右\n上は下で下は上よ",
+      "lyrics": "リカカーカカーカカー 理解しない\n右は左 左は右",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏 ④",
+      "singers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+      "lyrics": "上は下で下は上よ",
       "formation": null
     },
     {
@@ -305,45 +311,39 @@
       "formation": null
     },
     {
-      "partTitle": "2番Bメロ ①",
+      "partTitle": "間奏",
       "singers": [14, 10, 15],
       "lyrics": "ぴょんぴょんぴょんぴょんぴょんぴょんぴょんぴょん\n真っ直ぐに跳べない",
       "formation": null
     },
     {
-      "partTitle": "2番Bメロ ②",
+      "partTitle": "2番Bメロ ①",
       "singers": [7, 3, 6],
       "lyrics": "わかっているけどごめんね \"ハンコウキ\"",
       "formation": null
     },
     {
-      "partTitle": "2番Bメロ ③",
+      "partTitle": "2番Bメロ ②",
       "singers": [4, 1, 2],
       "lyrics": "しょうがない! しょうがない! 誰にでもきっとあるわ",
       "formation": null
     },
     {
-      "partTitle": "2番Bメロ ④",
+      "partTitle": "2番Bメロ ③",
       "singers": [13, 11, 5, 12],
       "lyrics": "大人になるまでどうにもならない",
       "formation": null
     },
     {
-      "partTitle": "2番Bメロ ⑤",
+      "partTitle": "2番Bメロ ④",
       "singers": [8, 14, 16, 10, 9, 15],
       "lyrics": "繊細なお年頃 いいコにはなりたくない",
       "formation": null
     },
     {
-      "partTitle": "2番サビ",
+      "partTitle": "ラストサビ ①",
       "singers": null,
       "lyrics": "君に好きだと言われても 素直に態度に出せない\n見つめられたら 背を向ける ホントは私も好きよ",
-      "formation": null
-    },
-    {
-      "partTitle": "ラストサビ",
-      "singers": null,
-      "lyrics": "君に好きだと言われても どういう顔すればいいの?\n嬉しいけど 逃げ出しそう ホントは好きと言いたい",
       "formation": {
         "members": [
           { "pos": 14, "x": -7.5, "y": 4 },
@@ -364,6 +364,12 @@
           { "pos": 2, "x": 7.5, "y": 1 }
         ]
       }
+    },
+    {
+      "partTitle": "ラストサビ ②",
+      "singers": null,
+      "lyrics": "君に好きだと言われても どういう顔すればいいの?\n嬉しいけど 逃げ出しそう ホントは好きと言いたい",
+      "formation": null
     },
     {
       "partTitle": "アウトロ ①",
@@ -428,7 +434,13 @@
     {
       "partTitle": "アウトロ ⑪",
       "singers": [14, 8, 16, 9, 10, 15],
-      "lyrics": "あまのじゃくバッタ わかってあげて\nぴょん!",
+      "lyrics": "あまのじゃくバッタ わかってあげて",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ⑫",
+      "singers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+      "lyrics": "ぴょん!",
       "formation": null
     }
   ]
