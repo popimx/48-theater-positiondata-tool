@@ -3961,7 +3961,11 @@
       const minY = Math.min(1, ...ys);
       const maxY = Math.max(1, ...ys);
       const rowCount = maxY - minY + 1;
-      const boxHeight = Math.max(92, rowCount * 50 + 28);
+
+      const topPaddingPx = 22;
+      const bottomPaddingPx = 22;
+      const rowStepPx = 46;
+      const boxHeight = Math.max(92, topPaddingPx + bottomPaddingPx + (rowCount - 1) * rowStepPx);
 
       let dotsHtml = '';
       formation.forEach(pt => {
@@ -3970,9 +3974,10 @@
         const yVal = Number(pt.y) || 1;
 
         const leftPct = 8 + ((xVal - minX) / spanX) * 84;
-        const bottomPct = rowCount === 1
-          ? 52
-          : 22 + ((yVal - minY) / (maxY - minY)) * 56;
+        const topPx = rowCount === 1
+          ? boxHeight / 2
+          : topPaddingPx + (maxY - yVal) * rowStepPx;
+        const bottomPx = boxHeight - topPx;
 
         const circleStyle = isHighlighted
           ? 'background-color: #facc15; color: #1e293b;'
@@ -3987,7 +3992,7 @@
           : 'text-slate-600 font-medium';
 
         dotsHtml += `
-          <div style="left: ${leftPct.toFixed(2)}%; bottom: ${bottomPct.toFixed(2)}%; transform: translate(-50%, 50%);"
+          <div style="left: ${leftPct.toFixed(2)}%; bottom: ${bottomPx}px; transform: translate(-50%, 50%);"
                class="absolute flex flex-col items-center pointer-events-none transition-all ${itemClass}">
             <div style="${circleStyle}" class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold leading-none">${escapeHtml(String(pt.pos))}</div>
             <span class="text-[9px] leading-none mt-1 ${xLabelColor}">${escapeHtml(String(xVal))}</span>
