@@ -1,0 +1,225 @@
+{
+  "stage": "NMB48「情熱！めっちゃ楽舞友」公演",
+  "title": "母校へ帰れ！",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "イントロ",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 11, "x": -7.5, "y": 4 },
+        { "pos": 13, "x": -4.5, "y": 4 },
+        { "pos": 8, "x": 0, "y": 4 },
+        { "pos": 10, "x": 4.5, "y": 4 },
+        { "pos": 12, "x": 7.5, "y": 4 },
+        { "pos": 15, "x": -6, "y": 3 },
+        { "pos": 14, "x": -3, "y": 3 },
+        { "pos": 9, "x": 3, "y": 3 },
+        { "pos": 16, "x": 6, "y": 3 },
+        { "pos": 7, "x": -4.5, "y": 2 },
+        { "pos": 6, "x": -1.5, "y": 2 },
+        { "pos": 4, "x": 1.5, "y": 2 },
+        { "pos": 5, "x": 4.5, "y": 2 },
+        { "pos": 1, "x": -3, "y": 1 },
+        { "pos": 3, "x": 0, "y": 1 },
+        { "pos": 2, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ ①",
+      "singers": [1, 3, 2],
+      "lyrics": "人間(ひと)はいくつになったって",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ②",
+      "singers": [6, 4],
+      "lyrics": "(愚かで)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ③",
+      "singers": [1, 3, 2],
+      "lyrics": "失敗ばかりをするものだ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ④",
+      "singers": [6, 4],
+      "lyrics": "(何度も)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ⑤",
+      "singers": [1, 3, 2],
+      "lyrics": "頑張っていたって ダメな時もあるさ  そんなに落ち込むな",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ①",
+      "singers": [6, 4],
+      "lyrics": "いつの間にか君も僕も",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ②",
+      "singers": [7, 5],
+      "lyrics": "大人になってしまったんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ③",
+      "singers": [14, 8, 9],
+      "lyrics": "何も成長していない",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ④",
+      "singers": [13, 15, 16],
+      "lyrics": "自己嫌悪に陥るのさ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ⑤",
+      "singers": [11, 10, 12],
+      "lyrics": "どうやって 生きて行けばいいんだ？",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ⑥",
+      "singers": [1, 3, 2],
+      "lyrics": "もう 死にたくなって来たよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ①",
+      "singers": null,
+      "lyrics": "さあ 母校へ帰れ！人生の道 迷ったら\n一度来た道 引き返して あの校庭に立つんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ②",
+      "singers": null,
+      "lyrics": "さあ 母校へ帰れ！見失ってしまった夢は\n教室の机の中 また一から 探そうか",
+      "formation": [
+        { "pos": 11, "x": -6, "y": 3 },
+        { "pos": 13, "x": -4, "y": 3 },
+        { "pos": 15, "x": -2, "y": 3 },
+        { "pos": 14, "x": 0, "y": 3 },
+        { "pos": 16, "x": 2, "y": 3 },
+        { "pos": 10, "x": 4, "y": 3 },
+        { "pos": 12, "x": 6, "y": 3 },
+        { "pos": 8, "x": -5, "y": 2 },
+        { "pos": 7, "x": -3, "y": 2 },
+        { "pos": 6, "x": -1, "y": 2 },
+        { "pos": 4, "x": 1, "y": 2 },
+        { "pos": 5, "x": 3, "y": 2 },
+        { "pos": 9, "x": 5, "y": 2 },
+        { "pos": 1, "x": -2, "y": 1 },
+        { "pos": 3, "x": 0, "y": 1 },
+        { "pos": 2, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ ①",
+      "singers": [5, 7],
+      "lyrics": "太陽があっと言う間に",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ②",
+      "singers": [8, 14, 9],
+      "lyrics": "(沈んで)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ③",
+      "singers": [7, 5],
+      "lyrics": "消えてしまうなんて知らなかった",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ④",
+      "singers": [8, 14, 9],
+      "lyrics": "(今まで)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ⑤",
+      "singers": [13, 15, 16],
+      "lyrics": "このベンチに座って ずっと眺めてたから",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ⑥",
+      "singers": [11, 10, 12],
+      "lyrics": "やっと気づいたんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ①",
+      "singers": [1, 3, 2],
+      "lyrics": "生きることに必死すぎて 大事なことを見逃していた\nまわりの景色も変わる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ②",
+      "singers": [6, 4],
+      "lyrics": "街の灯りも一斉に 灯(とも)ったわけじゃなかった\nなぜ 取り残された気がする？",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ ①",
+      "singers": null,
+      "lyrics": "さあ 母校へ帰れ！ 帰る場所がなくなったら\nいつだって戻って来い  あの言葉を思い出す",
+      "formation": [
+        { "pos": 11, "x": -6, "y": 3 },
+        { "pos": 13, "x": -4, "y": 3 },
+        { "pos": 15, "x": -2, "y": 3 },
+        { "pos": 14, "x": 0, "y": 3 },
+        { "pos": 16, "x": 2, "y": 3 },
+        { "pos": 10, "x": 4, "y": 3 },
+        { "pos": 12, "x": 6, "y": 3 },
+        { "pos": 8, "x": -5, "y": 2 },
+        { "pos": 7, "x": -3, "y": 2 },
+        { "pos": 6, "x": -1, "y": 2 },
+        { "pos": 4, "x": 1, "y": 2 },
+        { "pos": 5, "x": 3, "y": 2 },
+        { "pos": 9, "x": 5, "y": 2 },
+        { "pos": 1, "x": -2, "y": 1 },
+        { "pos": 3, "x": 0, "y": 1 },
+        { "pos": 2, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ ①",
+      "singers": null,
+      "lyrics": "さあ 母校へ帰れ！ もしも泣きたくなったら\nあの懐かしい校庭へ 涙を捨てに行けよ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ ②",
+      "singers": null,
+      "lyrics": "さあ 母校へ帰れ！ 何もできなかった自分\nあの頃を思い出して やり直そう もう一度",
+      "formation": [
+        { "pos": 11, "x": -6, "y": 3 },
+        { "pos": 13, "x": -4, "y": 3 },
+        { "pos": 15, "x": -2, "y": 3 },
+        { "pos": 14, "x": 0, "y": 3 },
+        { "pos": 16, "x": 2, "y": 3 },
+        { "pos": 10, "x": 4, "y": 3 },
+        { "pos": 12, "x": 6, "y": 3 },
+        { "pos": 8, "x": -5, "y": 2 },
+        { "pos": 7, "x": -3, "y": 2 },
+        { "pos": 6, "x": -1, "y": 2 },
+        { "pos": 4, "x": 1, "y": 2 },
+        { "pos": 5, "x": 3, "y": 2 },
+        { "pos": 9, "x": 5, "y": 2 },
+        { "pos": 1, "x": -2, "y": 1 },
+        { "pos": 3, "x": 0, "y": 1 },
+        { "pos": 2, "x": 2, "y": 1 }
+      ]
+    }
+  ]
+}
