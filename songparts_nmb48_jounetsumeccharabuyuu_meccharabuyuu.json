@@ -5,7 +5,7 @@
   "sections": [
     {
       "partTitle": "イントロ",
-      "singers": [],
+      "singers": null,
       "lyrics": "Yeah！めっちゃラブユー！めっちゃラブユー！めっちゃラブユー！",
       "formation": [
         { "pos": 8, "x": -4.5, "y": 2 },
@@ -81,7 +81,7 @@
     },
     {
       "partTitle": "1番サビ ①",
-      "singers": [],
+      "singers": null,
       "lyrics": "何でやろう？ 理由が見つからへん\nどこにどう惹かれたんか わからんねん！",
       "formation": [
         { "pos": 15, "x": -4, "y": 5 },
@@ -104,13 +104,13 @@
     },
     {
       "partTitle": "1番サビ ②",
-      "singers": [],
+      "singers": null,
       "lyrics": "何でやろう？ また 会いたくなってまう\nそんなイケメンちゃうしな  恋とは謎や！",
       "formation": null
     },
     {
       "partTitle": "間奏",
-      "singers": [],
+      "singers": null,
       "lyrics": "めっちゃ好きや！めっちゃ好きや！めっちゃ好きや！",
       "formation": null
     },
@@ -186,7 +186,7 @@
     },
     {
       "partTitle": "2番サビ ①",
-      "singers": [],
+      "singers": null,
       "lyrics": "しゃあないやん  なんか 不自然やろ？\nロマンティックが小っ恥ずかしい  不思議やな",
       "formation": [
         { "pos": 15, "x": -4, "y": 5 },
@@ -209,7 +209,7 @@
     },
     {
       "partTitle": "2番サビ ②",
-      "singers": [],
+      "singers": null,
       "lyrics": "しゃあないやん  このまま 行っとこか？\nそらな 自分によう似合(にお)うてる  ええかもな",
       "formation": null
     },
@@ -256,7 +256,7 @@
     },
     {
       "partTitle": "ラストサビ ①",
-      "singers": [],
+      "singers": null,
       "lyrics": "何でやねん？ 理由が見つからへん\nどこにどう惹かれたんか わからんねん！",
       "formation": [
         { "pos": 15, "x": -4, "y": 5 },
@@ -279,13 +279,13 @@
     },
     {
       "partTitle": "ラストサビ ②",
-      "singers": [],
+      "singers": null,
       "lyrics": "何でやろう？ また 会いたくなってまう\nそんなイケメンちゃうしな  恋とは謎や!",
       "formation": null
     },
     {
       "partTitle": "アウトロ",
-      "singers": [],
+      "singers": null,
       "lyrics": "めっちゃラブュー！めっちゃラブユー！めっちゃラブュー！",
       "formation": null
     }
