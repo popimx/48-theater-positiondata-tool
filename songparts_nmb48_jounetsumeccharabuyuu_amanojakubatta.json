@@ -1,0 +1,435 @@
+{
+  "stage": "NMB48「情熱！めっちゃ楽舞友」公演",
+  "title": "あまのじゃくバッタ",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "イントロ ①",
+      "singers": [7, 3, 6],
+      "lyrics": "あまのじゃくバッタ 心の陰から",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ ②",
+      "singers": [2, 1, 4],
+      "lyrics": "あまのじゃくバッタ ぴょんと跳んだ",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ ③",
+      "singers": [12, 5, 11, 13],
+      "lyrics": "あまのじゃくバッタ 面倒くさいよね\nあまのじゃくバッタ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ①",
+      "singers": [6, 3, 7],
+      "lyrics": "勉強 勉強しなさい",
+      "formation": {
+        "members": [
+          { "pos": 12, "x": -4.5, "y": 4 },
+          { "pos": 5, "x": -1.5, "y": 4 },
+          { "pos": 11, "x": 1.5, "y": 4 },
+          { "pos": 13, "x": 4.5, "y": 4 },
+          { "pos": 15, "x": -6, "y": 3 },
+          { "pos": 6, "x": -3, "y": 3 },
+          { "pos": 3, "x": 0, "y": 3 },
+          { "pos": 7, "x": 3, "y": 3 },
+          { "pos": 8, "x": 6, "y": 3 },
+          { "pos": 14, "x": -6, "y": 2 },
+          { "pos": 2, "x": -1, "y": 2 },
+          { "pos": 4, "x": 1, "y": 2 },
+          { "pos": 9, "x": 6, "y": 2 },
+          { "pos": 10, "x": -6, "y": 1 },
+          { "pos": 1, "x": 0, "y": 1 },
+          { "pos": 16, "x": 6, "y": 1 }
+        ]
+      }
+    },
+    {
+      "partTitle": "1番Aメロ ②",
+      "singers": [2, 1, 4],
+      "lyrics": "途端にやる気がなくなる",
+      "formation": {
+        "members": [
+          { "pos": 12, "x": -4.5, "y": 4 },
+          { "pos": 5, "x": -1.5, "y": 4 },
+          { "pos": 11, "x": 1.5, "y": 4 },
+          { "pos": 13, "x": 4.5, "y": 4 },
+          { "pos": 15, "x": -6, "y": 3 },
+          { "pos": 6, "x": -3, "y": 3 },
+          { "pos": 3, "x": 0, "y": 3 },
+          { "pos": 7, "x": 3, "y": 3 },
+          { "pos": 8, "x": 6, "y": 3 },
+          { "pos": 14, "x": -6, "y": 2 },
+          { "pos": 2, "x": -1, "y": 2 },
+          { "pos": 4, "x": 1, "y": 2 },
+          { "pos": 9, "x": 6, "y": 2 },
+          { "pos": 10, "x": -6, "y": 1 },
+          { "pos": 1, "x": 0, "y": 1 },
+          { "pos": 16, "x": 6, "y": 1 }
+        ]
+      }
+    },
+    {
+      "partTitle": "1番Aメロ ③",
+      "singers": [6, 3, 7],
+      "lyrics": "部屋の中を片付けなさい",
+      "formation": {
+        "members": [
+          { "pos": 12, "x": -4.5, "y": 4 },
+          { "pos": 5, "x": -1.5, "y": 4 },
+          { "pos": 11, "x": 1.5, "y": 4 },
+          { "pos": 13, "x": 4.5, "y": 4 },
+          { "pos": 15, "x": -6, "y": 3 },
+          { "pos": 6, "x": -3, "y": 3 },
+          { "pos": 3, "x": 0, "y": 3 },
+          { "pos": 7, "x": 3, "y": 3 },
+          { "pos": 8, "x": 6, "y": 3 },
+          { "pos": 14, "x": -6, "y": 2 },
+          { "pos": 2, "x": -1, "y": 2 },
+          { "pos": 4, "x": 1, "y": 2 },
+          { "pos": 9, "x": 6, "y": 2 },
+          { "pos": 10, "x": -6, "y": 1 },
+          { "pos": 1, "x": 0, "y": 1 },
+          { "pos": 16, "x": 6, "y": 1 }
+        ]
+      }
+    },
+    {
+      "partTitle": "1番Aメロ ④",
+      "singers": [12, 5, 11, 13],
+      "lyrics": "散らかしたくなる なぜだろう?",
+      "formation": {
+        "members": [
+          { "pos": 12, "x": -4.5, "y": 4 },
+          { "pos": 5, "x": -1.5, "y": 4 },
+          { "pos": 11, "x": 1.5, "y": 4 },
+          { "pos": 13, "x": 4.5, "y": 4 },
+          { "pos": 15, "x": -6, "y": 3 },
+          { "pos": 6, "x": -3, "y": 3 },
+          { "pos": 3, "x": 0, "y": 3 },
+          { "pos": 7, "x": 3, "y": 3 },
+          { "pos": 8, "x": 6, "y": 3 },
+          { "pos": 14, "x": -6, "y": 2 },
+          { "pos": 2, "x": -1, "y": 2 },
+          { "pos": 4, "x": 1, "y": 2 },
+          { "pos": 9, "x": 6, "y": 2 },
+          { "pos": 10, "x": -6, "y": 1 },
+          { "pos": 1, "x": 0, "y": 1 },
+          { "pos": 16, "x": 6, "y": 1 }
+        ]
+      }
+    },
+    {
+      "partTitle": "1番Aメロ ⑤",
+      "singers": [8, 9, 16],
+      "lyrics": "スマホいじるのをやめなさい",
+      "formation": {
+        "members": [
+          { "pos": 12, "x": -4.5, "y": 4 },
+          { "pos": 5, "x": -1.5, "y": 4 },
+          { "pos": 11, "x": 1.5, "y": 4 },
+          { "pos": 13, "x": 4.5, "y": 4 },
+          { "pos": 15, "x": -6, "y": 3 },
+          { "pos": 6, "x": -3, "y": 3 },
+          { "pos": 3, "x": 0, "y": 3 },
+          { "pos": 7, "x": 3, "y": 3 },
+          { "pos": 8, "x": 6, "y": 3 },
+          { "pos": 14, "x": -6, "y": 2 },
+          { "pos": 2, "x": -1, "y": 2 },
+          { "pos": 4, "x": 1, "y": 2 },
+          { "pos": 9, "x": 6, "y": 2 },
+          { "pos": 10, "x": -6, "y": 1 },
+          { "pos": 1, "x": 0, "y": 1 },
+          { "pos": 16, "x": 6, "y": 1 }
+        ]
+      }
+    },
+    {
+      "partTitle": "1番Aメロ ⑥",
+      "singers": [10, 14, 15],
+      "lyrics": "朝までラインやってやる",
+      "formation": {
+        "members": [
+          { "pos": 12, "x": -4.5, "y": 4 },
+          { "pos": 5, "x": -1.5, "y": 4 },
+          { "pos": 11, "x": 1.5, "y": 4 },
+          { "pos": 13, "x": 4.5, "y": 4 },
+          { "pos": 15, "x": -6, "y": 3 },
+          { "pos": 6, "x": -3, "y": 3 },
+          { "pos": 3, "x": 0, "y": 3 },
+          { "pos": 7, "x": 3, "y": 3 },
+          { "pos": 8, "x": 6, "y": 3 },
+          { "pos": 14, "x": -6, "y": 2 },
+          { "pos": 2, "x": -1, "y": 2 },
+          { "pos": 4, "x": 1, "y": 2 },
+          { "pos": 9, "x": 6, "y": 2 },
+          { "pos": 10, "x": -6, "y": 1 },
+          { "pos": 1, "x": 0, "y": 1 },
+          { "pos": 16, "x": 6, "y": 1 }
+        ]
+      }
+    },
+    {
+      "partTitle": "1番Aメロ ⑦",
+      "singers": [8, 9, 16],
+      "lyrics": "塾を休んじゃいけません",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ⑧",
+      "singers": [10, 14, 15],
+      "lyrics": "行ったふりをして友達と会おう",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ①",
+      "singers": [12, 5, 11, 13],
+      "lyrics": "ぴょんぴょんぴょんぴょんぴょんぴょんぴょんぴょん\n反対に跳んでる",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ②",
+      "singers": [6, 3, 7],
+      "lyrics": "何歳(いくつ)になっても 私は\"チュウニビョウ\"",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ③",
+      "singers": [2, 1, 4],
+      "lyrics": "ほっといて! ほっといて! 一人でも生きて行ける",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ④",
+      "singers": [16, 9, 8],
+      "lyrics": "大人が言うこと すべてがうるさい",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ⑤",
+      "singers": [15, 14, 10],
+      "lyrics": "思春期は難しい 話してもわからないよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "君に好きだと言われても 素直に態度に出せない\n見つめられたら 背を向ける ホントは私も好きよ",
+      "formation": {
+        "members": [
+          { "pos": 16, "x": -7.5, "y": 2 },
+          { "pos": 9, "x": -5.5, "y": 2 },
+          { "pos": 8, "x": -3.5, "y": 2 },
+          { "pos": 4, "x": -1.5, "y": 2 },
+          { "pos": 1, "x": 0.5, "y": 2 },
+          { "pos": 2, "x": 2.5, "y": 2 },
+          { "pos": 15, "x": 4.5, "y": 2 },
+          { "pos": 14, "x": 6.5, "y": 2 },
+          { "pos": 13, "x": -6.5, "y": 1 },
+          { "pos": 11, "x": -4.5, "y": 1 },
+          { "pos": 7, "x": -2.5, "y": 1 },
+          { "pos": 3, "x": -0.5, "y": 1 },
+          { "pos": 6, "x": 1.5, "y": 1 },
+          { "pos": 5, "x": 3.5, "y": 1 },
+          { "pos": 12, "x": 5.5, "y": 1 },
+          { "pos": 10, "x": 7.5, "y": 1 }
+        ]
+      }
+    },
+    {
+      "partTitle": "間奏 ①",
+      "singers": [7, 3, 6],
+      "lyrics": "イタタータタータター イタすぎる\nイタタ イタタ イタタ イタタ",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏 ②",
+      "singers": [4, 1, 2],
+      "lyrics": "イタタータタータター イタすぎる\n真逆の恋なのに…",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏 ③",
+      "singers": [13, 11, 5, 12],
+      "lyrics": "リカカーカカーカカー 理解しない\n右は左 左は右\n上は下で下は上よ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ①",
+      "singers": [7, 3, 6],
+      "lyrics": "制服をちゃんと着なさい",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ②",
+      "singers": [4, 1, 2],
+      "lyrics": "スカート短くしたくなる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ③",
+      "singers": [11, 13, 12, 5],
+      "lyrics": "お化粧なんかはいけません",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ④",
+      "singers": [8, 14, 16, 10, 9, 15],
+      "lyrics": "アイプチをしたくなる なぜだろう?",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ⑤",
+      "singers": [7, 3, 6],
+      "lyrics": "門限9時を守りなさい",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ⑥",
+      "singers": [4, 1, 2],
+      "lyrics": "10時まで遊んで帰ろう",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ⑦",
+      "singers": [11, 13, 12, 5],
+      "lyrics": "親の言うこと聞きなさい",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ⑧",
+      "singers": [8, 16, 9],
+      "lyrics": "ガミガミ言われて反抗したくなる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ①",
+      "singers": [14, 10, 15],
+      "lyrics": "ぴょんぴょんぴょんぴょんぴょんぴょんぴょんぴょん\n真っ直ぐに跳べない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ②",
+      "singers": [7, 3, 6],
+      "lyrics": "わかっているけどごめんね \"ハンコウキ\"",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ③",
+      "singers": [4, 1, 2],
+      "lyrics": "しょうがない! しょうがない! 誰にでもきっとあるわ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ④",
+      "singers": [13, 11, 5, 12],
+      "lyrics": "大人になるまでどうにもならない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ⑤",
+      "singers": [8, 14, 16, 10, 9, 15],
+      "lyrics": "繊細なお年頃 いいコにはなりたくない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "君に好きだと言われても 素直に態度に出せない\n見つめられたら 背を向ける ホントは私も好きよ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "君に好きだと言われても どういう顔すればいいの?\n嬉しいけど 逃げ出しそう ホントは好きと言いたい",
+      "formation": {
+        "members": [
+          { "pos": 14, "x": -7.5, "y": 4 },
+          { "pos": 16, "x": -3.5, "y": 4 },
+          { "pos": 13, "x": 0.5, "y": 4 },
+          { "pos": 10, "x": 4.5, "y": 4 },
+          { "pos": 8, "x": -6.5, "y": 3 },
+          { "pos": 12, "x": -2.5, "y": 3 },
+          { "pos": 9, "x": 1.5, "y": 3 },
+          { "pos": 15, "x": 5.5, "y": 3 },
+          { "pos": 4, "x": -5.5, "y": 2 },
+          { "pos": 6, "x": -1.5, "y": 2 },
+          { "pos": 7, "x": 2.5, "y": 2 },
+          { "pos": 5, "x": 6.5, "y": 2 },
+          { "pos": 11, "x": -4.5, "y": 1 },
+          { "pos": 1, "x": -0.5, "y": 1 },
+          { "pos": 3, "x": 3.5, "y": 1 },
+          { "pos": 2, "x": 7.5, "y": 1 }
+        ]
+      }
+    },
+    {
+      "partTitle": "アウトロ ①",
+      "singers": [6, 3, 7],
+      "lyrics": "イタタータタータター イタタだよね\nイタタ イタタ イタタ イタタ",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ②",
+      "singers": [11, 4, 1, 12, 13, 2, 5],
+      "lyrics": "イタタータタータター イタタだよね\n両思いなのに…",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ③",
+      "singers": [14, 8, 16, 9, 10, 15],
+      "lyrics": "ゴカカーカカーカカー 誤解してる\nYESはNO NOはYES\n好きは嫌い 嫌いは好き",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ④",
+      "singers": [6, 3, 7],
+      "lyrics": "あまのじゃくバッタ 心の陰から",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ⑤",
+      "singers": [4, 1, 2],
+      "lyrics": "あまのじゃくバッタ ぴょんと跳んだ",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ⑥",
+      "singers": [11, 12, 13, 5],
+      "lyrics": "あまのじゃくバッタ 面倒くさいよね",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ⑦",
+      "singers": [14, 8, 16, 9, 10, 15],
+      "lyrics": "あまのじゃくバッタ ぴょんと逃げた",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ⑧",
+      "singers": [6, 3, 7],
+      "lyrics": "あまのじゃくバッタ 掌の上で",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ⑨",
+      "singers": [4, 1, 2],
+      "lyrics": "あまのじゃくバッタ ぴょんと跳んだ",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ⑩",
+      "singers": [11, 12, 13, 5],
+      "lyrics": "あまのじゃくバッタ 気持ちを捕まえて",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ ⑪",
+      "singers": [14, 8, 16, 9, 10, 15],
+      "lyrics": "あまのじゃくバッタ わかってあげて\nぴょん!",
+      "formation": null
+    }
+  ]
+}
