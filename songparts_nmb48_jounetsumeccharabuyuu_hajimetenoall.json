@@ -1,0 +1,207 @@
+{
+  "stage": "NMB48「情熱！めっちゃ楽舞友」公演",
+  "title": "初めてのオール",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "イントロ",
+      "singers": null,
+      "lyrics": "Oh my gosh! Hey! Hey! Hey!  Hey! Hey!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ①",
+      "singers": [3],
+      "lyrics": "最後の曲を歌い終わって 朝だ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ②",
+      "singers": [1, 2],
+      "lyrics": "カラオケ屋の外に出たら",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ③",
+      "singers": [5, 4, 6],
+      "lyrics": "眩しい太陽がやばすぎる",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ④",
+      "singers": [7, 9],
+      "lyrics": "心配かけてごめんなさい (ごめんなさい)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ①",
+      "singers": [13, 8, 10],
+      "lyrics": "ラインしとけばよかったけど",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ②",
+      "singers": [11, 12],
+      "lyrics": "帰って来なさいって言われたって",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ③",
+      "singers": [15, 16, 14],
+      "lyrics": "マジで面倒で (パッパヤ)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "初めてのオールで 昨日よりも私 大人になれたかな wow, wow, wow\n違法駐車の車のドアミラーで メイク (hu) ちょっと直した\nOh baby 始発出るまで 三角公園で時間潰して (行く当てもなく)\n気づけば なぜか二人きりで みんなはどこへ行ったのだろう?\n好きだよ (好きだよ) 好きだよ だから夜を超えた (ah)",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏",
+      "singers": null,
+      "lyrics": "Oh my gosh! Hey! Hey! Hey!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ①",
+      "singers": [4],
+      "lyrics": "ゴミの袋をカラスが突き騒ぐ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ②",
+      "singers": [6, 5],
+      "lyrics": "いつもと同じ 今日が来るよ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ③",
+      "singers": [9, 7],
+      "lyrics": "こうして 青春は終わるんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ④",
+      "singers": [8, 10],
+      "lyrics": "人は誰でも愚かなもの",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ⑤",
+      "singers": [13, 12, 11],
+      "lyrics": "(愚かなもの)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ①",
+      "singers": [15, 16, 14],
+      "lyrics": "二度と戻らぬ 時間を捨てて",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ②",
+      "singers": [3],
+      "lyrics": "いつの日にか気づくのでしょう",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ③",
+      "singers": [1, 2],
+      "lyrics": "もったいなかったと (パヤ パッパッ)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "何度かのオールで 罪悪感なんて感じなくなってた wow, wow, wow\n駅へと向かう真っ当な人たちが 何故か (hu) 蟻に見えたよ\nOh baby 卒業したら こういう時間までフラフラできない (ワーカホリック)\nだから せめて今だけはさ あなたと無駄な生き方したい\n好きだし (好きだし) 好きだし これから何をする? (ah)",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ ①",
+      "singers": [2, 3, 1],
+      "lyrics": "スマホの待ち受け画面",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ ②",
+      "singers": [6, 4, 5],
+      "lyrics": "表示されたその数字",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ ③",
+      "singers": [8, 9, 7, 10],
+      "lyrics": "何の残り時間か?",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ ④",
+      "singers": [15, 13, 11, 12, 14, 16],
+      "lyrics": "漂う 漂う ただ流されて",
+      "formation": null
+    },
+    {
+      "partTitle": "落ちサビ",
+      "singers": null,
+      "lyrics": "オールしたかった いつかは\nただの憧れ 何も意味なんかない wow, wow, wow\n日付越えれば 違う世界行けるなんて (hu) ただの勘違い",
+      "formation": {
+        "members": [
+          { "pos": 15, "x": -6.25, "y": 3 },
+          { "pos": 13, "x": -4, "y": 3 },
+          { "pos": 11, "x": -1.75, "y": 3 },
+          { "pos": 12, "x": 1.75, "y": 3 },
+          { "pos": 14, "x": 4, "y": 3 },
+          { "pos": 16, "x": 6.25, "y": 3 },
+          { "pos": 8, "x": -4.75, "y": 2 },
+          { "pos": 9, "x": -2.5, "y": 2 },
+          { "pos": 7, "x": 2.5, "y": 2 },
+          { "pos": 10, "x": 4.75, "y": 2 },
+          { "pos": 6, "x": -5.5, "y": 1 },
+          { "pos": 2, "x": -3.25, "y": 1 },
+          { "pos": 4, "x": -1, "y": 1 },
+          { "pos": 3, "x": 1, "y": 1 },
+          { "pos": 5, "x": 3.25, "y": 1 },
+          { "pos": 1, "x": 5.5, "y": 1 }
+        ]
+      }
+    },
+    {
+      "partTitle": "ラストサビ ①",
+      "singers": null,
+      "lyrics": "Oh baby 始発出るまで 三角公園で時間潰して (行く当てもなく)\n気づけば なぜか二人きりで みんなはどこへ行ったのだろう?",
+      "formation": {
+        "members": [
+          { "pos": 6, "x": -5.5, "y": 3 },
+          { "pos": 2, "x": -3.25, "y": 3 },
+          { "pos": 4, "x": -1, "y": 3 },
+          { "pos": 3, "x": 1, "y": 3 },
+          { "pos": 5, "x": 3.25, "y": 3 },
+          { "pos": 1, "x": 5.5, "y": 3 },
+          { "pos": 15, "x": -6.25, "y": 2 },
+          { "pos": 13, "x": -4, "y": 2 },
+          { "pos": 11, "x": -1.75, "y": 2 },
+          { "pos": 12, "x": 1.75, "y": 2 },
+          { "pos": 14, "x": 4, "y": 2 },
+          { "pos": 16, "x": 6.25, "y": 2 },
+          { "pos": 8, "x": -4.75, "y": 1 },
+          { "pos": 9, "x": -2.5, "y": 1 },
+          { "pos": 7, "x": 2.5, "y": 1 },
+          { "pos": 10, "x": 4.75, "y": 1 }
+        ]
+      }
+    },
+    {
+      "partTitle": "ラストサビ ②",
+      "singers": null,
+      "lyrics": "好きだよ (好きだよ) 好きだよ だから夜を超えた\nだから夜を超えた (ah)",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": null,
+      "lyrics": "Oh my gosh! Hey! Hey! Hey! Hey! Hey!",
+      "formation": null
+    }
+  ]
+}
