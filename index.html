@@ -605,6 +605,38 @@
             </button>
           </div>
 
+          <!-- 2.5 フォーメーション再生 -->
+          <div id="formationPlayerCard" class="hidden bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700">
+                <i class="fa-solid fa-people-arrows text-pink-500 mr-1"></i> フォーメーション再生
+              </span>
+              <span id="formationPlayerSection" class="text-[11px] font-bold text-pink-600"></span>
+            </div>
+            <div class="flex justify-between items-center text-[10px] text-slate-400 font-bold">
+              <span>▲ ステージ奥</span>
+              <span id="formationPlayerSingers" class="text-slate-500 text-right"></span>
+            </div>
+            <div class="w-full bg-slate-100/80 rounded-lg border border-slate-200 overflow-hidden">
+              <canvas id="formationCanvas" class="block w-full" style="height: 420px;"></canvas>
+            </div>
+            <div class="text-center text-[10px] font-bold text-pink-600 tracking-widest">▼ 客席側</div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="formationPlayBtn" onclick="toggleFormationPlay()" class="bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow transition">一時停止</button>
+              <input id="formationSeek" type="range" min="0" step="0.01" value="0" oninput="seekFormationPlayer(this.value)" class="flex-1 min-w-[120px]">
+              <select id="formationSpeed" class="bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700">
+                <option value="0.5">0.5倍</option>
+                <option value="1" selected>1倍</option>
+                <option value="1.5">1.5倍</option>
+              </select>
+              <button type="button" onclick="setFormationCamera('front')" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-2.5 py-2 rounded-lg">正面</button>
+              <button type="button" onclick="setFormationCamera('top')" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-2.5 py-2 rounded-lg">真上</button>
+              <label class="text-xs font-bold text-slate-600 flex items-center gap-1">
+                <input type="checkbox" id="formationLabels" checked> 名前
+              </label>
+            </div>
+          </div>
+
           <!-- 3. 強調表示するメンバー選択 -->
           <div class="bg-pink-50/60 p-3 rounded-lg border border-pink-200 space-y-1.5">
             <div class="flex items-center justify-between">
@@ -4059,6 +4091,277 @@
       }
     }
 
+
+    // ===== フォーメーション再生プレイヤー =====
+    const FORMATION_SEC_SECONDS = 2.6;
+    const FORMATION_COLORS = ["#db2777","#2563eb","#16a34a","#f59e0b","#9333ea","#0891b2","#dc2626","#65a30d","#ea580c","#4f46e5","#0d9488","#c026d3","#ca8a04","#0284c7","#be123c","#15803d"];
+    const FORMATION_HAIR = ["#1f2937","#4a2c1a","#111827","#6b4423","#2b211d","#7c4a21","#1f2937","#3b2314","#111827","#5b3a1e","#2b211d","#6b4423","#1f2937","#4a2c1a","#111827","#7c4a21"];
+    let formationPlayer = null;
+
+    function formationTargetOf(form, pos) {
+      const p = Array.isArray(form) ? form.find(x => x.pos === pos) : null;
+      return p ? { x: Number(p.x) || 0, y: Number(p.y) || 1 } : null;
+    }
+
+    function initFormationPlayer() {
+      const card = document.getElementById('formationPlayerCard');
+      const track = currentActiveSongData;
+      if (!card) return;
+      if (!track || !Array.isArray(track.sections) || !track.sections.some(s => Array.isArray(s.formation) && s.formation.length > 0)) {
+        card.classList.add('hidden');
+        if (formationPlayer) { cancelAnimationFrame(formationPlayer.raf); formationPlayer = null; }
+        return;
+      }
+      card.classList.remove('hidden');
+      if (formationPlayer && formationPlayer.track === track) return;
+
+      let lastForm = null;
+      const forms = track.sections.map(sec => {
+        if (Array.isArray(sec.formation) && sec.formation.length > 0) lastForm = sec.formation;
+        return lastForm;
+      });
+      const posSet = new Set();
+      forms.forEach(form => (form || []).forEach(p => posSet.add(p.pos)));
+      const figs = Array.from(posSet).sort((a, b) => a - b).map(pos => {
+        const t = formationTargetOf(forms[0], pos) || { x: 0, y: 1 };
+        return { pos, cur: { ...t }, from: { ...t }, to: { ...t }, sing: false };
+      });
+
+      if (formationPlayer) cancelAnimationFrame(formationPlayer.raf);
+      formationPlayer = {
+        track, forms, figs, time: 0, playing: true, lastIdx: -1, cam: 'front',
+        prevMs: performance.now(), raf: 0
+      };
+      const seek = document.getElementById('formationSeek');
+      if (seek) { seek.max = String(track.sections.length * FORMATION_SEC_SECONDS - 0.01); seek.value = '0'; }
+      const btn = document.getElementById('formationPlayBtn');
+      if (btn) btn.textContent = '一時停止';
+      formationPlayer.raf = requestAnimationFrame(formationPlayerFrame);
+    }
+
+    function setFormationSection(idx) {
+      const fp = formationPlayer;
+      if (!fp) return;
+      fp.figs.forEach(f => {
+        f.from = { ...f.cur };
+        f.to = formationTargetOf(fp.forms[idx], f.pos) || { ...f.cur };
+      });
+      const sec = fp.track.sections[idx];
+      const secEl = document.getElementById('formationPlayerSection');
+      if (secEl) secEl.textContent = sec.partTitle || '';
+      const activeCount = getActiveSongPosCount();
+      const singers = sec.singers === null || typeof sec.singers === 'undefined'
+        ? Array.from({ length: activeCount }, (_, i) => i + 1)
+        : (Array.isArray(sec.singers) ? sec.singers : []);
+      fp.figs.forEach(f => { f.sing = singers.includes(f.pos); });
+      const singEl = document.getElementById('formationPlayerSingers');
+      if (singEl) {
+        singEl.textContent = (sec.singers === null || typeof sec.singers === 'undefined')
+          ? '全員が歌唱'
+          : (singers.length > 0
+              ? '歌唱: ' + singers.map(p => currentSongPosAssignment[p - 1] || getInitialPosMemberName(p)).join('・')
+              : '間奏・ダンス');
+      }
+    }
+
+    function toggleFormationPlay() {
+      if (!formationPlayer) return;
+      formationPlayer.playing = !formationPlayer.playing;
+      const btn = document.getElementById('formationPlayBtn');
+      if (btn) btn.textContent = formationPlayer.playing ? '一時停止' : '再生';
+    }
+
+    function seekFormationPlayer(value) {
+      if (!formationPlayer) return;
+      formationPlayer.time = Number(value) || 0;
+      formationPlayer.lastIdx = -1;
+      const idx = Math.min(formationPlayer.track.sections.length - 1, Math.floor(formationPlayer.time / FORMATION_SEC_SECONDS));
+      formationPlayer.figs.forEach(f => {
+        const t = formationTargetOf(formationPlayer.forms[idx], f.pos);
+        if (t) f.cur = { ...t };
+      });
+    }
+
+    function setFormationCamera(cam) {
+      if (formationPlayer) formationPlayer.cam = cam;
+    }
+
+    function formationProject(x, y, W, H) {
+      if (formationPlayer && formationPlayer.cam === 'top') {
+        return { sx: W / 2 + x * (W / 17), sy: H * 0.14 + (y - 1) * (H / 5.6), scale: Math.min(W, H) / 620 };
+      }
+      const depth = y - 1;
+      return {
+        sx: W / 2 + x * (W / 17) * (1 - depth * 0.055),
+        sy: H * 0.9 - depth * (H * 0.13),
+        scale: Math.min(W, H) / 540 * (1 - depth * 0.09)
+      };
+    }
+
+    function drawFormationFigure(ctx, f, now, W, H) {
+      const { sx, sy, scale } = formationProject(f.cur.x, f.cur.y, W, H);
+      const s = scale;
+      const name = currentSongPosAssignment[f.pos - 1] || getInitialPosMemberName(f.pos);
+      const isHighlighted = highlightedSongPosSet.has(f.pos);
+      const hasHighlight = highlightedSongPosSet.size > 0;
+      const bounce = Math.abs(Math.sin(now * 6 + f.pos)) * (f.sing ? 15 : 8) * s;
+      const base = sy - bounce;
+      const swing = Math.sin(now * 6 + f.pos);
+      const color = FORMATION_COLORS[(f.pos - 1) % 16];
+      const hair = FORMATION_HAIR[(f.pos - 1) % 16];
+
+      ctx.save();
+      if (hasHighlight && !isHighlighted) ctx.globalAlpha = 0.45;
+      ctx.translate(sx, base);
+      // 影・歌唱リング
+      ctx.fillStyle = 'rgba(0,0,0,.16)';
+      ctx.beginPath(); ctx.ellipse(0, bounce + 4 * s, 32 * s, 8 * s, 0, 0, 7); ctx.fill();
+      if (f.sing || isHighlighted) {
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 5 * s;
+        ctx.beginPath(); ctx.ellipse(0, bounce + 4 * s, 41 * s, 11 * s, 0, 0, 7); ctx.stroke();
+      }
+      // 脚（靴つき）
+      ctx.strokeStyle = '#f2c49b'; ctx.lineWidth = 10 * s; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-9 * s, -56 * s); ctx.lineTo((-15 + swing * 9) * s, -6 * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(9 * s, -56 * s); ctx.lineTo((15 - swing * 9) * s, -6 * s); ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.ellipse((-15 + swing * 9) * s, -3 * s, 9 * s, 5 * s, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse((15 - swing * 9) * s, -3 * s, 9 * s, 5 * s, 0, 0, 7); ctx.fill();
+      // スカート（フリルつき）
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(-15 * s, -118 * s); ctx.lineTo(15 * s, -118 * s);
+      ctx.lineTo(37 * s, -52 * s); ctx.lineTo(-37 * s, -52 * s);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      for (let i = -3; i <= 3; i++) {
+        ctx.beginPath(); ctx.arc(i * 10 * s, -52 * s, 6.5 * s, 0, 7); ctx.fill();
+      }
+      // 上半身とリボン
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.roundRect(-18 * s, -156 * s, 36 * s, 42 * s, 12 * s); ctx.fill();
+      ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1.5 * s; ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, -146 * s); ctx.lineTo(-13 * s, -154 * s); ctx.lineTo(-13 * s, -138 * s); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, -146 * s); ctx.lineTo(13 * s, -154 * s); ctx.lineTo(13 * s, -138 * s); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -146 * s, 4.5 * s, 0, 7); ctx.fill();
+      // 腕
+      ctx.strokeStyle = '#f2c49b'; ctx.lineWidth = 9 * s;
+      ctx.beginPath(); ctx.moveTo(-17 * s, -146 * s); ctx.lineTo(-44 * s, (-146 + swing * 40) * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(17 * s, -146 * s); ctx.lineTo(44 * s, (-146 - swing * 40) * s); ctx.stroke();
+      // 髪（後ろ＋ツインテール風）
+      const hairLen = (58 + (f.pos % 4) * 15) * s;
+      ctx.fillStyle = hair;
+      ctx.beginPath(); ctx.roundRect(-27 * s, -208 * s, 54 * s, hairLen, 22 * s); ctx.fill();
+      if (f.pos % 3 === 0) {
+        ctx.beginPath(); ctx.ellipse(-30 * s, (-168 + swing * 4) * s, 9 * s, 30 * s, 0.25, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(30 * s, (-168 - swing * 4) * s, 9 * s, 30 * s, -0.25, 0, 7); ctx.fill();
+      }
+      // 顔（ちびキャラ風に大きめ）
+      ctx.fillStyle = '#ffd9bd';
+      ctx.beginPath(); ctx.arc(0, -182 * s, 27 * s, 0, 7); ctx.fill();
+      ctx.fillStyle = hair;
+      ctx.beginPath(); ctx.arc(0, -192 * s, 28 * s, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-14 * s, -198 * s, 13 * s, 9 * s, -0.4, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(14 * s, -198 * s, 13 * s, 9 * s, 0.4, 0, 7); ctx.fill();
+      // 目・頬・口
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.ellipse(-10 * s, -180 * s, 3.4 * s, 5 * s, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(10 * s, -180 * s, 3.4 * s, 5 * s, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-11 * s, -182 * s, 1.4 * s, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(9 * s, -182 * s, 1.4 * s, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(244,114,182,.55)';
+      ctx.beginPath(); ctx.ellipse(-17 * s, -170 * s, 6 * s, 3.6 * s, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(17 * s, -170 * s, 6 * s, 3.6 * s, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#be123c'; ctx.lineWidth = 2.2 * s;
+      ctx.beginPath(); ctx.arc(0, -171 * s, 6 * s, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      // 番号バッジ
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(24 * s, -122 * s, 12 * s, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${14 * s}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(f.pos), 24 * s, -121 * s);
+      ctx.restore();
+
+      // 名前ラベル
+      const labelsOn = document.getElementById('formationLabels')?.checked;
+      if (labelsOn && name) {
+        ctx.save();
+        if (hasHighlight && !isHighlighted) ctx.globalAlpha = 0.45;
+        ctx.font = `bold ${Math.max(12, 16 * s)}px sans-serif`;
+        const label = `${f.pos} ${name}`;
+        const w = ctx.measureText(label).width + 16;
+        const h = 24 * s + 8;
+        ctx.fillStyle = 'rgba(255,255,255,.94)';
+        ctx.strokeStyle = color; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(sx - w / 2, base - 244 * s, w, h, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1f2937';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(label, sx, base - 244 * s + h / 2);
+        ctx.restore();
+      }
+    }
+
+    function formationPlayerFrame(nowMs) {
+      const fp = formationPlayer;
+      if (!fp) return;
+      fp.raf = requestAnimationFrame(formationPlayerFrame);
+      const canvas = document.getElementById('formationCanvas');
+      const card = document.getElementById('formationPlayerCard');
+      if (!canvas || !card || card.classList.contains('hidden')) { fp.prevMs = nowMs; return; }
+      const dt = Math.min(0.05, (nowMs - fp.prevMs) / 1000);
+      fp.prevMs = nowMs;
+      const total = fp.track.sections.length * FORMATION_SEC_SECONDS;
+      if (fp.playing) {
+        const speed = Number(document.getElementById('formationSpeed')?.value || 1);
+        fp.time += dt * speed;
+        if (fp.time >= total) fp.time = 0;
+        const seek = document.getElementById('formationSeek');
+        if (seek) seek.value = String(fp.time);
+      }
+      const idx = Math.min(fp.track.sections.length - 1, Math.floor(fp.time / FORMATION_SEC_SECONDS));
+      const local = (fp.time - idx * FORMATION_SEC_SECONDS) / FORMATION_SEC_SECONDS;
+      if (idx !== fp.lastIdx) { setFormationSection(idx); fp.lastIdx = idx; }
+      const k = Math.min(1, local / 0.48);
+      const e = k * k * (3 - 2 * k);
+      fp.figs.forEach(f => {
+        f.cur.x = f.from.x + (f.to.x - f.from.x) * e;
+        f.cur.y = f.from.y + (f.to.y - f.from.y) * e;
+      });
+
+      const dpr = window.devicePixelRatio || 1;
+      const cw = canvas.clientWidth, ch = canvas.clientHeight;
+      if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      // 既存フォーメーション図と同じ見た目のグリッド
+      ctx.strokeStyle = 'rgba(219,39,119,.22)';
+      ctx.lineWidth = Math.max(1, dpr);
+      for (let gx = -7; gx <= 7; gx++) {
+        const a = formationProject(gx, 1, W, H), b = formationProject(gx, 5, W, H);
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+      for (let gy = 1; gy <= 5; gy++) {
+        const a = formationProject(-7.5, gy, W, H), b = formationProject(7.5, gy, W, H);
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(100,116,139,.45)';
+      ctx.setLineDash([6 * dpr, 6 * dpr]);
+      const ca = formationProject(0, 1, W, H), cb = formationProject(0, 5, W, H);
+      ctx.beginPath(); ctx.moveTo(ca.sx, ca.sy); ctx.lineTo(cb.sx, cb.sy); ctx.stroke();
+      ctx.setLineDash([]);
+      const now = nowMs / 1000;
+      [...fp.figs].sort((a, b) => b.cur.y - a.cur.y).forEach(f => drawFormationFigure(ctx, f, now, W, H));
+    }
+
     function buildFormationDiagramHtml(formationData) {
       const formation = Array.isArray(formationData)
         ? formationData
@@ -4135,6 +4438,7 @@
     function renderSongParts() {
       const resultArea = document.getElementById('songPartsResult');
       const track = currentActiveSongData;
+      initFormationPlayer();
 
       resultArea.classList.remove('hidden');
 
