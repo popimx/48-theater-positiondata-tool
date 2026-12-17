@@ -464,12 +464,20 @@
             <i class="fa-solid fa-wand-magic-sparkles text-pink-500"></i> ポジション予想
           </h2>
           <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700">
+                <i class="fa-solid fa-calendar-days text-pink-500 mr-1"></i> 今後の公演から選ぶ
+              </span>
+              <select id="forecastSchedulePresetSelect" onchange="applyForecastSchedulePreset()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-300">
+                <option value="">公演を選択</option>
+              </select>
+            </div>
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label class="block text-xs font-bold text-slate-600">出演メンバー(「、」「・」区切り入力)</label>
                 <button type="button" onclick="clearForecastInputs()" class="text-[11px] text-slate-500 hover:text-pink-600 font-bold">リセット</button>
               </div>
-              <textarea id="forecastInputText" oninput="autoResizeForecastTextarea()" rows="2" placeholder="例: 秋山由奈・新井彩永・伊藤百花・小栗有以・行天優莉奈・倉野尾成美・坂川陽香・佐藤綺星・下尾みう・長友彩海・成田香姫奈・福岡聖菜・八木愛月・山内瑞葵・山﨑空・近藤沙樹" class="w-full p-2 border border-slate-300 rounded-lg text-sm overflow-hidden resize-none focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea>
+              <textarea id="forecastInputText" oninput="onForecastInputTextChange()" rows="2" placeholder="例: 秋山由奈・新井彩永・伊藤百花・小栗有以・行天優莉奈・倉野尾成美・坂川陽香・佐藤綺星・下尾みう・長友彩海・成田香姫奈・福岡聖菜・八木愛月・山内瑞葵・山﨑空・近藤沙樹" class="w-full p-2 border border-slate-300 rounded-lg text-sm overflow-hidden resize-none focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea>
             </div>
 
             <!-- 固定メンバー指定・除外UI -->
@@ -2602,8 +2610,41 @@
         exclMemSel.appendChild(new Option(m, m));
       });
 
+      const presetSel = document.getElementById('forecastSchedulePresetSelect');
+      if (presetSel) {
+        presetSel.innerHTML = '<option value="">公演を選択</option>';
+        (stage.schedules || [])
+          .filter(s => isScheduledShow(s) && Array.isArray(s.membersArray) && s.membersArray.length > 0)
+          .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`))
+          .forEach(show => {
+            const subTrim = (show.subTitle || "").trim();
+            const basePart = `${show.date} ${show.time || ""}`.trim();
+            const label = subTrim ? `${basePart}\u00A0\u00A0${subTrim}（予定）` : `${basePart}（予定）`;
+            presetSel.appendChild(new Option(label, show.id));
+          });
+      }
+
       autoResizeForecastTextarea();
       renderForecastConstraints();
+    }
+
+    function onForecastInputTextChange() {
+      const presetSel = document.getElementById('forecastSchedulePresetSelect');
+      if (presetSel) presetSel.value = '';
+      autoResizeForecastTextarea();
+    }
+
+    function applyForecastSchedulePreset() {
+      const presetId = document.getElementById('forecastSchedulePresetSelect')?.value || '';
+      if (!presetId) return;
+      const stage = GLOBAL_STAGE_DATABASE[currentStageKey] || STAGE_DATABASE[currentStageKey];
+      const found = (stage?.schedules || []).find(s => s.id === presetId);
+      if (!found || !Array.isArray(found.membersArray) || found.membersArray.length === 0) return;
+      forecastLockedPositions = {};
+      forecastExcludedMembers.clear();
+      setForecastInputNames(found.membersArray.map(m => String(m).trim()).filter(Boolean));
+      renderForecastConstraints();
+      runForecast();
     }
 
     function getForecastInputNames() {
@@ -2687,6 +2728,8 @@
     }
 
     function clearForecastInputs() {
+      const presetSel = document.getElementById('forecastSchedulePresetSelect');
+      if (presetSel) presetSel.value = '';
       const textarea = document.getElementById('forecastInputText');
       if (textarea) {
         textarea.value = '';
@@ -3611,8 +3654,7 @@
       const area = document.getElementById('songForecastCandidateTableArea');
       if (!area) return;
 
-      const presetId = document.getElementById('songSchedulePresetSelect')?.value || 'DEFAULT';
-      if (isSongDatePresetSelected || presetId === 'DEFAULT') {
+      if (isSongDatePresetSelected) {
         area.classList.add('hidden');
         area.innerHTML = '';
         return;
@@ -3738,6 +3780,8 @@
 
     function onSongInputTextChange() {
       isSongDatePresetSelected = false;
+      const presetSel = document.getElementById('songSchedulePresetSelect');
+      if (presetSel) presetSel.value = 'MANUAL';
       autoResizeSongTextarea();
       const rawText = document.getElementById('songInputText')?.value || "";
       const parsedNames = parseMemberNamesFromText(rawText);
@@ -3746,6 +3790,8 @@
 
     function clearSongInput() {
       isSongDatePresetSelected = false;
+      const presetSel = document.getElementById('songSchedulePresetSelect');
+      if (presetSel) presetSel.value = 'MANUAL';
       const textarea = document.getElementById('songInputText');
       if (textarea) {
         textarea.value = '';
@@ -3828,9 +3874,18 @@
         trackSelect.appendChild(new Option("(歌割りデータ未登録)", ""));
       }
 
-      presetSelect.innerHTML = '<option value="DEFAULT">初日メンバー</option>';
+      presetSelect.innerHTML = '<option value="DEFAULT">初日メンバー</option><option value="MANUAL">手入力</option>';
       const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
       if (stageObj && Array.isArray(stageObj.schedules)) {
+        stageObj.schedules
+          .filter(s => isScheduledShow(s) && Array.isArray(s.membersArray) && s.membersArray.length > 0)
+          .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`))
+          .forEach(show => {
+            const subTrim = (show.subTitle || "").trim();
+            const basePart = `${show.date} ${show.time || ""}`.trim();
+            const label = subTrim ? `${basePart}\u00A0\u00A0${subTrim}（予定）` : `${basePart}（予定）`;
+            presetSelect.appendChild(new Option(label, show.id));
+          });
         stageObj.schedules
           .filter(s => s.hasValidPositions && s.positionsArray && s.positionsArray.length > 0)
           .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
@@ -3880,15 +3935,23 @@
       const presetId = document.getElementById('songSchedulePresetSelect').value;
       const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
 
-      isSongDatePresetSelected = presetId !== 'DEFAULT';
-      songPartsShouldDisplay = false;
+      if (presetId === 'MANUAL') {
+        isSongDatePresetSelected = false;
+        return;
+      }
 
       let rawMembersList = [];
       let forecastInputList = [];
+      const foundShow = (presetId !== 'DEFAULT' && stageObj && stageObj.schedules)
+        ? stageObj.schedules.find(s => s.id === presetId)
+        : null;
+      // ポジション入力済み公演だけ直接割り当て。予定公演はメンバーから予想し候補表を出す
+      isSongDatePresetSelected = Boolean(foundShow && foundShow.hasValidPositions);
+      songPartsShouldDisplay = false;
 
-      if (isSongDatePresetSelected && stageObj && stageObj.schedules) {
-        const found = stageObj.schedules.find(s => s.id === presetId);
-        if (found) {
+      if (foundShow) {
+        const found = foundShow;
+        {
           if (Array.isArray(found.membersArray) && found.membersArray.length > 0) {
             rawMembersList = [...found.membersArray];
           }
@@ -3923,14 +3986,6 @@
         displayOrder: cleanedMembers,
         directPositions: isSongDatePresetSelected ? forecastInputList : null
       });
-
-      if (!isSongDatePresetSelected) {
-        const candidateArea = document.getElementById('songForecastCandidateTableArea');
-        if (candidateArea) {
-          candidateArea.classList.add('hidden');
-          candidateArea.innerHTML = '';
-        }
-      }
     }
 
     function getPosNumbersForMemberName(memberName, activeCount) {
