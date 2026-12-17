@@ -2057,9 +2057,7 @@
         let totalCount = 0;
         sortedShows.forEach(show => {
           if (!isConfirmedShow(show)) return;
-          const inPos = show.positionsArray && show.positionsArray.includes(member);
-          const inMem = show.membersArray && show.membersArray.includes(member);
-          if (inPos || inMem) totalCount++;
+          if (showMembers(show).includes(member)) totalCount++;
         });
 
         const tdMember = document.createElement('td');
@@ -2072,9 +2070,7 @@
 
         let runningCount = 0;
         sortedShows.forEach(show => {
-          const inPos = show.positionsArray && show.positionsArray.includes(member);
-          const inMem = show.membersArray && show.membersArray.includes(member);
-          const participated = inPos || inMem;
+          const participated = showMembers(show).includes(member);
           const confirmed = isConfirmedShow(show);
           if (participated && confirmed) runningCount++;
 
@@ -2472,7 +2468,12 @@
           const member = String(show.positionsArray[pIdx] || '').trim();
           const td = document.createElement('td');
           td.className = "p-2.5 min-w-[100px] text-center border-r border-slate-100 text-xs";
-          if (member && member !== '-' && member !== '－') {
+          // membersに入っていない名前（休演した初日メンバー等）は空位として表示する
+          const isAbsent = member && show.membersArray && show.membersArray.length > 0 && !show.membersArray.includes(member);
+          if (isAbsent) {
+            td.textContent = '－';
+            td.className += ' text-slate-400';
+          } else if (member && member !== '-' && member !== '－') {
             const isFirstAppearance = firstAppearanceByPosition[pIdx].get(member) === showIndex;
             const isInitialMember = member === stage.fixed[pIdx];
             if (isFirstAppearance && !isInitialMember) {
@@ -2544,9 +2545,7 @@
         let totalCount = 0;
         sortedShows.forEach(show => {
           if (!isConfirmedShow(show)) return;
-          const inPos = show.positionsArray && show.positionsArray.includes(member);
-          const inMem = show.membersArray && show.membersArray.includes(member);
-          if (inPos || inMem) totalCount++;
+          if (showMembers(show).includes(member)) totalCount++;
         });
 
         const tdMember = document.createElement('td');
@@ -2556,9 +2555,7 @@
 
         let runningCount = 0;
         sortedShows.forEach(show => {
-          const inPos = show.positionsArray && show.positionsArray.includes(member);
-          const inMem = show.membersArray && show.membersArray.includes(member);
-          const participated = inPos || inMem;
+          const participated = showMembers(show).includes(member);
           const confirmed = isConfirmedShow(show);
           if (participated && confirmed) runningCount++;
 
