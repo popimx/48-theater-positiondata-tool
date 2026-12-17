@@ -1032,6 +1032,47 @@
     let showAllAppearanceRanking = false;
     let showAllCoappearanceRanking = false;
     let todayString = "";
+
+    // ===== 未来公演（予定公演）の扱い =====
+    // 確定公演: 公演日が今日（Asia/Tokyo）より前、またはポジション入力済み。
+    // 予定公演: 今日以降でポジション未入力（当日のメンバー変更があり得るため
+    //           節目・共演回数・通算出演回数などの集計には入れない）。
+    function getTokyoTodayString() {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date());
+      const p = {};
+      parts.forEach(part => { p[part.type] = part.value; });
+      return `${p.year}/${p.month}/${p.day}`;
+    }
+
+    function isConfirmedShow(item) {
+      if (!item) return false;
+      if (item.hasValidPositions) return true;
+      const today = todayString || getTokyoTodayString();
+      return Boolean(item.date) && item.date < today;
+    }
+
+    function isScheduledShow(item) {
+      return Boolean(item) && !isConfirmedShow(item);
+    }
+
+    function confirmedShows(list) {
+      return (list || []).filter(item => isConfirmedShow(item));
+    }
+
+    function scheduledBadgeHtml(item) {
+      return isScheduledShow(item)
+        ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-600 text-white inline-block">予定</span>'
+        : '';
+    }
+
+    function memberInShow(memberName, item) {
+      return Boolean(item) && (
+        (item.membersArray && item.membersArray.includes(memberName)) ||
+        (item.positionsArray && item.positionsArray.includes(memberName))
+      );
+    }
     let calendarViewMode = 'list';
     let monthlyPerfMode = 'circle';
     let perfTableMode = 'circle';
@@ -1299,18 +1340,16 @@
       const yearSelect = document.getElementById("yearSelect");
       const monthSelect = document.getElementById("monthSelect");
       yearSelect.innerHTML = ''; monthSelect.innerHTML = '';
-      const now = new Date();
-      const maxYear = now.getFullYear();
-      for (let y = maxYear; y >= 2005; y--) yearSelect.appendChild(new Option(`${y}年`, y));
+      // 今日の日付は Asia/Tokyo 基準（閲覧者のタイムゾーンに依存させない）
+      todayString = getTokyoTodayString();
+      const [curYear, curMonth] = todayString.split('/');
+      const currentYear = parseInt(curYear, 10);
+      // 翌年の未来公演も表示できるよう、年選択は翌年まで用意する
+      for (let y = currentYear + 1; y >= 2005; y--) yearSelect.appendChild(new Option(`${y}年`, y));
       for (let m = 1; m <= 12; m++) monthSelect.appendChild(new Option(`${m}月`, m < 10 ? `0${m}` : `${m}`));
-      
-      yearSelect.value = maxYear;
-      monthSelect.value = (now.getMonth() + 1).toString().padStart(2, '0');
-      
-      const yStr = maxYear;
-      const mStr = (now.getMonth() + 1).toString().padStart(2, '0');
-      const dStr = now.getDate().toString().padStart(2, '0');
-      todayString = `${yStr}/${mStr}/${dStr}`;
+
+      yearSelect.value = currentYear;
+      monthSelect.value = curMonth;
     }
 
     function changeMonth(diff) {
@@ -1342,11 +1381,12 @@
 
     async function loadAllYearsScheduleData() {
       let allList = [];
-      const currentYear = new Date().getFullYear();
+      const currentYear = parseInt(getTokyoTodayString().split('/')[0], 10);
       const groups = ["akb48", "ske48", "nmb48", "hkt48", "ngt48", "stu48"];
       const promises = [];
       for (const group of groups) {
-        for (let y = 2005; y <= currentYear; y++) {
+        // 翌年分の未来公演も読み込む
+        for (let y = 2005; y <= currentYear + 1; y++) {
           promises.push(fetchScheduleJson(group, y).then(rawData => ({ group, year: y, rawData })));
         }
       }
@@ -1411,7 +1451,7 @@
           theater: item.theater || "AKB48劇場",
           displayTitle: mainTitle, subTitle: subTitle, baseStageName: baseStage,
           performersText: membersArr.join("・"), membersArray: membersArr, positionsArray: posArr,
-          hasValidPositions: hasValidPositions
+          hasValidPositions: hasValidPositions, note: item.note || ""
         };
       });
     }
@@ -1828,6 +1868,7 @@
               <div>
                 <div class="flex flex-wrap items-center gap-1">
                   ${isToday ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-500 text-white inline-block">本日</span>' : ''}
+                  ${scheduledBadgeHtml(item)}
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${item.theater}</span>
                 </div>
                 <h4 class="font-bold text-slate-800 text-xs mt-1">${escapeHtml(item.displayTitle)}</h4>
@@ -1898,7 +1939,8 @@
         html += `<div class="space-y-1 mt-1 overflow-y-auto max-h-16 flex-1">`;
         dayShows.forEach(s => {
           const cleanName = formatMonthlyShortStageName(s.baseStageName);
-          html += `<div onclick="openScheduleModalById('${s.id}')" class="bg-pink-100 hover:bg-pink-200 text-pink-800 text-[9px] p-0.5 rounded leading-tight cursor-pointer truncate" title="${escapeHtml(cleanName)}">${escapeHtml(cleanName)}</div>`;
+          const schedMark = isScheduledShow(s) ? '（予定）' : '';
+          html += `<div onclick="openScheduleModalById('${s.id}')" class="${isScheduledShow(s) ? 'bg-slate-200 hover:bg-slate-300 text-slate-700' : 'bg-pink-100 hover:bg-pink-200 text-pink-800'} text-[9px] p-0.5 rounded leading-tight cursor-pointer truncate" title="${escapeHtml(cleanName)}${schedMark}">${escapeHtml(cleanName)}${schedMark}</div>`;
         });
         html += `</div></div>`;
       }
@@ -1923,7 +1965,8 @@
       const year = document.getElementById("yearSelect").value;
       const month = parseInt(document.getElementById("monthSelect").value, 10);
       if (summaryEl) {
-        summaryEl.innerText = `${year}年${month}月 出演表(全${sortedShows.length}公演)`;
+        const scheduledCount = sortedShows.filter(s => isScheduledShow(s)).length;
+        summaryEl.innerText = `${year}年${month}月 出演表(全${sortedShows.length}公演${scheduledCount > 0 ? `・予定${scheduledCount}公演` : ''})`;
       }
 
       if (sortedShows.length === 0) {
@@ -1974,10 +2017,12 @@
       thFirst.innerText = "メンバー / 日付";
       headerTr.appendChild(thFirst);
 
-      sortedShows.forEach((show, idx) => {
+      let confirmedShowNum = 0;
+      sortedShows.forEach((show) => {
         const numTh = document.createElement('th');
         numTh.className = "p-2 w-[76px] min-w-[76px] max-w-[76px] text-center border-r border-slate-200 text-xs font-bold text-pink-600 whitespace-nowrap";
-        numTh.innerText = idx + 1;
+        // 予定公演には回次を振らない
+        numTh.innerText = isConfirmedShow(show) ? ++confirmedShowNum : '予定';
         numHeaderTr.appendChild(numTh);
 
         const dateParts = (show.date || '').split('/');
@@ -1998,6 +2043,7 @@
 
         let totalCount = 0;
         sortedShows.forEach(show => {
+          if (!isConfirmedShow(show)) return;
           const inPos = show.positionsArray && show.positionsArray.includes(member);
           const inMem = show.membersArray && show.membersArray.includes(member);
           if (inPos || inMem) totalCount++;
@@ -2016,12 +2062,16 @@
           const inPos = show.positionsArray && show.positionsArray.includes(member);
           const inMem = show.membersArray && show.membersArray.includes(member);
           const participated = inPos || inMem;
-          if (participated) runningCount++;
+          const confirmed = isConfirmedShow(show);
+          if (participated && confirmed) runningCount++;
 
           const td = document.createElement('td');
           td.className = "p-2 w-[76px] min-w-[76px] max-w-[76px] text-center border-r border-slate-100 text-xs whitespace-nowrap";
-          if (participated) {
+          if (participated && confirmed) {
             td.innerHTML = `<span class="font-bold text-slate-900">${monthlyPerfMode === 'circle' ? '〇' : runningCount}</span>`;
+          } else if (participated) {
+            // 予定公演への出演予定（回数には入れない）
+            td.innerHTML = `<span class="font-bold text-slate-400">${monthlyPerfMode === 'circle' ? '〇' : '予定'}</span>`;
           } else {
             td.innerHTML = `<span class="text-slate-300">－</span>`;
           }
@@ -2060,9 +2110,9 @@
       const monthInt = parseInt(month, 10);
       const stageFilterVal = document.getElementById("schedStageFilter")?.value || "";
 
-      const targetShows = getFilteredSchedules().filter(
+      const targetShows = confirmedShows(getFilteredSchedules().filter(
         s => (s.positionsArray && s.positionsArray.length > 0) || (s.membersArray && s.membersArray.length > 0)
-      );
+      ));
 
       if (stageLabelEl) {
         stageLabelEl.innerText = stageFilterVal ? formatStageTitle(stageFilterVal) : "すべての演目";
@@ -2125,7 +2175,7 @@
         titleText += `${isFirstOrFinal ? " " : "  "}${item.subTitle}`;
       }
       document.getElementById('modalTitle').innerText = titleText;
-      document.getElementById('modalDate').innerText = `${item.date} ${item.time || ''}`;
+      document.getElementById('modalDate').innerText = `${item.date} ${item.time || ''}${isScheduledShow(item) ? '（予定）' : ''}`;
       
       const listEl = document.getElementById('modalMemberList');
       const posCountEl = document.getElementById('modalPosCount');
@@ -2458,10 +2508,12 @@
       thFirst.innerText = "日付";
       headerTr.appendChild(thFirst);
 
-      sortedShows.forEach((show, idx) => {
+      let confirmedShowNum = 0;
+      sortedShows.forEach((show) => {
         const numTh = document.createElement('th');
         numTh.className = "p-2.5 min-w-[80px] text-center border-r border-slate-200 text-xs font-bold text-pink-600";
-        numTh.innerText = idx + 1;
+        // 予定公演には回次を振らない
+        numTh.innerText = isConfirmedShow(show) ? ++confirmedShowNum : '予定';
         numHeaderTr.appendChild(numTh);
 
         const shortDateStr = formatShortDate(show.date);
@@ -2478,6 +2530,7 @@
 
         let totalCount = 0;
         sortedShows.forEach(show => {
+          if (!isConfirmedShow(show)) return;
           const inPos = show.positionsArray && show.positionsArray.includes(member);
           const inMem = show.membersArray && show.membersArray.includes(member);
           if (inPos || inMem) totalCount++;
@@ -2493,12 +2546,16 @@
           const inPos = show.positionsArray && show.positionsArray.includes(member);
           const inMem = show.membersArray && show.membersArray.includes(member);
           const participated = inPos || inMem;
-          if (participated) runningCount++;
+          const confirmed = isConfirmedShow(show);
+          if (participated && confirmed) runningCount++;
 
           const td = document.createElement('td');
           td.className = "p-2.5 text-center border-r border-slate-100 text-xs";
-          if (participated) {
+          if (participated && confirmed) {
             td.innerHTML = `<span class="font-bold text-slate-900">${perfTableMode === 'circle' ? '〇' : runningCount}</span>`;
+          } else if (participated) {
+            // 予定公演への出演予定（回数には入れない）
+            td.innerHTML = `<span class="font-bold text-slate-400">${perfTableMode === 'circle' ? '〇' : '予定'}</span>`;
           } else {
             td.innerHTML = `<span class="text-slate-300">－</span>`;
           }
@@ -3360,9 +3417,10 @@
       }
 
       const selectedYear = document.getElementById('coappYearSelect')?.value || 'ALL';
-      const targetData = selectedYear === 'ALL'
+      // 共演回数は確定公演のみで数える
+      const targetData = confirmedShows(selectedYear === 'ALL'
         ? ALL_SCHEDULE_DATA
-        : ALL_SCHEDULE_DATA.filter(item => item.date && item.date.startsWith(`${selectedYear}/`));
+        : ALL_SCHEDULE_DATA.filter(item => item.date && item.date.startsWith(`${selectedYear}/`)));
 
       const matchingShows = targetData.filter(item => {
         const itemMembers = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
@@ -4180,9 +4238,9 @@
     function renderMemberSearchTab() {
       if (!selectedMemberName) return;
       const memberName = selectedMemberName;
-      const memberPerfs = ALL_SCHEDULE_DATA.filter(item => {
+      const memberPerfs = confirmedShows(ALL_SCHEDULE_DATA.filter(item => {
         return (item.membersArray && item.membersArray.includes(memberName)) || (item.positionsArray && item.positionsArray.includes(memberName));
-      });
+      }));
       memberPerfs.sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
 
       const streakBox = document.getElementById('memberStreakRecordBox');
@@ -4303,10 +4361,10 @@
       const listBox = document.getElementById('memberMonthlyTrendList');
       if (!chartBox || !listBox) return;
 
-      const perfs = ALL_SCHEDULE_DATA.filter(item => {
+      const perfs = confirmedShows(ALL_SCHEDULE_DATA.filter(item => {
         const hit = (item.membersArray && item.membersArray.includes(memberName)) || (item.positionsArray && item.positionsArray.includes(memberName));
         return hit && item.date;
-      });
+      }));
 
       if (selectedYear === 'ALL') {
         if (headingEl) {
@@ -4450,7 +4508,7 @@ function renderMemberPaceAndComparison() {
   const yearSel = document.getElementById('memPaceYearSelect');
   if (!box) return;
 
-  const perfs = getSelectedMemberAllPerfs(selectedMemberName).filter(p => p.date);
+  const perfs = confirmedShows(getSelectedMemberAllPerfs(selectedMemberName)).filter(p => p.date);
   if (perfs.length === 0) {
     box.innerHTML = `<p class="text-xs text-slate-400 col-span-3 text-center py-3">出演データがありません。</p>`;
     return;
@@ -4527,7 +4585,7 @@ function renderMemberWeekdayDistribution() {
   const topMembersBox = document.getElementById('memWeekdayTopMembersBox');
   if (!chartBox || !listBox) return;
 
-  const perfs = getSelectedMemberAllPerfs(selectedMemberName).filter(p => p.date);
+  const perfs = confirmedShows(getSelectedMemberAllPerfs(selectedMemberName)).filter(p => p.date);
   const selectedYear = yearSel?.value || 'ALL';
   if (headingEl) {
     headingEl.innerHTML = `<i class="fa-solid fa-calendar-week text-pink-500"></i> 曜日別出演分布（${selectedYear === 'ALL' ? '全期間' : `${escapeHtml(selectedYear)}年`}）`;
@@ -4601,7 +4659,7 @@ function renderMemberWeekdayDistribution() {
     const groupMembers = MASTER_MEMBER_ORDER_BY_GROUP[memberGroup] || [];
     const priorityOrderList = [...groupMembers, ...ALL_MASTER_MEMBERS_LIST];
 
-    const scopedShows = ALL_SCHEDULE_DATA.filter(item => {
+    const scopedShows = confirmedShows(ALL_SCHEDULE_DATA).filter(item => {
       if (!item.date) return false;
       if (selectedYear !== 'ALL' && !item.date.startsWith(`${selectedYear}/`)) return false;
       const showGroup = normalizeGroupName(item.theater) || item.sourceGroup;
@@ -4657,7 +4715,7 @@ function renderMemberFirstPosTimeline() {
   const stageSel = document.getElementById('memFirstPosStageFilter');
   if (!listEl) return;
 
-  const memberPerfs = getSelectedMemberAllPerfs(selectedMemberName);
+  const memberPerfs = confirmedShows(getSelectedMemberAllPerfs(selectedMemberName));
   const stageFilter = stageSel?.value || 'ALL';
   const seenStagePos = new Set();
   const firstEvents = [];
@@ -4870,6 +4928,7 @@ function renderMemberHistorySearch() {
       <div onclick="jumpToSchedule('${escapeHtml(item.date)}', '${escapeHtml(item.id)}')" class="bg-slate-50 border border-slate-200 hover:border-pink-300 rounded-lg p-2.5 space-y-1 cursor-pointer transition">
         <div class="flex items-center gap-2 text-xs">
           <span class="text-slate-500 font-medium">${escapeHtml(item.date)} ${escapeHtml(item.time || '')}</span>
+          ${scheduledBadgeHtml(item)}
           <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.theater)}</span>
         </div>
         <div class="flex justify-between items-center text-xs">
@@ -4888,11 +4947,13 @@ function renderMemberHistorySearch() {
         return (item.membersArray && item.membersArray.includes(memberName)) || (item.positionsArray && item.positionsArray.includes(memberName));
       });
       memberPerfs.sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
+      // 通算出演回数は確定公演のみ（予定公演は履歴にバッジ付きで表示する）
+      const confirmedPerfs = confirmedShows(memberPerfs);
 
-      document.getElementById('totalPerfBadge').innerText = `総出演回数: ${memberPerfs.length}回`;
+      document.getElementById('totalPerfBadge').innerText = `総出演回数: ${confirmedPerfs.length}回`;
 
       const yearCounts = {};
-      memberPerfs.forEach(item => {
+      confirmedPerfs.forEach(item => {
         const y = item.date.split('/')[0];
         yearCounts[y] = (yearCounts[y] || 0) + 1;
       });
@@ -4902,7 +4963,7 @@ function renderMemberHistorySearch() {
       yearlyList.innerHTML = '';
       const allBtn = document.createElement('button');
       allBtn.className = `px-3 py-1.5 rounded-lg border text-xs font-bold transition ${currentSelectedMemberYear === 'ALL' ? 'bg-pink-600 text-white border-pink-600' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-pink-50'}`;
-      allBtn.innerText = `通算 : ${memberPerfs.length}回`;
+      allBtn.innerText = `通算 : ${confirmedPerfs.length}回`;
       allBtn.onclick = () => { currentSelectedMemberYear = 'ALL'; renderMemberDetail(); };
       yearlyList.appendChild(allBtn);
 
@@ -4917,9 +4978,10 @@ function renderMemberHistorySearch() {
       const filteredPerfs = currentSelectedMemberYear === 'ALL'
         ? memberPerfs
         : memberPerfs.filter(item => item.date && item.date.startsWith(`${currentSelectedMemberYear}/`));
+      const filteredConfirmedPerfs = confirmedShows(filteredPerfs);
 
       const stageGroup = {};
-      filteredPerfs.forEach(item => {
+      filteredConfirmedPerfs.forEach(item => {
         const stage = item.baseStageName;
         if (!stageGroup[stage]) stageGroup[stage] = { total: 0, positions: {}, hasPosData: false };
         stageGroup[stage].total++;
@@ -4967,8 +5029,10 @@ function renderMemberHistorySearch() {
       const historyList = document.getElementById('memberShowsHistoryList');
       historyList.innerHTML = '';
       const chronoPerfs = [...filteredPerfs].sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
+      // 回数番号は確定公演にだけ振る（予定公演は番号なし＋「予定」バッジ）
+      let confirmedNum = 0;
       const historyPerfs = chronoPerfs
-        .map((item, idx) => ({ item, displayNum: idx + 1 }))
+        .map((item) => ({ item, displayNum: isConfirmedShow(item) ? ++confirmedNum : null }))
         .reverse();
 
       if (historyPerfs.length === 0) {
@@ -4992,7 +5056,7 @@ function renderMemberHistorySearch() {
           div.onclick = () => jumpToSchedule(item.date, item.id);
           div.innerHTML = `
             <div class="flex items-center gap-2 text-xs">
-              <span class="font-bold text-pink-600">${displayNum}回</span>
+              ${displayNum !== null ? `<span class="font-bold text-pink-600">${displayNum}回</span>` : scheduledBadgeHtml(item)}
               <span class="text-slate-500 font-medium">${item.date}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.theater)}</span>
             </div>
@@ -5035,9 +5099,9 @@ function renderMemberHistorySearch() {
       const memberGroup = getMemberGroup(selectedMemberName);
 
       const groupMembers = MASTER_MEMBER_ORDER_BY_GROUP[memberGroup] || [];
-      const yearPerfs = targetYear === 'ALL'
+      const yearPerfs = confirmedShows(targetYear === 'ALL'
         ? ALL_SCHEDULE_DATA
-        : ALL_SCHEDULE_DATA.filter(item => item.date && item.date.startsWith(`${targetYear}/`));
+        : ALL_SCHEDULE_DATA.filter(item => item.date && item.date.startsWith(`${targetYear}/`)));
 
       // 対象グループの劇場公演に絞り込む
       const groupYearPerfs = yearPerfs.filter(item => {
@@ -5145,12 +5209,19 @@ function renderMemberHistorySearch() {
       let countItems = [];
 
       ALL_MASTER_MEMBERS_LIST.forEach(m => {
-        const perfs = ALL_SCHEDULE_DATA.filter(item => (item.membersArray && item.membersArray.includes(m)) || (item.positionsArray && item.positionsArray.includes(m)));
-        const total = perfs.length;
+        const memberShows = ALL_SCHEDULE_DATA.filter(item => memberInShow(m, item));
+        // 「あと何回」は確定公演のみで数える
+        const total = confirmedShows(memberShows).length;
         const nextMilestone = Math.ceil((total + 1) / 100) * 100;
         const diff = nextMilestone - total;
         if (diff <= 10 && diff > 0) {
-          countItems.push({ name: m, total, nextMilestone, diff });
+          // 未来の出演予定を日付順に積み上げ、節目に届く公演を達成予定とする。
+          // まだ発表されていない場合は達成予定を表示しない（空表示）。
+          const scheduled = memberShows
+            .filter(item => isScheduledShow(item))
+            .sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
+          const achievementShow = scheduled.length >= diff ? scheduled[diff - 1] : null;
+          countItems.push({ name: m, total, nextMilestone, diff, achievementShow });
         }
       });
 
@@ -5163,10 +5234,16 @@ function renderMemberHistorySearch() {
 
       countItems.forEach(item => {
         const div = document.createElement('div');
-        div.className = "bg-white p-2 rounded border border-slate-200 flex justify-between items-center";
+        div.className = "bg-white p-2 rounded border border-slate-200";
+        const achievementHtml = item.achievementShow
+          ? `<div class="text-[10px] text-slate-500 font-medium mt-1">（${escapeHtml(item.achievementShow.date)} ${escapeHtml(formatStageTitle(item.achievementShow.baseStageName))}で達成予定）</div>`
+          : '';
         div.innerHTML = `
-          <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
-          <span class="bg-pink-100 text-pink-700 font-bold px-2 py-0.5 rounded text-[10px]">${item.nextMilestone}回まであと${item.diff}回</span>
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-slate-700 cursor-pointer hover:text-pink-600" onclick="openMemberDetail('${escapeHtml(item.name)}')">${escapeHtml(item.name)}</span>
+            <span class="bg-pink-100 text-pink-700 font-bold px-2 py-0.5 rounded text-[10px]">${item.nextMilestone}回まであと${item.diff}回</span>
+          </div>
+          ${achievementHtml}
         `;
         container.appendChild(div);
       });
@@ -5186,7 +5263,8 @@ function renderMemberHistorySearch() {
         const memberGroup = getMemberGroup(m);
         if (groupFilter !== 'ALL' && memberGroup !== groupFilter) return;
 
-        const perfs = ALL_SCHEDULE_DATA.filter(item => (item.membersArray && item.membersArray.includes(m)) || (item.positionsArray && item.positionsArray.includes(m)));
+        // 節目達成は確定公演のみで数える（未来分で先行表示しない）
+        const perfs = confirmedShows(ALL_SCHEDULE_DATA.filter(item => memberInShow(m, item)));
         perfs.sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
 
         perfs.forEach((item, index) => {
@@ -5328,6 +5406,7 @@ function renderMemberHistorySearch() {
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="font-bold text-slate-600">${escapeHtml(item.date)} ${escapeHtml(item.time || '')}</span>
+              ${scheduledBadgeHtml(item)}
               <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.theater)}</span>
             </div>
             <div class="font-bold text-slate-800 text-xs whitespace-pre-wrap">${escapeHtml(combinedStageTitle)}</div>
@@ -5362,7 +5441,7 @@ function renderMemberHistorySearch() {
 
       const stage = GLOBAL_STAGE_DATABASE[stageKey];
       const counts = {};
-      stage.schedules.forEach(item => {
+      confirmedShows(stage.schedules).forEach(item => {
         const unique = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
         unique.forEach(m => { if (m && m !== "-" && m !== "－") counts[m] = (counts[m] || 0) + 1; });
       });
