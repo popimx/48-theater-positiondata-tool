@@ -1414,7 +1414,14 @@
           allList = allList.concat(normalizedData);
         }
       });
-      ALL_SCHEDULE_DATA = allList;
+      // 同じ公演が複数の年ファイルに入っていても二重に数えないよう、idで重複を取り除く
+      const seenIds = new Set();
+      ALL_SCHEDULE_DATA = allList.filter(item => {
+        if (!item.id) return true;
+        if (seenIds.has(item.id)) return false;
+        seenIds.add(item.id);
+        return true;
+      });
       generateGlobalStageDatabase();
     }
 
