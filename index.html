@@ -912,6 +912,11 @@
     const SEARCH_SUGGEST_LEFT_EMOJI_FORBIDDEN = true;
     const ONLY_VALID_POSITION_STAGES_IN_SEARCH = true;
 
+    function showMembers(item) {
+      if (item.membersArray && item.membersArray.length > 0) return item.membersArray;
+      return item.positionsArray || [];
+    }
+
     function isStageEligibleForSearch(stage) {
       if (!stage) return false;
       if (!ONLY_VALID_POSITION_STAGES_IN_SEARCH) return true;
@@ -1004,7 +1009,7 @@
       }
       const theaterCounts = {};
       ALL_SCHEDULE_DATA.forEach(item => {
-        const inShow = (item.membersArray && item.membersArray.includes(memberName)) || (item.positionsArray && item.positionsArray.includes(memberName));
+        const inShow = showMembers(item).includes(memberName);
         if (inShow && item.theater) {
           const g = normalizeGroupName(item.theater) || "AKB48";
           theaterCounts[g] = (theaterCounts[g] || 0) + 1;
@@ -1839,7 +1844,7 @@
         if (currentScheduleFilter !== 'ALL' && (!item.theater || !item.theater.includes(currentScheduleFilter))) return false;
         if (stageFilterVal && item.baseStageName !== stageFilterVal) return false;
 
-        const allShowMembers = [...(item.membersArray || []), ...(item.positionsArray || [])];
+        const allShowMembers = showMembers(item);
         if (memberFilterVal && calendarViewMode !== 'perf') {
           const hit = allShowMembers.some(m => m.toLowerCase().includes(memberFilterVal));
           if (!hit) return false;
@@ -1986,7 +1991,7 @@
       const memberSet = new Set();
       const appearanceOrder = [];
       sortedShows.forEach(show => {
-        const arr = [...(show.membersArray || []), ...(show.positionsArray || [])];
+        const arr = showMembers(show);
         arr.forEach(m => {
           if (m && m !== '-' && m !== '－') {
             if (!memberSet.has(m)) {
@@ -2142,7 +2147,7 @@
       const firstDateMap = {};
 
       targetShows.forEach(item => {
-        const unique = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
+        const unique = new Set(showMembers(item));
         const dateKey = `${item.date || '9999/99/99'} ${item.time || ''}`;
         unique.forEach(m => {
           if (m && m !== '-' && m !== '－') {
@@ -3466,7 +3471,7 @@
         : ALL_SCHEDULE_DATA.filter(item => item.date && item.date.startsWith(`${selectedYear}/`)));
 
       const matchingShows = targetData.filter(item => {
-        const itemMembers = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
+        const itemMembers = new Set(showMembers(item));
         return members.every(m => itemMembers.has(m));
       });
 
@@ -3477,7 +3482,7 @@
 
         const memberStats = members.map(m => {
           const total = targetData.filter(item => {
-            const set = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
+            const set = new Set(showMembers(item));
             return set.has(m);
           }).length;
           const rate = total > 0 ? ((matchingShows.length / total) * 100).toFixed(1) : '0.0';
@@ -4728,7 +4733,7 @@ function renderMemberWeekdayDistribution() {
     const firstDateMap = {};
     scopedShows.forEach(item => {
       const dateKey = `${item.date || '9999/99/99'} ${item.time || ''}`;
-      const uniqueMembers = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
+      const uniqueMembers = new Set(showMembers(item));
       uniqueMembers.forEach(mName => {
         const clean = String(mName || '').trim();
         if (clean && clean !== '-' && clean !== '－') {
@@ -5168,7 +5173,7 @@ function renderMemberHistorySearch() {
       const firstDateMap = {};
 
       groupYearPerfs.forEach(item => {
-        const uniqueInShow = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
+        const uniqueInShow = new Set(showMembers(item));
         const dateKey = `${item.date || '9999/99/99'} ${item.time || ''}`;
         uniqueInShow.forEach(m => {
           const name = String(m || '').trim();
@@ -5212,7 +5217,7 @@ function renderMemberHistorySearch() {
         return (item.membersArray && item.membersArray.includes(selectedMemberName)) || (item.positionsArray && item.positionsArray.includes(selectedMemberName));
       });
       memberShows.forEach(item => {
-        const uniqueInShow = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
+        const uniqueInShow = new Set(showMembers(item));
         uniqueInShow.forEach(m => {
           if (m && m !== "-" && m !== "－" && m !== selectedMemberName) coappCounts[m] = (coappCounts[m] || 0) + 1;
         });
@@ -5497,7 +5502,7 @@ function renderMemberHistorySearch() {
       const stage = GLOBAL_STAGE_DATABASE[stageKey];
       const counts = {};
       confirmedShows(stage.schedules).forEach(item => {
-        const unique = new Set([...(item.membersArray || []), ...(item.positionsArray || [])]);
+        const unique = new Set(showMembers(item));
         unique.forEach(m => { if (m && m !== "-" && m !== "－") counts[m] = (counts[m] || 0) + 1; });
       });
 
