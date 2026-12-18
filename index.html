@@ -5410,16 +5410,16 @@ function renderMemberHistorySearch() {
       const historyList = document.getElementById('memberShowsHistoryList');
       historyList.innerHTML = '';
       const chronoPerfs = [...filteredPerfs].sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
-      // 回数番号は確定公演にだけ振る（予定公演は番号なし＋「予定」バッジ）
-      let confirmedNum = 0;
+      // 回数番号は予定公演にも振る（予定分はグレー表示）
+      let perfNum = 0;
       const historyPerfs = chronoPerfs
-        .map((item) => ({ item, displayNum: isConfirmedShow(item) ? ++confirmedNum : null }))
+        .map((item) => ({ item, displayNum: ++perfNum, isScheduled: isScheduledShow(item) }))
         .reverse();
 
       if (historyPerfs.length === 0) {
         historyList.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">該当する出演履歴がありません。</p>`;
       } else {
-        historyPerfs.forEach(({ item, displayNum }) => {
+        historyPerfs.forEach(({ item, displayNum, isScheduled }) => {
           let posName = "";
           const stageObj = GLOBAL_STAGE_DATABASE[item.baseStageName] || STAGE_DATABASE[item.baseStageName];
           if (item.positionsArray && item.positionsArray.length > 0) {
@@ -5437,7 +5437,7 @@ function renderMemberHistorySearch() {
           div.onclick = () => jumpToSchedule(item.date, item.id);
           div.innerHTML = `
             <div class="flex items-center gap-2 text-xs">
-              ${displayNum !== null ? `<span class="font-bold text-pink-600">${displayNum}回</span>` : scheduledBadgeHtml(item)}
+              <span class="font-bold ${isScheduled ? 'text-slate-400' : 'text-pink-600'}">${displayNum}回</span>
               <span class="text-slate-500 font-medium">${item.date}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.theater)}</span>
             </div>
