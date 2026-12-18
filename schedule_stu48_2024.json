@@ -14,7 +14,7 @@
     "theater": "STU48劇場",
     "title": "STU48「花は誰のもの？」公演",
     "event": "元日特別公演",
-    "members": ["池田裕楽", "石田千穂", "石田みなみ", "今村美月", "岩田陽菜", "内海里音", "沖侑果", "尾崎世里花", "甲斐心愛", "川又優菜", "工藤理子", "小島愛子", "迫姫華", "信濃宙花", "鈴木彩夏", "高雄さやか", "谷口茉妃菜", "中村舞", "原田清花", "兵頭葵", "福田朱里", "峯吉愛梨沙", "宗雪里香", "森下舞羽", "吉田彩良", "立仙百佳", "渡辺菜月"],
+    "members": ["池田裕楽", "石田みなみ", "今村美月", "岩田陽菜", "内海里音", "沖侑果", "尾崎世里花", "甲斐心愛", "川又優菜", "工藤理子", "小島愛子", "迫姫華", "信濃宙花", "鈴木彩夏", "高雄さやか", "谷口茉妃菜", "中村舞", "原田清花", "兵頭葵", "福田朱里", "峯吉愛梨沙", "宗雪里香", "森下舞羽", "吉田彩良", "立仙百佳", "渡辺菜月", "久留島優果"],
     "positions": []
   },
   {
@@ -66,7 +66,7 @@
     "id": "stu_240118",
     "date": "2024-01-18 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「勝手に！四国観光大使」公演",
+    "title": "STU48「勝手に！四国観光大使」公演",
     "event": null,
     "members": [],
     "positions": []
@@ -86,14 +86,14 @@
     "theater": "STU48劇場",
     "title": "STU48「花は誰のもの？」公演",
     "event": null,
-    "members": ["石田みなみ", "今村美月", "岩田陽菜", "内海里音", "沖侑果", "甲斐心愛", "迫姫華", "高雄さやか", "兵頭葵", "福田朱里", "峯吉愛梨沙", "森下舞羽", "吉田彩良", "立仙百佳", "久留島優果", "諸葛望愛"],
+    "members": ["石田みなみ", "今村美月", "岩田陽菜", "内海里音", "沖侑果", "迫姫華", "信濃宙花", "高雄さやか", "兵頭葵", "福田朱里", "峯吉愛梨沙", "森下舞羽", "吉田彩良", "立仙百佳", "久留島優果", "諸葛望愛"],
     "positions": []
   },
   {
     "id": "stu_240203_1400",
     "date": "2024-02-03 14:00",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「Charming Trip」公演",
+    "title": "STU48「Charming Trip」公演",
     "event": null,
     "members": ["石田千穂", "石田みなみ", "岩田陽菜", "高雄さやか", "原田清花", "吉田彩良"],
     "positions": []
@@ -102,7 +102,7 @@
     "id": "stu_240203_1700",
     "date": "2024-02-03 17:00",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「Charming Trip」公演",
+    "title": "STU48「Charming Trip」公演",
     "event": null,
     "members": ["石田千穂", "石田みなみ", "岩田陽菜", "高雄さやか", "原田清花", "吉田彩良"],
     "positions": []
@@ -174,7 +174,7 @@
     "id": "stu_240302_1330",
     "date": "2024-03-02 13:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「STUDIO」公演",
+    "title": "STU48「STUDIO」公演",
     "event": "今村美月生誕祭",
     "members": ["池田裕楽", "今村美月", "小島愛子", "迫姫華", "清水紗良", "鈴木彩夏", "峯吉愛梨沙", "森下舞羽", "岡村梨央"],
     "positions": []
@@ -237,7 +237,7 @@
     "id": "stu_240316_1300",
     "date": "2024-03-16 13:00",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「Charming Trip」公演",
+    "title": "STU48「Charming Trip」公演",
     "event": "吉田彩良生誕祭",
     "members": ["石田千穂", "石田みなみ", "岩田陽菜", "原田清花", "峯吉愛梨沙", "吉田彩良"],
     "positions": []
@@ -246,7 +246,7 @@
     "id": "stu_240316_1700",
     "date": "2024-03-16 17:00",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「Charming Trip」公演",
+    "title": "STU48「Charming Trip」公演",
     "event": "岩田陽菜生誕祭",
     "members": ["石田千穂", "石田みなみ", "岩田陽菜", "原田清花", "峯吉愛梨沙", "吉田彩良"],
     "positions": []
@@ -255,9 +255,9 @@
     "id": "stu_240406_1330",
     "date": "2024-04-06 13:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「Charming Trip」公演",
+    "title": "STU48「Charming Trip」公演",
     "event": null,
-    "members": [],
+    "members": ["石田千穂", "石田みなみ", "岩田陽菜", "内海里音", "高雄さやか", "吉田彩良"],
     "positions": []
   },
   {
@@ -291,7 +291,7 @@
     "id": "stu_240414_1300",
     "date": "2024-04-14 13:00",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「MiKER!」公演",
+    "title": "STU48「MiKER!」公演",
     "event": null,
     "members": [],
     "positions": []
@@ -300,7 +300,7 @@
     "id": "stu_240414_1700",
     "date": "2024-04-14 17:00",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「MiKER!」公演",
+    "title": "STU48「MiKER!」公演",
     "event": null,
     "members": [],
     "positions": []
@@ -390,7 +390,7 @@
     "id": "stu_240620",
     "date": "2024-06-20 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「Charming Trip」公演",
+    "title": "STU48「Charming Trip」公演",
     "event": null,
     "members": [],
     "positions": []
@@ -401,7 +401,7 @@
     "theater": "STU48劇場",
     "title": "STU48「僕の太陽」公演 (8人)",
     "event": null,
-    "members": [],
+    "members": ["新井梨杏", "井出叶", "壁島結華", "曽川咲葵", "石原侑奈", "岩﨑春望", "藤井里詠", "森末妃奈"],
     "positions": []
   },
   {
@@ -426,7 +426,7 @@
     "id": "stu_240717",
     "date": "2024-07-17 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「勝手に！四国観光大使」公演",
+    "title": "STU48「勝手に！四国観光大使」公演",
     "event": null,
     "members": ["岡田あずみ", "谷口茉妃菜", "中村舞", "兵頭葵", "福田朱里", "宗雪里香"],
     "positions": []
@@ -480,7 +480,7 @@
     "id": "stu_240808",
     "date": "2024-08-08 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「Charming Trip」公演",
+    "title": "STU48「Charming Trip」公演",
     "event": null,
     "members": [],
     "positions": []
@@ -507,7 +507,7 @@
     "id": "stu_240821_1",
     "date": "2024-08-21 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「勝手に！四国観光大使」公演",
+    "title": "STU48「勝手に！四国観光大使」公演",
     "event": null,
     "members": [],
     "positions": []
@@ -516,7 +516,7 @@
     "id": "stu_240821_2",
     "date": "2024-08-21 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「MiKER!」公演",
+    "title": "STU48「MiKER!」公演",
     "event": null,
     "members": [],
     "positions": []
@@ -543,7 +543,7 @@
     "id": "stu_240908_1200",
     "date": "2024-09-08 12:00",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「勝手に！四国観光大使」公演",
+    "title": "STU48「勝手に！四国観光大使」公演",
     "event": null,
     "members": ["岡田あずみ", "壁島結華", "谷口茉妃菜", "中村舞", "兵頭葵", "福田朱里", "宗雪里香", "石原侑奈", "北澤苺"],
     "positions": []
@@ -552,7 +552,7 @@
     "id": "stu_240908_1700",
     "date": "2024-09-08 17:00",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「勝手に！四国観光大使」公演",
+    "title": "STU48「勝手に！四国観光大使」公演",
     "event": "スペシャルイベント",
     "members": ["岡田あずみ", "壁島結華", "谷口茉妃菜", "中村舞", "兵頭葵", "福田朱里", "宗雪里香", "石原侑奈", "北澤苺"],
     "positions": []
@@ -561,7 +561,7 @@
     "id": "stu_240911",
     "date": "2024-09-11 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「勝手に！四国観光大使」公演",
+    "title": "STU48「勝手に！四国観光大使」公演",
     "event": null,
     "members": [],
     "positions": []
@@ -624,7 +624,7 @@
     "id": "stu_241004",
     "date": "2024-10-04 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「MiKER!」公演",
+    "title": "STU48「MiKER!」公演",
     "event": null,
     "members": [],
     "positions": []
@@ -669,7 +669,7 @@
     "id": "stu_241023",
     "date": "2024-10-23 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「STUDIO」公演",
+    "title": "STU48「STUDIO」公演",
     "event": "峯吉愛梨沙生誕祭",
     "members": [],
     "positions": []
@@ -678,7 +678,7 @@
     "id": "stu_241024",
     "date": "2024-10-24 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「Charming Trip」公演",
+    "title": "STU48「Charming Trip」公演",
     "event": null,
     "members": ["石田千穂", "久留島優果", "高雄さやか", "原田清花", "峯吉愛梨沙", "吉田彩良"],
     "positions": []
@@ -689,7 +689,7 @@
     "theater": "STU48劇場",
     "title": "STU48「僕の太陽」公演 (8人)",
     "event": "壁島結華卒業公演",
-    "members": ["井出叶", "岡田あずみ", "壁島結華", "曽川咲葵", "石原侑奈", "北澤苺", "濵田響", "森末妃奈"],
+    "members": ["井出叶", "岡田あずみ", "壁島結華", "曽川咲葵", "石原侑奈", "濵田響", "森末妃奈"],
     "positions": []
   },
   {
@@ -741,7 +741,7 @@
     "id": "stu_241113_1",
     "date": "2024-11-13 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「勝手に！四国観光大使」公演",
+    "title": "STU48「勝手に！四国観光大使」公演",
     "event": "RISING HALL 9th Anniversary",
     "members": ["岡田あずみ", "谷口茉妃菜", "兵頭葵", "福田朱里", "宗雪里香", "石原侑奈"],
     "positions": []
@@ -750,7 +750,7 @@
     "id": "stu_241113_2",
     "date": "2024-11-13 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「Charming Trip」公演",
+    "title": "STU48「Charming Trip」公演",
     "event": "RISING HALL 9th Anniversary",
     "members": ["石田千穂", "久留島優果", "高雄さやか", "原田清花", "吉田彩良", "渡辺菜月"],
     "positions": []
@@ -867,7 +867,7 @@
     "id": "stu_241218",
     "date": "2024-12-18 18:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「Charming Trip」公演",
+    "title": "STU48「Charming Trip」公演",
     "event": null,
     "members": ["石田千穂", "久留島優果", "高雄さやか", "原田清花", "吉田彩良", "渡辺菜月"],
     "positions": []
@@ -876,7 +876,7 @@
     "id": "stu_241231_1430_1",
     "date": "2024-12-31 14:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「STUDIO」公演",
+    "title": "STU48「STUDIO」公演",
     "event": null,
     "members": ["池田裕楽", "岡村梨央", "迫姫華", "清水紗良", "峯吉愛梨沙", "森末妃奈"],
     "positions": []
@@ -885,16 +885,16 @@
     "id": "stu_241231_1430_2",
     "date": "2024-12-31 14:30",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「Charming Trip」公演",
+    "title": "STU48「Charming Trip」公演",
     "event": null,
-    "members": ["新井梨杏", "石田千穂", "久留島優果", "高雄さやか", "原田清花", "峯吉愛梨沙", "吉田彩良", "渡辺菜月", "奥田唯菜"],
+    "members": ["新井梨杏", "石田千穂", "久留島優果", "高雄さやか", "原田清花", "吉田彩良", "渡辺菜月", "奥田唯菜"],
     "positions": []
   },
   {
     "id": "stu_241231_1815_1",
     "date": "2024-12-31 18:15",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「勝手に！四国観光大使」公演",
+    "title": "STU48「勝手に！四国観光大使」公演",
     "event": null,
     "members": ["石原侑奈", "岡田あずみ", "谷口茉妃菜", "兵頭葵", "福田朱里", "宗雪里香", "北澤苺"],
     "positions": []
@@ -903,7 +903,7 @@
     "id": "stu_241231_1815_2",
     "date": "2024-12-31 18:15",
     "theater": "STU48劇場",
-    "title": "STU48課外活動「MiKER!」公演",
+    "title": "STU48「MiKER!」公演",
     "event": null,
     "members": ["井出叶", "内海里音", "尾崎世里花", "川又優菜", "工藤理子", "信濃宙花", "曽川咲葵", "諸葛望愛", "濵田響"],
     "positions": []
