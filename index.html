@@ -504,6 +504,19 @@
               </div>
             </div>
 
+            <!-- 入れ替え指定（休演→代役・昼夜の出演者交代） -->
+            <div class="space-y-1.5 bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <span class="block text-xs font-bold text-slate-700"><i class="fa-solid fa-arrow-right-arrow-left text-pink-500 mr-1"></i>入れ替え指定（休演メンバー → 代役メンバー）</span>
+              <div class="flex gap-1.5 items-center">
+                <select id="forecastSwapFromSelect" class="flex-1 bg-white border border-slate-300 rounded text-xs p-1.5 font-bold"></select>
+                <span class="text-xs font-bold text-slate-500">→</span>
+                <select id="forecastSwapToSelect" class="flex-1 bg-white border border-slate-300 rounded text-xs p-1.5 font-bold"></select>
+                <button type="button" onclick="addForecastSwap()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-2.5 py-1.5 rounded">入れ替え</button>
+              </div>
+              <div id="forecastSwapList" class="flex flex-wrap gap-1 pt-1"></div>
+              <p class="text-[11px] text-slate-500">代役メンバーが休演メンバーのポジションを引き継ぐ前提で予想します。今後の公演から選んだ場合は、同日の昼夜公演の出演者の入れ替えも自動で反映します。</p>
+            </div>
+
             <button onclick="runForecast()" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-2.5 px-4 rounded-lg text-sm shadow transition">
               予想を実行する
             </button>
@@ -1289,6 +1302,7 @@
 
     let forecastLockedPositions = {};
     let forecastExcludedMembers = new Set();
+    let forecastSwapPairs = [];
 
     let SONG_PARTS_INDEX = {};
     const SONG_DETAIL_CACHE = {};
@@ -1977,6 +1991,7 @@
 
       forecastLockedPositions = {};
       forecastExcludedMembers.clear();
+      forecastSwapPairs = [];
 
       document.getElementById('mainTabsContainer').classList.remove('hidden');
       document.getElementById('memberDetailContainer').classList.add('hidden');
@@ -2805,6 +2820,8 @@
       const lockPosSel = document.getElementById('forecastLockPosSelect');
       const lockMemSel = document.getElementById('forecastLockMemberSelect');
       const exclMemSel = document.getElementById('forecastExcludeMemberSelect');
+      const swapFromSel = document.getElementById('forecastSwapFromSelect');
+      const swapToSel = document.getElementById('forecastSwapToSelect');
       if (!lockPosSel || !lockMemSel || !exclMemSel) return;
 
       lockPosSel.innerHTML = '<option value="">ポジション選択</option>';
@@ -2818,7 +2835,11 @@
       candidateMembers.forEach(m => {
         lockMemSel.appendChild(new Option(m, m));
         exclMemSel.appendChild(new Option(m, m));
+        if (swapFromSel) swapFromSel.appendChild(new Option(m, m));
+        if (swapToSel) swapToSel.appendChild(new Option(m, m));
       });
+      if (swapFromSel) swapFromSel.insertBefore(new Option('休演メンバー', ''), swapFromSel.firstChild);
+      if (swapToSel) swapToSel.insertBefore(new Option('代役メンバー', ''), swapToSel.firstChild);
 
       const presetSel = document.getElementById('forecastSchedulePresetSelect');
       if (presetSel) {
@@ -2852,6 +2873,7 @@
       if (!found || !Array.isArray(found.membersArray) || found.membersArray.length === 0) return;
       forecastLockedPositions = {};
       forecastExcludedMembers.clear();
+      forecastSwapPairs = [];
       setForecastInputNames(found.membersArray.map(m => String(m).trim()).filter(Boolean));
       renderForecastConstraints();
       runForecast();
@@ -2912,6 +2934,24 @@
       renderForecastConstraints();
     }
 
+    function addForecastSwap() {
+      const fromVal = document.getElementById('forecastSwapFromSelect')?.value || '';
+      const toVal = document.getElementById('forecastSwapToSelect')?.value || '';
+      if (!fromVal || !toVal || fromVal === toVal) return;
+      forecastSwapPairs = forecastSwapPairs.filter(pair => pair.from !== fromVal && pair.to !== toVal);
+      forecastSwapPairs.push({ from: fromVal, to: toVal });
+      forecastExcludedMembers.delete(toVal);
+      const current = getForecastInputNames().filter(m => m !== fromVal);
+      if (!current.includes(toVal)) current.push(toVal);
+      setForecastInputNames(current);
+      renderForecastConstraints();
+    }
+
+    function removeForecastSwap(fromVal) {
+      forecastSwapPairs = forecastSwapPairs.filter(pair => pair.from !== fromVal);
+      renderForecastConstraints();
+    }
+
     function renderForecastConstraints() {
       const stage = GLOBAL_STAGE_DATABASE[currentStageKey] || STAGE_DATABASE[currentStageKey];
       const lockList = document.getElementById('forecastLockedList');
@@ -2928,6 +2968,17 @@
         tag.innerHTML = `<span>${escapeHtml(posLabel)}ポジ=${escapeHtml(m)}</span><button type="button" onclick="removeForecastLock(${pIdx})" class="hover:text-pink-950"><i class="fa-solid fa-xmark"></i></button>`;
         lockList.appendChild(tag);
       });
+
+      const swapList = document.getElementById('forecastSwapList');
+      if (swapList) {
+        swapList.innerHTML = '';
+        forecastSwapPairs.forEach(pair => {
+          const tag = document.createElement('span');
+          tag.className = 'inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full';
+          tag.innerHTML = `<span>入れ替え: ${escapeHtml(pair.from)} → ${escapeHtml(pair.to)}</span><button type="button" onclick="removeForecastSwap('${escapeHtml(pair.from)}')" class="hover:text-emerald-950"><i class="fa-solid fa-xmark"></i></button>`;
+          swapList.appendChild(tag);
+        });
+      }
 
       Array.from(forecastExcludedMembers).forEach(m => {
         const tag = document.createElement('span');
@@ -2947,6 +2998,7 @@
       }
       forecastLockedPositions = {};
       forecastExcludedMembers.clear();
+      forecastSwapPairs = [];
       renderForecastConstraints();
       document.getElementById('forecastResultArea').classList.add('hidden');
     }
@@ -3315,6 +3367,46 @@
       rawPatterns.forEach(p => combinedPatternMap.set(makePatternKey(p), p));
       matchedPastPatterns.forEach(m => combinedPatternMap.set(m.patternKey, m.pattern));
 
+      // 入れ替え反映: 基準パターン（同日昼夜公演の予想・実績、または休演メンバーが
+      // 出演した場合の予想）で、入れ替え前のメンバーの枠を代役メンバーが引き継いだ
+      // パターンを候補に加え、強く優先する。共通メンバーは同じ枠のまま。
+      const swapInfoMap = new Map();
+      const swapNotes = [];
+      (options.referencePatterns || []).forEach(ref => {
+        if (!ref || !ref.pattern || !Array.isArray(ref.swapPairs) || ref.swapPairs.length === 0) return;
+        // 複数人交代の場合は、誰が誰の枠を引き継ぐか全ての組み合わせを候補にする
+        const toPermutations = [];
+        const permute = (arr, rest) => {
+          if (rest.length === 0) { toPermutations.push(arr); return; }
+          rest.forEach((v, i) => permute([...arr, v], rest.filter((_, j) => j !== i)));
+        };
+        permute([], ref.swapPairs.map(pair => pair.to));
+        toPermutations.forEach(toList => {
+        const swapMap = new Map(ref.swapPairs.map((pair, idx) => [pair.from, toList[idx]]));
+        const inherited = {};
+        let valid = true;
+        stage.fixed.forEach((_, pIdx) => {
+          const m = String(ref.pattern[pIdx] || '').trim();
+          const assigned = swapMap.get(m) || m;
+          if (!assigned || assigned === '-' || assigned === '－') {
+            inherited[pIdx] = '-';
+          } else if (!inputSet.has(assigned)) {
+            valid = false;
+          } else {
+            inherited[pIdx] = assigned;
+          }
+        });
+        if (!valid) return;
+        const assignedMembers = Object.values(inherited).filter(m => m && m !== '-');
+        if (new Set(assignedMembers).size !== assignedMembers.length) return;
+        if (lockedPositions && Object.entries(lockedPositions).some(([pIdx, m]) => m && inherited[pIdx] !== m)) return;
+        const key = makePatternKey(inherited);
+        combinedPatternMap.set(key, inherited);
+        swapInfoMap.set(key, ref.label || '');
+        });
+        if (ref.label) swapNotes.push(ref.label);
+      });
+
       const hasAnyMatchedPattern = matchedPastPatterns.length > 0;
       const hasAnyUnmatchedPattern = Array.from(combinedPatternMap.keys()).some(k => !matchedKeyToInfo.has(k));
 
@@ -3392,6 +3484,10 @@
         const comboCount = ExactComboCountMap.get(pKey) || 0;
         if (comboCount > 0) {
           scoreSum += comboCount * 4.5 * stageVolumeBoost;
+        }
+
+        if (swapInfoMap.has(pKey)) {
+          scoreSum = Math.max(scoreSum * 8.0, 60);
         }
 
         const matchedInfo = matchedKeyToInfo.get(pKey);
@@ -3490,7 +3586,8 @@
         matchedPastPatterns,
         initialAttendingExpMap,
         preparedExpRows,
-        fixedPositionIndices
+        fixedPositionIndices,
+        swapNotes
       };
     }
 
@@ -3514,6 +3611,9 @@
         : `最小新ポジ数:${minNewPosCount} ／ 該当パターン数:${totalAllPatternsCount}通り`;
 
       let html = `<div class="text-xs text-slate-500">${countSummaryText}</div>`;
+      (forecastResult.swapNotes || []).forEach(note => {
+        html += `<div class="bg-emerald-50/70 border border-emerald-200 rounded-lg px-3 py-2 text-xs font-bold text-emerald-800">${escapeHtml(note)}</div>`;
+      });
       html += `<div class="overflow-x-auto rounded-lg border border-slate-200 shadow-inner"><table class="w-full text-left text-xs border-collapse min-w-max"><thead><tr class="bg-slate-50 border-b border-slate-200"><th class="p-2.5 min-w-[100px] text-center border-r border-slate-200 whitespace-nowrap sticky-col-1 bg-slate-50 font-bold text-slate-600 text-xs">ポジション</th>`;
 
       rankedPatterns.forEach((item, colIdx) => {
@@ -3561,9 +3661,72 @@
       if (!stage) { alert("先に公演を選択してください。"); return; }
 
       const rawNames = getForecastInputNames();
+
+      // 入れ替え反映用の基準パターンを用意する
+      const referencePatterns = [];
+      const inputNameSet = new Set(rawNames);
+      // 手動指定（休演→代役）: 休演メンバーが出演した場合の予想を基準にする
+      const manualPairs = forecastSwapPairs.filter(pair => inputNameSet.has(pair.to) && !inputNameSet.has(pair.from));
+      if (manualPairs.length > 0) {
+        const baseNames = rawNames.map(m => {
+          const pair = manualPairs.find(pr => pr.to === m);
+          return pair ? pair.from : m;
+        });
+        const baseResult = computeExperiencePositionForecast(stage, baseNames, {
+          lockedPositions: {},
+          excludedMembers: forecastExcludedMembers
+        });
+        const topPattern = baseResult.rankedPatterns[0]?.pattern;
+        if (topPattern) {
+          referencePatterns.push({
+            pattern: topPattern,
+            swapPairs: manualPairs,
+            label: `入れ替え反映: ${manualPairs.map(pair => `${pair.from} → ${pair.to}`).join('、')}（代役が休演メンバーのポジションを引き継ぐ前提）`
+          });
+        }
+      }
+      // 同日昼夜公演の自動反映: 今後の公演から選んだ場合、同じ日の同じ演目の
+      // 他公演と出演者が少しだけ違うとき、共通メンバーは同じ枠、交代メンバーは
+      // 相手公演の出演者の枠を引き継ぐ前提で予想する
+      const presetId = document.getElementById('forecastSchedulePresetSelect')?.value || '';
+      const presetShow = presetId ? (stage.schedules || []).find(s => s.id === presetId) : null;
+      if (presetShow) {
+        (stage.schedules || [])
+          .filter(s => s.id !== presetShow.id && s.date === presetShow.date && Array.isArray(s.membersArray) && s.membersArray.length > 0)
+          .forEach(otherShow => {
+            const otherMembers = otherShow.membersArray.map(m => String(m).trim()).filter(Boolean);
+            const otherSet = new Set(otherMembers);
+            const fromOnly = otherMembers.filter(m => !inputNameSet.has(m));
+            const toOnly = rawNames.filter(m => !otherSet.has(m));
+            if (fromOnly.length === 0 || fromOnly.length !== toOnly.length || fromOnly.length > 3) return;
+            const commonCount = rawNames.length - toOnly.length;
+            if (commonCount < Math.ceil(rawNames.length / 2)) return;
+            const swapPairs = fromOnly.map((from, idx) => ({ from, to: toOnly[idx] }));
+            let refPattern = null;
+            if (Array.isArray(otherShow.positionsArray) && otherShow.positionsArray.length === stage.fixed.length) {
+              refPattern = {};
+              otherShow.positionsArray.forEach((m, pIdx) => { refPattern[pIdx] = String(m || '').trim() || '-'; });
+            } else {
+              const otherResult = computeExperiencePositionForecast(stage, otherMembers, {
+                lockedPositions: {},
+                excludedMembers: new Set()
+              });
+              refPattern = otherResult.rankedPatterns[0]?.pattern || null;
+            }
+            if (refPattern) {
+              referencePatterns.push({
+                pattern: refPattern,
+                swapPairs,
+                label: `同日公演との入れ替え反映: ${swapPairs.map(pair => `${pair.from} → ${pair.to}`).join('、')}（${otherShow.time || ''}公演基準、共通メンバーは同じポジション前提）`
+              });
+            }
+          });
+      }
+
       const forecastResult = computeExperiencePositionForecast(stage, rawNames, {
         lockedPositions: forecastLockedPositions,
-        excludedMembers: forecastExcludedMembers
+        excludedMembers: forecastExcludedMembers,
+        referencePatterns
       });
 
       const {
@@ -3809,6 +3972,7 @@
       }
       forecastLockedPositions = {};
       forecastExcludedMembers.clear();
+      forecastSwapPairs = [];
       renderForecastConstraints();
       const forecastResultArea = document.getElementById('forecastResultArea');
       if (forecastResultArea) {
