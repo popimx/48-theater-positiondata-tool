@@ -3418,7 +3418,15 @@
       const totalAllPatternsCount = scoredPatterns.length;
       const topPatterns = scoredPatterns.slice(0, 100);
 
-      const allocatedPercentages = allocateExactHundredPercent(topPatterns.map(p => p.rawScore));
+      // %は点数の単純な比例配分ではなく、点数差で差が付くよう
+      // ソフトマックス（exp）で重み付けする。共通する枠の点数が
+      // 両パターンに入る比例配分だと、差のある枠がはっきりしていても
+      // 50%前後に寄ってしまうため。
+      const maxRawScore = topPatterns.length > 0 ? Math.max(...topPatterns.map(p => p.rawScore)) : 0;
+      const softmaxTemperature = Math.max(1, maxRawScore * 0.04);
+      const allocatedPercentages = allocateExactHundredPercent(
+        topPatterns.map(p => Math.exp((p.rawScore - maxRawScore) / softmaxTemperature))
+      );
 
       if (hasAnyMatchedPattern && hasAnyUnmatchedPattern && allocatedPercentages.length > 1) {
         const matchedIndices = [];
