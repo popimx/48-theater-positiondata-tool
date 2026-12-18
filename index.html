@@ -1150,7 +1150,7 @@
     const ALL_MASTER_MEMBERS_SET = new Set(ALL_MASTER_MEMBERS_LIST);
 
     // AKB48は出演表だけMASTER（公式プロフィールの期順）で並べ、
-    // それ以外（一覧表・ランキング・予想・共演検索等）は五十音順で並べる。
+    // それ以外（一覧表・ランキング・予想等）は五十音順で並べる。共演検索はMASTER順。
     // 正規メンバー五十音順 → 研究生は期の順に五十音順。
     // MASTERのAKB48分にメンバーを追加・削除したら、こちらも同じメンバー構成にそろえること。
     const AKB48_GOJUON_ORDER = [
@@ -3640,7 +3640,7 @@
       const group = document.getElementById('coappGroupSelect').value;
       const chipContainer = document.getElementById('coappMemberChips');
       chipContainer.innerHTML = '';
-      const members = getGroupDisplayOrder(group);
+      const members = MASTER_MEMBER_ORDER_BY_GROUP[group] || []; // 共演検索はMASTER順（AKB48は期順）
       members.forEach(m => {
         const isSelected = selectedCoappMembers.has(m);
         const btn = document.createElement('button');
