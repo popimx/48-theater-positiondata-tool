@@ -3423,7 +3423,7 @@
       // 両パターンに入る比例配分だと、差のある枠がはっきりしていても
       // 50%前後に寄ってしまうため。
       const maxRawScore = topPatterns.length > 0 ? Math.max(...topPatterns.map(p => p.rawScore)) : 0;
-      const softmaxTemperature = Math.max(1, maxRawScore * 0.04);
+      const softmaxTemperature = Math.max(1, maxRawScore * 0.10);
       const allocatedPercentages = allocateExactHundredPercent(
         topPatterns.map(p => Math.exp((p.rawScore - maxRawScore) / softmaxTemperature))
       );
