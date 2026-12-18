@@ -1003,6 +1003,16 @@
       return group;
     }
 
+    // 演目のグループのMASTER_MEMBER_ORDER_BY_GROUP順を返す。
+    // グローバルなMASTER_MEMBER_ORDERは最後に開いた演目・予想のグループに
+    // 引きずられるため、出演表など演目単位の並びでは必ずこちらを使う。
+    // そのグループにいないメンバー（移籍・兼任等）は全グループ分を後ろに続ける。
+    function getStageMasterOrder(stage) {
+      const group = normalizeGroupName(stage && stage.group);
+      const groupOrder = group ? (MASTER_MEMBER_ORDER_BY_GROUP[group] || []) : [];
+      return Array.from(new Set([...groupOrder, ...ALL_MASTER_MEMBERS_LIST]));
+    }
+
     function getMemberGroup(memberName) {
       for (const [group, members] of Object.entries(MASTER_MEMBER_ORDER_BY_GROUP)) {
         if (members.includes(memberName)) return group;
@@ -2313,7 +2323,7 @@
       });
 
       const sortedResult = [];
-      MASTER_MEMBER_ORDER.forEach(m => {
+      getStageMasterOrder(stage).forEach(m => {
         if (stageMembersSet.has(m)) {
           sortedResult.push(m);
         }
@@ -2340,7 +2350,7 @@
           }
         });
         
-        const undersOrdered = MASTER_MEMBER_ORDER.filter(m => m !== fixedMember && experiencedSet.has(m));
+        const undersOrdered = getStageMasterOrder(stage).filter(m => m !== fixedMember && experiencedSet.has(m));
         validShows.forEach(show => {
           const m = show.positionsArray?.[colIdx];
           if (m && m !== '-' && m !== '－' && m !== fixedMember && !undersOrdered.includes(m)) {
