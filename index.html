@@ -2041,8 +2041,9 @@
       sortedShows.forEach((show) => {
         const numTh = document.createElement('th');
         numTh.className = "p-2 w-[76px] min-w-[76px] max-w-[76px] text-center border-r border-slate-200 text-xs font-bold text-pink-600 whitespace-nowrap";
-        // 予定公演には回次を振らない
-        numTh.innerText = isConfirmedShow(show) ? ++confirmedShowNum : '予定';
+        // 予定公演にも回次を数字で振る（予定分はグレー表示）
+        numTh.innerText = ++confirmedShowNum;
+        if (!isConfirmedShow(show)) numTh.classList.replace('text-pink-600', 'text-slate-400');
         numHeaderTr.appendChild(numTh);
 
         const dateParts = (show.date || '').split('/');
@@ -2076,18 +2077,20 @@
         tr.appendChild(tdMember);
 
         let runningCount = 0;
+        let scheduledCount = 0;
         sortedShows.forEach(show => {
           const participated = showMembers(show).includes(member);
           const confirmed = isConfirmedShow(show);
           if (participated && confirmed) runningCount++;
+          if (participated && !confirmed) scheduledCount++;
 
           const td = document.createElement('td');
           td.className = "p-2 w-[76px] min-w-[76px] max-w-[76px] text-center border-r border-slate-100 text-xs whitespace-nowrap";
           if (participated && confirmed) {
-            td.innerHTML = `<span class="font-bold text-slate-900">${monthlyPerfMode === 'circle' ? '〇' : runningCount}</span>`;
+            td.innerHTML = `<span class="font-bold text-slate-900">${monthlyPerfMode === 'circle' ? '〇' : runningCount + scheduledCount}</span>`;
           } else if (participated) {
-            // 予定公演への出演予定（回数には入れない）
-            td.innerHTML = `<span class="font-bold text-slate-400">${monthlyPerfMode === 'circle' ? '〇' : '予定'}</span>`;
+            // 予定公演への出演予定（合計回数には入れないが、数字で表示する）
+            td.innerHTML = `<span class="font-bold text-slate-400">${monthlyPerfMode === 'circle' ? '〇' : runningCount + scheduledCount}</span>`;
           } else {
             td.innerHTML = `<span class="text-slate-300">－</span>`;
           }
@@ -2533,8 +2536,9 @@
       sortedShows.forEach((show) => {
         const numTh = document.createElement('th');
         numTh.className = "p-2.5 min-w-[80px] text-center border-r border-slate-200 text-xs font-bold text-pink-600";
-        // 予定公演には回次を振らない
-        numTh.innerText = isConfirmedShow(show) ? ++confirmedShowNum : '予定';
+        // 予定公演にも回次を数字で振る（予定分はグレー表示）
+        numTh.innerText = ++confirmedShowNum;
+        if (!isConfirmedShow(show)) numTh.classList.replace('text-pink-600', 'text-slate-400');
         numHeaderTr.appendChild(numTh);
 
         const shortDateStr = formatShortDate(show.date);
@@ -2561,18 +2565,20 @@
         tr.appendChild(tdMember);
 
         let runningCount = 0;
+        let scheduledCount = 0;
         sortedShows.forEach(show => {
           const participated = showMembers(show).includes(member);
           const confirmed = isConfirmedShow(show);
           if (participated && confirmed) runningCount++;
+          if (participated && !confirmed) scheduledCount++;
 
           const td = document.createElement('td');
           td.className = "p-2.5 text-center border-r border-slate-100 text-xs";
           if (participated && confirmed) {
-            td.innerHTML = `<span class="font-bold text-slate-900">${perfTableMode === 'circle' ? '〇' : runningCount}</span>`;
+            td.innerHTML = `<span class="font-bold text-slate-900">${perfTableMode === 'circle' ? '〇' : runningCount + scheduledCount}</span>`;
           } else if (participated) {
-            // 予定公演への出演予定（回数には入れない）
-            td.innerHTML = `<span class="font-bold text-slate-400">${perfTableMode === 'circle' ? '〇' : '予定'}</span>`;
+            // 予定公演への出演予定（合計回数には入れないが、数字で表示する）
+            td.innerHTML = `<span class="font-bold text-slate-400">${perfTableMode === 'circle' ? '〇' : runningCount + scheduledCount}</span>`;
           } else {
             td.innerHTML = `<span class="text-slate-300">－</span>`;
           }
