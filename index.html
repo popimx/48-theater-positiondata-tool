@@ -3318,28 +3318,53 @@
       const hasAnyMatchedPattern = matchedPastPatterns.length > 0;
       const hasAnyUnmatchedPattern = Array.from(combinedPatternMap.keys()).some(k => !matchedKeyToInfo.has(k));
 
+      // ポジションツールと同じ点数の仕組み:
+      // 基本点（初日＆その枠だけ経験=100 / 経験者＆その枠だけ経験=75 /
+      // 固定=70 / 初日か経験者で複数枠経験=50 / 未経験=25）
+      // ＋その枠の出演回数×2点（最大+30点）
+      // −半年（182日）以上その枠に入っていない場合は30点
+      const expPositionCountMap = {};
+      Object.values(initialAttendingExpMap).forEach(members => {
+        members.forEach(m => {
+          expPositionCountMap[m] = (expPositionCountMap[m] || 0) + 1;
+        });
+      });
+
       const scoredPatterns = Array.from(combinedPatternMap.entries()).map(([pKey, pattern]) => {
         let scoreSum = 1.0;
         Object.entries(pattern).forEach(([pIdxStr, member]) => {
           const pIdx = parseInt(pIdxStr, 10);
           if (!member || member === "-") return;
+          const fixedMember = (stage.fixed[pIdx] || '').trim();
+          const isFirstDay = member === fixedMember;
           const isExp = (initialAttendingExpMap[pIdx] || []).includes(member);
           const count = appearanceCountMap[pIdx]?.[member] || 0;
-          const notInRecent50 = recent50Shows.length > 0 && !recent50PosMemberSet.has(`${pIdx}:${member}`);
+          const expPositionCount = expPositionCountMap[member] || 0;
+          const isLocked = lockedPositions[pIdx] === member;
 
-          let posScore = isExp ? (2.0 + count * 0.65) * stageVolumeBoost : 0.2;
-          if (notInRecent50) {
-            posScore = Math.min(posScore * 0.25, 0.35);
+          let toolScore;
+          if (isLocked) {
+            toolScore = 70;
+          } else if (isFirstDay && expPositionCount === 1) {
+            toolScore = 100;
+          } else if (!isFirstDay && isExp && expPositionCount === 1) {
+            toolScore = 75;
+          } else if ((isFirstDay || isExp) && expPositionCount >= 2) {
+            toolScore = 50;
+          } else {
+            toolScore = 25;
           }
 
-          const lastDate = lastAppearedDateMap[pIdx]?.[member] || 0;
-          let dateScore = 0;
-          if (lastDate > 0) {
-            const daysSince = Math.max(0, (historyNow - lastDate) / (1000 * 60 * 60 * 24));
-            const recencyFactor = Math.exp(-daysSince / 180) * (daysSince > 365 ? 0.35 : 1.0);
-            dateScore = 1.5 * recencyFactor * (notInRecent50 ? 0.25 : 1.0);
+          if (isFirstDay || isExp || isLocked) {
+            toolScore += Math.min(count, 15) * 2;
+            const lastDate = lastAppearedDateMap[pIdx]?.[member] || 0;
+            if (lastDate > 0) {
+              const daysSince = Math.max(0, (historyNow - lastDate) / (1000 * 60 * 60 * 24));
+              if (daysSince > 182) toolScore -= 30;
+            }
           }
-          scoreSum += posScore + dateScore;
+
+          scoreSum += toolScore * 0.15 * stageVolumeBoost;
         });
 
         let patternHistoryScore = 0;
