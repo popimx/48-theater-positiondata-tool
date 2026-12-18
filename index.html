@@ -1149,7 +1149,26 @@
     const ALL_GRADUATED_MEMBERS_LIST = Object.values(GRADUATED_MEMBER_ORDER_BY_GROUP).flat();
     const ALL_MASTER_MEMBERS_SET = new Set(ALL_MASTER_MEMBERS_LIST);
 
-    let MASTER_MEMBER_ORDER = [...MASTER_MEMBER_ORDER_BY_GROUP.AKB48];
+    // AKB48は出演表だけMASTER（公式プロフィールの期順）で並べ、
+    // それ以外（一覧表・ランキング・予想・共演検索等）は五十音順で並べる。
+    // 正規メンバー五十音順 → 研究生は期の順に五十音順。
+    // MASTERのAKB48分にメンバーを追加・削除したら、こちらも同じメンバー構成にそろえること。
+    const AKB48_GOJUON_ORDER = [
+        "秋山由奈", "新井彩永", "伊藤百花", "岩立沙穂", "太田有紀", "奥本カイリ", "小栗有以", "川村結衣", "行天優莉奈", "工藤華純", "久保姫菜乃", "倉野尾成美", "黒須遥香", "坂川陽香", "迫由芽実", "佐藤綺星", "下尾みう", "髙橋彩音", "千葉恵里", "徳永羚海", "長友彩海", "永野芹佳", "成田香姫奈", "橋本恵理子", "橋本陽菜", "畠山希美", "平田侑希", "福岡聖菜", "布袋百椛", "正鋳真優", "水島美結", "武藤小麟", "八木愛月", "山内瑞葵", "山口結愛", "山﨑空", "山根涼羽", "大賀彩姫", "近藤沙樹", "丸山ひなた", "髙橋舞桜", "田中沙友利", "牧戸愛茉", "森川優", "渡邉葵心", "大西ゆな", "長谷川百々花", "前田衣澄", "山内利乃明"
+    ];
+
+    // 出演表以外の表示順（AKB48のみ五十音順、他グループはMASTER順）
+    function getGroupDisplayOrder(group) {
+      if (group === 'AKB48') return AKB48_GOJUON_ORDER;
+      return MASTER_MEMBER_ORDER_BY_GROUP[group] || [];
+    }
+
+    const ALL_DISPLAY_MEMBERS_LIST = Array.from(new Set([
+      ...AKB48_GOJUON_ORDER,
+      ...Object.entries(MASTER_MEMBER_ORDER_BY_GROUP).filter(([g]) => g !== 'AKB48').flatMap(([, members]) => members)
+    ]));
+
+    let MASTER_MEMBER_ORDER = [...AKB48_GOJUON_ORDER];
     let currentMemberOrderGroup = "AKB48";
 
     function normalizeGroupName(groupName) {
@@ -1161,7 +1180,7 @@
     function setMasterMemberOrder(groupName) {
       const group = normalizeGroupName(groupName) || "AKB48";
       currentMemberOrderGroup = group;
-      MASTER_MEMBER_ORDER = [...(MASTER_MEMBER_ORDER_BY_GROUP[group] || [])];
+      MASTER_MEMBER_ORDER = [...getGroupDisplayOrder(group)];
       return group;
     }
 
@@ -1169,11 +1188,14 @@
     // グローバルなMASTER_MEMBER_ORDERは最後に開いた演目・予想のグループに
     // 引きずられるため、出演表など演目単位の並びでは必ずこちらを使う。
     // そのグループにいないメンバー（移籍・兼任等）は全グループ分を後ろに続ける。
-    function getStageMasterOrder(stage) {
+    // useMasterOrder=true（出演表）のときだけMASTER順、
+    // それ以外（一覧表等）は表示順（AKB48は五十音順）を使う。
+    function getStageMasterOrder(stage, useMasterOrder = false) {
       const group = normalizeGroupName(stage && stage.group);
-      const groupOrder = group ? (MASTER_MEMBER_ORDER_BY_GROUP[group] || []) : [];
+      const groupOrder = group ? (useMasterOrder ? (MASTER_MEMBER_ORDER_BY_GROUP[group] || []) : getGroupDisplayOrder(group)) : [];
       const groupGraduated = group ? (GRADUATED_MEMBER_ORDER_BY_GROUP[group] || []) : [];
-      return Array.from(new Set([...groupOrder, ...groupGraduated, ...ALL_MASTER_MEMBERS_LIST, ...ALL_GRADUATED_MEMBERS_LIST]));
+      const allOrder = useMasterOrder ? ALL_MASTER_MEMBERS_LIST : ALL_DISPLAY_MEMBERS_LIST;
+      return Array.from(new Set([...groupOrder, ...groupGraduated, ...allOrder, ...ALL_GRADUATED_MEMBERS_LIST]));
     }
 
     function getMemberGroup(memberName) {
@@ -2319,8 +2341,8 @@
       }
 
       const priorityOrderList = currentScheduleFilter !== 'ALL' && MASTER_MEMBER_ORDER_BY_GROUP[currentScheduleFilter]
-        ? [...MASTER_MEMBER_ORDER_BY_GROUP[currentScheduleFilter], ...ALL_MASTER_MEMBERS_LIST]
-        : ALL_MASTER_MEMBERS_LIST;
+        ? [...getGroupDisplayOrder(currentScheduleFilter), ...ALL_DISPLAY_MEMBERS_LIST]
+        : ALL_DISPLAY_MEMBERS_LIST;
 
       const counts = {};
       const firstDateMap = {};
@@ -2466,7 +2488,7 @@
       });
     }
 
-    function getSortedStageMembers(stage) {
+    function getSortedStageMembers(stage, useMasterOrder = false) {
       const stageMembersSet = new Set();
       const validShows = stage.schedules.filter(s => (s.positionsArray && s.positionsArray.length > 0) || (s.membersArray && s.membersArray.length > 0));
       
@@ -2486,7 +2508,7 @@
       });
 
       const sortedResult = [];
-      getStageMasterOrder(stage).forEach(m => {
+      getStageMasterOrder(stage, useMasterOrder).forEach(m => {
         if (stageMembersSet.has(m)) {
           sortedResult.push(m);
         }
@@ -2693,7 +2715,7 @@
       const validShows = stage.schedules.filter(s => (s.positionsArray && s.positionsArray.length > 0) || (s.membersArray && s.membersArray.length > 0));
       const sortedShows = [...validShows].sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
 
-      const memberList = getSortedStageMembers(stage);
+      const memberList = getSortedStageMembers(stage, true);
 
       const numThFirst = document.createElement('th');
       numThFirst.className = "p-2.5 min-w-[120px] text-center border-r border-slate-200 sticky-col-1 font-bold text-xs text-slate-500 bg-slate-100";
@@ -3618,7 +3640,7 @@
       const group = document.getElementById('coappGroupSelect').value;
       const chipContainer = document.getElementById('coappMemberChips');
       chipContainer.innerHTML = '';
-      const members = MASTER_MEMBER_ORDER_BY_GROUP[group] || [];
+      const members = getGroupDisplayOrder(group);
       members.forEach(m => {
         const isSelected = selectedCoappMembers.has(m);
         const btn = document.createElement('button');
@@ -4899,8 +4921,8 @@ function renderMemberWeekdayDistribution() {
 
     const wd = selectedMemberWeekdayIndex;
     const memberGroup = getMemberGroup(selectedMemberName);
-    const groupMembers = MASTER_MEMBER_ORDER_BY_GROUP[memberGroup] || [];
-    const priorityOrderList = [...groupMembers, ...ALL_MASTER_MEMBERS_LIST];
+    const groupMembers = getGroupDisplayOrder(memberGroup);
+    const priorityOrderList = [...groupMembers, ...ALL_DISPLAY_MEMBERS_LIST];
 
     const scopedShows = confirmedShows(ALL_SCHEDULE_DATA).filter(item => {
       if (!item.date) return false;
@@ -5341,7 +5363,7 @@ function renderMemberHistorySearch() {
       const targetYear = currentSelectedMemberYear;
       const memberGroup = getMemberGroup(selectedMemberName);
 
-      const groupMembers = MASTER_MEMBER_ORDER_BY_GROUP[memberGroup] || [];
+      const groupMembers = getGroupDisplayOrder(memberGroup);
       const yearPerfs = confirmedShows(targetYear === 'ALL'
         ? ALL_SCHEDULE_DATA
         : ALL_SCHEDULE_DATA.filter(item => item.date && item.date.startsWith(`${targetYear}/`)));
@@ -5377,7 +5399,7 @@ function renderMemberHistorySearch() {
           firstDate: firstDateMap[m]
         }));
 
-      const priorityOrderList = [...groupMembers, ...ALL_MASTER_MEMBERS_LIST];
+      const priorityOrderList = [...groupMembers, ...ALL_DISPLAY_MEMBERS_LIST];
       sortMemberRankingsWithFirstDate(rankingArr, priorityOrderList);
 
       const rankingList = document.getElementById('memberRankingList');
@@ -5451,7 +5473,7 @@ function renderMemberHistorySearch() {
       container.innerHTML = '';
       let countItems = [];
 
-      ALL_MASTER_MEMBERS_LIST.forEach(m => {
+      ALL_DISPLAY_MEMBERS_LIST.forEach(m => {
         const memberShows = ALL_SCHEDULE_DATA.filter(item => memberInShow(m, item));
         // 「あと何回」は確定公演のみで数える
         const total = confirmedShows(memberShows).length;
