@@ -1,0 +1,103 @@
+{
+  "stage": "AKB48「M.T.に捧ぐ」公演",
+  "title": "M.T.に捧ぐ",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [6],
+      "lyrics": "あの日  遠い場所で見て来た彼女は  こんな坂道を登ってたのか",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [8, 3],
+      "lyrics": "つらい急斜面  その先も見えず  石ころだらけの歩きにくい日々を…",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [4],
+      "lyrics": "ああ  重い荷物  誰より背負って",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [16, 13, 14, 1],
+      "lyrics": "はぐれそうな仲間たちを  励ますように",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "ああ  あなたになれない  今さら思ってしまうよ\nいっそ憧れだけの夢なんて  諦めてしまえばきっと楽になれる\nでも  そんな時にいつも  思い浮かぶ小さな背中\n泣き言も言わずただひたすら  歩いてた影に続く",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [2],
+      "lyrics": "もしも今の私  彼女が見てたら\n「甘えるんじゃないよ」って叱られるでしょう",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [7, 15],
+      "lyrics": "たった一人でも置いては行かない  最高の景色を絶対に見せると…",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [11, 12, 9],
+      "lyrics": "ああ  列の先は  いつでも孤独で",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [5, 10],
+      "lyrics": "相談する相手さえ  まわりにいない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "ああ  あなたになれない  自分に自信がなくなる\nなぜそんなに迷うこともなく  明日へと向かって生きられるの？\nそう  器用ではなかった  あなたの汗を思い出す\n近道はどこにもないってこと  まっすぐに前を見てた",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ①",
+      "singers": [3, 4, 6, 8],
+      "lyrics": "どんな苦しくても  どこかであなたが見てるから",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ②",
+      "singers": [16, 13, 14, 1],
+      "lyrics": "進むしかない  降りられない",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ③",
+      "singers": [7, 2, 15, 9],
+      "lyrics": "もっともっと高い山目指し",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ④",
+      "singers": [5, 11, 12, 10],
+      "lyrics": "私は歩き出す",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "ああ  あなたになれない  今さら思ってしまうよ\nいっそ憧れだけの夢なんて  諦めてしまえばきっと楽になれる\nでも  そんな時にいつも  思い浮かぶ小さな背中\n泣き言も言わずただひたすら  歩いてた影に続く",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": null,
+      "lyrics": "あなたから  いつか褒められたい",
+      "formation": null
+    }
+  ]
+}

@@ -169,6 +169,10 @@
     {
       "title": "コピー＆ペースト",
       "file": "songparts_akb48_mtnisasagu_copyandpaste.json"
+    },
+    {
+      "title": "M.T.に捧ぐ",
+      "file": "songparts_akb48_mtnisasagu_mtnisasagu.json"
     }
   ]
 }
