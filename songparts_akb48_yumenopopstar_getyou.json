@@ -1,0 +1,115 @@
+{
+  "stage": "AKB48「夢のポップスター」公演",
+  "title": "Get you!",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "イントロ",
+      "singers": null,
+      "lyrics": "Get you!",
+      "formation": [
+        { "pos": 4, "x": -2, "y": 3 },
+        { "pos": 1, "x": 0, "y": 3 },
+        { "pos": 8, "x": 2, "y": 3 },
+        { "pos": 5, "x": -3, "y": 2 },
+        { "pos": 7, "x": -1, "y": 2 },
+        { "pos": 3, "x": 1, "y": 2 },
+        { "pos": 2, "x": 3, "y": 2 },
+        { "pos": 6, "x": 0, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ ①",
+      "singers": [6],
+      "lyrics": "息苦しいのは 瞳が合ったからさ いけないことのようで…",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ②",
+      "singers": [7, 3, 2],
+      "lyrics": "住んでる世界が 違うだけなのに 近くて遠いね",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ",
+      "singers": [5, 4, 1, 8],
+      "lyrics": "好きだ!好きだ!好きだ! 感情 抑えきれず 大声で叫んだ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "Get you! Get you! 君だけを  Get you! Get you! 追いかけて\n知らないふりのハートを 捕まえたい\nGet you! Get you! 僕だけの  Get you! Get you! 君でいて\n他に何もいらない  愛が 愛が 愛が 愛が欲しい",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ①",
+      "singers": [4, 2],
+      "lyrics": "向き合う勇気が 少しだけあれば 想いは届くのかな",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ②",
+      "singers": [5, 1, 8],
+      "lyrics": "気づかれなくても 構わないなんて 臆病な言い訳",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ",
+      "singers": [7, 3, 6],
+      "lyrics": "好きだ!好きだ!好きだ! ここで言わなければ 後悔をするだろう",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "Miss you! Miss you! ちょっとだけ  Miss you! Miss you! 待ってくれ\nこの胸の奥に溢れる 声を聞いて\nMiss you! Miss you! 5秒だけ  Miss you! Miss you! 振り向いて\n僕は君が全てだ  奇跡 奇跡 奇跡 奇跡をくれ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前 ①",
+      "singers": [6],
+      "lyrics": "One chance, one chance 叶わない",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前 ②",
+      "singers": [3],
+      "lyrics": "One chance, one chance 夢でも",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前 ③",
+      "singers": [4, 7, 2],
+      "lyrics": "One chance, one chance 好きでいる",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前 ④",
+      "singers": [5, 1, 8],
+      "lyrics": "出会えてしあわせ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "Get you! Get you! 君だけを  Get you! Get you! 追いかけて\n知らないふりのハートを 捕まえたい\nGet you! Get you! 僕だけの  Get you! Get you! 君でいて\n他に何もいらない  愛が 愛が 愛が 愛が欲しい",
+      "formation": [
+        { "pos": 5, "x": -5.25, "y": 1 },
+        { "pos": 7, "x": -3.75, "y": 1 },
+        { "pos": 4, "x": -2.25, "y": 1 },
+        { "pos": 3, "x": -0.75, "y": 1 },
+        { "pos": 6, "x": 0.75, "y": 1 },
+        { "pos": 1, "x": 2.25, "y": 1 },
+        { "pos": 2, "x": 3.75, "y": 1 },
+        { "pos": 8, "x": 5.25, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": null,
+      "lyrics": "Get you!",
+      "formation": null
+    }
+  ]
+}
