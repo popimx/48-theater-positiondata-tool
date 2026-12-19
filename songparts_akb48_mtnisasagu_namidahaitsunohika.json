@@ -1,0 +1,163 @@
+{
+  "stage": "AKB48「M.T.に捧ぐ」公演",
+  "title": "涙はいつの日か",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "イントロ①",
+      "singers": [8, 6, 4, 3],
+      "lyrics": "涙はいつの日かそっと流しましょう",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ",
+      "singers": null,
+      "lyrics": "泣くのはここじゃない  今は我慢するわ\n本当は会えなくても  サヨナラ気づかせないで",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ②",
+      "singers": null,
+      "lyrics": "HEY!  HEY!  HEY!  HEY!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [3, 8],
+      "lyrics": "出会いと別れは交互  笑顔と涙は順番なのよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [14, 13, 16, 1],
+      "lyrics": "(そう信じてる)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [4, 6],
+      "lyrics": "そんなに悲しい顔で  言われてしまったら  最後になっちゃう",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [9, 7, 12, 15],
+      "lyrics": "先のことはわからないけれど",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [14, 13, 16, 1],
+      "lyrics": "ちょっぴりいい方  ちょっぴり前向き",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [5, 7, 10, 11],
+      "lyrics": "そのうち会えるかもしれないって",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ④",
+      "singers": [3],
+      "lyrics": "ねえ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ⑤",
+      "singers": [8],
+      "lyrics": "(ねえ)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ⑥",
+      "singers": [4, 3, 8, 6],
+      "lyrics": "期待持たせてよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "涙はいつの日か  結論は出さずに\n約束をしなくても  いつまでも待ってるわ",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏①",
+      "singers": null,
+      "lyrics": "HEY!  HEY!  HEY!  HEY!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [13, 16],
+      "lyrics": "ここから何かが始まる  思い出それとも復活かもね",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [9, 2, 12, 15],
+      "lyrics": "(あなた次第よ)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [14, 1],
+      "lyrics": "ちょっぴり願いを込めて  落ち込んだ時もどうにかなってきた",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [7, 5, 10, 11],
+      "lyrics": "未来なんて見当つかない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [3, 4, 6, 8],
+      "lyrics": "腐れ縁とか焼け木杭に火もつく",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [7, 5, 10, 11],
+      "lyrics": "一発逆転サヨナラホームラン",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ④",
+      "singers": [4],
+      "lyrics": "ねえ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ⑤",
+      "singers": [6],
+      "lyrics": "(ねえ)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ⑥",
+      "singers": [13, 14, 1, 16],
+      "lyrics": "ポジティブに行こう",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "涙はいつの日か  時がやって来るまで\n今一気に流れても  少しずつ流せばいい",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏②",
+      "singers": null,
+      "lyrics": "HEY!  HEY!  HEY!  HEY!  HEY!  HEY!  HEY!  HEY!",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "最後はここじゃない  今は信じさせて\n本当は会えなくても  私に気づかせないで",
+      "formation": null
+    }
+  ]
+}
