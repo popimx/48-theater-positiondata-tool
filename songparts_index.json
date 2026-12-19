@@ -65,7 +65,6 @@
       "file": "songparts_akb48_yumenopopstar_yasashisanochizu.json"
     }
   ],
-
   "NMB48「情熱！めっちゃ楽舞友」公演": [
     {
       "title": "難波愛",
@@ -142,6 +141,12 @@
     {
       "title": "光と影の日々",
       "file": "songparts_nmb48_jounetsumeccharabuyuu_hikaritokagenohibi.json"
+    }
+  ],
+  "チームS「ずっと君を探している」公演": [
+    {
+      "title": "OUR SAILS",
+      "file": "songparts_ske48_zuttokimi_oursails.json"
     }
   ]
 }
