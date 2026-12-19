@@ -1,0 +1,169 @@
+{
+  "stage": "AKB48「夢のポップスター」公演",
+  "title": "金の羽根を持つ人よ",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "イントロサビ",
+      "singers": null,
+      "lyrics": "金の羽根を持つ人よ  空を自由に飛ぶがいい\n遠い夢の彼方まで  きっと行けるはず",
+      "formation": [
+        { "pos": 3, "x": -5.25, "y": 2 },
+        { "pos": 7, "x": -3.75, "y": 2 },
+        { "pos": 6, "x": -2.25, "y": 2 },
+        { "pos": 8, "x": -0.75, "y": 2 },
+        { "pos": 4, "x": 0.75, "y": 2 },
+        { "pos": 1, "x": 2.25, "y": 2 },
+        { "pos": 5, "x": 3.75, "y": 2 },
+        { "pos": 2, "x": 5.25, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "イントロ ①",
+      "singers": [],
+      "lyrics": null,
+      "formation": [
+        { "pos": 3, "x": -5.25, "y": 2 },
+        { "pos": 7, "x": -3.75, "y": 2 },
+        { "pos": 6, "x": -2.25, "y": 2 },
+        { "pos": 8, "x": -0.75, "y": 2 },
+        { "pos": 4, "x": 0.75, "y": 2 },
+        { "pos": 1, "x": 2.25, "y": 2 },
+        { "pos": 5, "x": 3.75, "y": 2 },
+        { "pos": 2, "x": 5.25, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "イントロ ②",
+      "singers": [],
+      "lyrics": null,
+      "formation": [
+        { "pos": 7, "x": -3, "y": 3 },
+        { "pos": 5, "x": 3, "y": 3 },
+        { "pos": 3, "x": -4, "y": 2 },
+        { "pos": 8, "x": -1, "y": 2 },
+        { "pos": 4, "x": 1, "y": 2 },
+        { "pos": 2, "x": 4, "y": 2 },
+        { "pos": 6, "x": -2, "y": 1 },
+        { "pos": 1, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ",
+      "singers": [6, 8, 4, 1],
+      "lyrics": "生まれた日は誰も  世界の片隅で\nなぜに声を上げて  泣き叫ぶのだろう?",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ",
+      "singers": [7, 3, 2, 5],
+      "lyrics": "一生の涙を先に流し  それからの未来に\nそう  微笑むため",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ①",
+      "singers": null,
+      "lyrics": "金の羽根を持つ人よ  今は大地で休んでも",
+      "formation": [
+        { "pos": 4, "x": -1, "y": 4 },
+        { "pos": 8, "x": 1, "y": 4 },
+        { "pos": 1, "x": -2, "y": 3 },
+        { "pos": 6, "x": 2, "y": 3 },
+        { "pos": 3, "x": -3, "y": 2 },
+        { "pos": 2, "x": 3, "y": 2 },
+        { "pos": 7, "x": -4, "y": 1 },
+        { "pos": 5, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ ②",
+      "singers": null,
+      "lyrics": "風が吹いて背を押され  高く羽ばたくよ",
+      "formation": [
+        { "pos": 7, "x": -4, "y": 4 },
+        { "pos": 5, "x": 4, "y": 4 },
+        { "pos": 3, "x": -3, "y": 3 },
+        { "pos": 2, "x": 3, "y": 3 },
+        { "pos": 1, "x": -2, "y": 2 },
+        { "pos": 6, "x": 2, "y": 2 },
+        { "pos": 4, "x": -1, "y": 1 },
+        { "pos": 8, "x": 1, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [7, 3, 2, 5],
+      "lyrics": "輝くものなんて  何も持ってないと",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [5, 7, 3, 2],
+      "lyrics": "諦めていないで  限界  超えてみろ!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ",
+      "singers": [8, 6, 1, 4],
+      "lyrics": "傷ついた身体のどこかにある  本当の力に  まだ気づいてない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "金の羽根を持つ人よ  空を自由に飛ぶがいい\n遠い夢の彼方まで  きっと行けるはず",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ①",
+      "singers": [8, 4],
+      "lyrics": "普通の羽根と思ってるだろう?  平凡な自分",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ②",
+      "singers": [7, 5],
+      "lyrics": "(隠れた才能)",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ③",
+      "singers": [6, 1],
+      "lyrics": "広げてみればきっとわかるさ",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ④",
+      "singers": [3, 2],
+      "lyrics": "黄金色に輝くこと",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ⑤",
+      "singers": null,
+      "lyrics": "Hey! Hey! Hey!",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ ①",
+      "singers": null,
+      "lyrics": "人は誰も胸の奥  明日の勇気を忘れてる",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ ②",
+      "singers": null,
+      "lyrics": "どんな羽根も信じれば  きっと  金になる",
+      "formation": [
+        { "pos": 5, "x": -4, "y": 2 },
+        { "pos": 8, "x": -1, "y": 2 },
+        { "pos": 4, "x": 1, "y": 2 },
+        { "pos": 3, "x": 4, "y": 2 },
+        { "pos": 7, "x": -5.5, "y": 1 },
+        { "pos": 6, "x": -2.5, "y": 1 },
+        { "pos": 1, "x": 2.5, "y": 1 },
+        { "pos": 2, "x": 5.5, "y": 1 }
+      ]
+    }
+  ]
+}
