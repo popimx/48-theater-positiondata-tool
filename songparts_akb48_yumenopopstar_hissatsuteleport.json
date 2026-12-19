@@ -4,16 +4,49 @@
   "posCount": 8,
   "sections": [
     {
+      "partTitle": "イントロ",
+      "singers": [],
+      "lyrics": null,
+      "formation": [
+        { "pos": 3, "x": -3, "y": 2 },
+        { "pos": 5, "x": -1, "y": 2 },
+        { "pos": 8, "x": 1, "y": 2 },
+        { "pos": 6, "x": 3, "y": 2 },
+        { "pos": 1, "x": -3, "y": 1 },
+        { "pos": 4, "x": -1, "y": 1 },
+        { "pos": 2, "x": 1, "y": 1 },
+        { "pos": 7, "x": 3, "y": 1 }
+      ]
+    },
+    {
       "partTitle": "イントロ ①",
       "singers": [1, 4, 2, 7],
       "lyrics": "恋の引力に逆らえ! Jump! Jump! Jump!",
-      "formation": null
+      "formation": [
+        { "pos": 3, "x": -3.5, "y": 2 },
+        { "pos": 5, "x": -1.5, "y": 2 },
+        { "pos": 8, "x": 0.5, "y": 2 },
+        { "pos": 6, "x": 2.5, "y": 2 },
+        { "pos": 1, "x": -2.5, "y": 1 },
+        { "pos": 4, "x": -0.5, "y": 1 },
+        { "pos": 2, "x": 1.5, "y": 1 },
+        { "pos": 7, "x": 3.5, "y": 1 }
+      ]
     },
     {
       "partTitle": "イントロ ②",
       "singers": [3, 5, 8, 6],
       "lyrics": "ハート ちょっとだけ 浮いちゃえ! Jump!Jump!Jump!",
-      "formation": null
+      "formation": [
+        { "pos": 1, "x": -2.5, "y": 2 },
+        { "pos": 4, "x": -0.5, "y": 2 },
+        { "pos": 2, "x": 1.5, "y": 2 },
+        { "pos": 7, "x": 3.5, "y": 2 },
+        { "pos": 3, "x": -3.5, "y": 1 },
+        { "pos": 5, "x": -1.5, "y": 1 },
+        { "pos": 8, "x": 0.5, "y": 1 },
+        { "pos": 6, "x": 2.5, "y": 1 }
+      ]
     },
     {
       "partTitle": "イントロ ③",
@@ -23,7 +56,7 @@
     },
     {
       "partTitle": "イントロ ④",
-      "singers": [3, 1, 5, 4, 8, 2, 6, 7],
+      "singers": null,
       "lyrics": "大好きな人",
       "formation": null
     },
@@ -59,7 +92,7 @@
     },
     {
       "partTitle": "1番サビ",
-      "singers": [5, 3, 4, 8, 1, 2, 6, 7],
+      "singers": null,
       "lyrics": "宇宙の向こうまで 彼方まで 2人だけのランデブー\n誰もいない場所へ 必殺テレポート",
       "formation": null
     },
@@ -89,31 +122,49 @@
     },
     {
       "partTitle": "2番サビ",
-      "singers": [5, 4, 7, 6, 8, 3, 2, 1],
+      "singers": null,
       "lyrics": "今までその場所にいたあなた あっという間に移動して\n私だけの場所へ 必殺テレポート",
       "formation": null
     },
     {
       "partTitle": "ラストサビ",
-      "singers": [6, 5, 4, 7, 3, 2, 1, 8],
+      "singers": null,
       "lyrics": "宇宙の向こうまで 彼方まで 2人だけのランデブー\n誰もいない場所へ 必殺テレポート",
-      "formation": null
+      "formation": [
+        { "pos": 6, "x": -5.25, "y": 1 },
+        { "pos": 5, "x": -3.75, "y": 1 },
+        { "pos": 4, "x": -2.25, "y": 1 },
+        { "pos": 7, "x": -0.75, "y": 1 },
+        { "pos": 3, "x": 0.75, "y": 1 },
+        { "pos": 2, "x": 2.25, "y": 1 },
+        { "pos": 1, "x": 3.75, "y": 1 },
+        { "pos": 8, "x": 5.25, "y": 1 }
+      ]
     },
     {
       "partTitle": "アウトロ ①",
-      "singers": [6, 5, 4, 7, 3, 2, 1, 8],
+      "singers": null,
       "lyrics": "恋の引力に逆らえ! Jump! Jump! Jump!",
       "formation": null
     },
     {
       "partTitle": "アウトロ ②",
-      "singers": [1, 7, 3, 2, 8, 6, 4, 5],
+      "singers": null,
       "lyrics": "ハート ちょっとだけ 浮いちゃえ! Jump! Jump! Jump!\n飛んでけ! 大好きな人",
-      "formation": null
+      "formation": [
+        { "pos": 1, "x": -5.25, "y": 1 },
+        { "pos": 7, "x": -3.75, "y": 1 },
+        { "pos": 3, "x": -2.25, "y": 1 },
+        { "pos": 2, "x": -0.75, "y": 1 },
+        { "pos": 8, "x": 0.75, "y": 1 },
+        { "pos": 6, "x": 2.25, "y": 1 },
+        { "pos": 4, "x": 3.75, "y": 1 },
+        { "pos": 5, "x": 5.25, "y": 1 }
+      ]
     },
     {
       "partTitle": "アウトロ ③",
-      "singers": [1, 7, 3, 2, 8, 6, 4, 5],
+      "singers": null,
       "lyrics": "恋の常識は破っちゃえ! Jump! Jump! Jump!\n手段 選ばずに ゲットだ Jump! Jump! Jump!\nいただき! 大好きな人",
       "formation": null
     }
