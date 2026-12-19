@@ -168,7 +168,7 @@
     {
       "partTitle": "アウトロ ②",
       "singers": null,
-      "lyrics": "ハート ちょっとだけ 浮いちゃえ! Jump! Jump! Jump!\n飛んでけ! 大好きな人",
+      "lyrics": "ハート ちょっとだけ 浮いちゃえ! Jump! Jump! Jump!\n飛んでけ! 大好きな人\n恋の常識は破っちゃえ! Jump! Jump! Jump!\n手段 選ばずに ゲットだ Jump! Jump! Jump!\nいただき! 大好きな人",
       "formation": [
         { "pos": 1, "x": -5.25, "y": 1 },
         { "pos": 7, "x": -3.75, "y": 1 },
@@ -179,12 +179,6 @@
         { "pos": 4, "x": 3.75, "y": 1 },
         { "pos": 5, "x": 5.25, "y": 1 }
       ]
-    },
-    {
-      "partTitle": "アウトロ ③",
-      "singers": null,
-      "lyrics": "恋の常識は破っちゃえ! Jump! Jump! Jump!\n手段 選ばずに ゲットだ Jump! Jump! Jump!\nいただき! 大好きな人",
-      "formation": null
     }
   ]
 }
