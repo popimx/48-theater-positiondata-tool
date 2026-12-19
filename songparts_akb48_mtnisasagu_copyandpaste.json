@@ -1,0 +1,97 @@
+{
+  "stage": "AKB48「M.T.に捧ぐ」公演",
+  "title": "コピー＆ペースト",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [16, 3, 1],
+      "lyrics": "コピペ  コピペ  気持ちを伝えて欲しい",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [11, 8, 9],
+      "lyrics": "コピペ  コピペ  みんなに拡散してほしい",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [7, 15, 12],
+      "lyrics": "コピペ  コピペ  好きなの苦しいくらい",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ④",
+      "singers": [5, 13, 10],
+      "lyrics": "この胸で暴れてる切なさ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [14, 4],
+      "lyrics": "目と目合うその度言えなくなる",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [2, 6],
+      "lyrics": "なんて臆病なんだろう  私弱虫",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "片思いのフォロワー  注目するように  お願い  どうかね  力貸して\n恋心  広めて  今すぐに早く  私は関係ない設定で",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [14, 4],
+      "lyrics": "コピペ  コピペ  誰もが経験あるでしょ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [2, 6],
+      "lyrics": "コピペ  コピペ  あの日の甘酸っぱい切なさ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [7, 15, 12],
+      "lyrics": "コピペ  コピペ  ダメなの  あの人以外は",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ④",
+      "singers": [5, 13, 10],
+      "lyrics": "愛しさはいつだって真っ直ぐ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [1, 3, 16],
+      "lyrics": "直接言えるならば楽なのにね",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [8, 9, 11],
+      "lyrics": "無理よ足が震えちゃう声にならない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "片思いは炎上  卑怯な作戦  ごめんね  よろしく  うまくやって\n噂話  あの人にじわじわ伝わり  ハッピーエンド待っていたい",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "片思いのフォロワー  注目するように  お願い  どうかね  力貸して\n恋心  広めて  今すぐに早く  私は関係ない設定で",
+      "formation": null
+    }
+  ]
+}
