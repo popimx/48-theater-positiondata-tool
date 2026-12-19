@@ -4,11 +4,17 @@
   "posCount": 8,
   "sections": [
     {
-      "partTitle": "イントロ",
+      "partTitle": "イントロサビ",
       "singers": [
         1
       ],
       "lyrics": "夢の中で 私だけのために・・・",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ",
+      "singers": [],
+      "lyrics": null,
       "formation": [
         {
           "pos": 6,
@@ -180,16 +186,7 @@
     },
     {
       "partTitle": "1番サビ ①",
-      "singers": [
-        5,
-        6,
-        2,
-        8,
-        1,
-        7,
-        4,
-        3
-      ],
+      "singers": null,
       "lyrics": "あなたはポップスター  一人占めはできない\nみんなのLOVER  わかってるけど・・・",
       "formation": [
         {
@@ -236,16 +233,7 @@
     },
     {
       "partTitle": "1番サビ ②",
-      "singers": [
-        5,
-        6,
-        2,
-        8,
-        1,
-        7,
-        4,
-        3
-      ],
+      "singers": null,
       "lyrics": "あなたはポップスター  ファンの一人でいいの  こっちを見てよ\nCDジャケットの中  あなたがウインクしたようで・・・",
       "formation": [
         {
@@ -476,16 +464,7 @@
     },
     {
       "partTitle": "2番サビ ①",
-      "singers": [
-        1,
-        4,
-        7,
-        3,
-        2,
-        5,
-        8,
-        6
-      ],
+      "singers": null,
       "lyrics": "素敵なポップスター  そのしぐさがセクシー\nみんながライバル  人気者なの",
       "formation": [
         {
@@ -532,16 +511,7 @@
     },
     {
       "partTitle": "2番サビ ②",
-      "singers": [
-        1,
-        4,
-        7,
-        3,
-        2,
-        5,
-        8,
-        6
-      ],
+      "singers": null,
       "lyrics": "素敵なポップスター  トップテン入りした ご機嫌ミュージック\nいつかどこかで出逢って  あなたとつき合える気がする",
       "formation": [
         {
@@ -588,16 +558,7 @@
     },
     {
       "partTitle": "ラストサビ ①",
-      "singers": [
-        4,
-        7,
-        3,
-        1,
-        2,
-        8,
-        5,
-        6
-      ],
+      "singers": null,
       "lyrics": "あなたはポップスター  一人占めはできない\nみんなのLOVER  わかってるけど・・・",
       "formation": [
         {
@@ -644,16 +605,7 @@
     },
     {
       "partTitle": "ラストサビ ②",
-      "singers": [
-        4,
-        7,
-        3,
-        1,
-        2,
-        8,
-        5,
-        6
-      ],
+      "singers": null,
       "lyrics": "あなたはポップスター  ファンの一人でいいの  こっちを見てよ\nCDジャケットの中  あなたがウインクしたようで・・・",
       "formation": [
         {
