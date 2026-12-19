@@ -1,0 +1,85 @@
+{
+  "stage": "AKB48「M.T.に捧ぐ」公演",
+  "title": "ラベンダーフィールド",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [3, 8, 4],
+      "lyrics": "ずっと前にこの場所立ったような懐かしい気持ちになった",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [14, 13, 6, 1],
+      "lyrics": "澄んだ空が広がる丘はいつも見てた夢のどこかに似てる",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [15, 16, 2],
+      "lyrics": "吹き抜ける風ドミノみたいに",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [9, 7, 12],
+      "lyrics": "紫色のさざ波",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [11, 10, 5],
+      "lyrics": "過去から届いたメッセージ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "僕は大人だ (遠い)  あの日より (ほんの)  少しだけ (広く)  見渡せる\n愛を知ったよ (そうさ)  若すぎて (全て)  拒絶した (堅い)  蕾だね\n見失った季節に成長したんだ  今なら君をきっと守れる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [15, 16, 2],
+      "lyrics": "あれは僕が幼い子供のころ偶然に見つけた秘密",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [9, 7, 12],
+      "lyrics": "一人きりで泣きたかったとき  誰もいない場所を探した記憶",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [11, 10, 5],
+      "lyrics": "太陽の下  大の字になり",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [3, 8, 4],
+      "lyrics": "見上げた空に悩みが",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [14, 13, 6, 1],
+      "lyrics": "ちっぽけなことと思ったよ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "僕は大人だ (今は)  背も伸びて (心)  問いかけて (外に)  飛び出して\n強くなったよ (いくつ)  夢を見て (何度)  挫折して (痛み)  乗り越えた\n今日までの坂道ようやくわかったよ  これから僕は何をすべきか",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "僕は大人だ (ここに)  やっと来た (風に)  胸を張り (君に)  話したい\n僕は大人だ (遠い)  あの日より (ほんの)  少しだけ (広く)  見渡せる\n愛を知ったよ (そうさ)  若すぎて (全て)  拒絶した (堅い)  蕾だね\n見失った季節に成長したんだ  今なら君をきっと守れる",
+      "formation": null
+    }
+  ]
+}

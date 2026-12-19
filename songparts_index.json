@@ -157,6 +157,10 @@
     {
       "title": "Prime time",
       "file": "songparts_akb48_mtnisasagu_primetime.json"
+    },
+    {
+      "title": "ラベンダーフィールド",
+      "file": "songparts_akb48_mtnisasagu_lavenderfield.json"
     }
   ]
 }
