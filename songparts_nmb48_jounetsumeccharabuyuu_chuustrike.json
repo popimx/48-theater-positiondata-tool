@@ -11,59 +11,37 @@
     },
     {
       "partTitle": "1番Aメロ ①",
-      "singers": [
-        1
-      ],
+      "singers": [1],
       "lyrics": "ショウウインドウ 鏡にして  自分をチェックしたけど",
       "formation": null
     },
     {
       "partTitle": "1番Aメロ ②",
-      "singers": [
-        2,
-        4
-      ],
+      "singers": [2, 4],
       "lyrics": "モテないタイプじゃないのに  全く 声を掛けられない",
       "formation": null
     },
     {
       "partTitle": "1番Bメロ ①",
-      "singers": [
-        5,
-        3,
-        7
-      ],
+      "singers": [5, 3, 7],
       "lyrics": "世界中 男はいるけど",
       "formation": null
     },
     {
       "partTitle": "1番Bメロ ②",
-      "singers": [
-        8,
-        6,
-        9
-      ],
+      "singers": [8, 6, 9],
       "lyrics": "どれも 引くて数多 予約済み",
       "formation": null
     },
     {
       "partTitle": "1番Bメロ ③",
-      "singers": [
-        11,
-        10,
-        12
-      ],
+      "singers": [11, 10, 12],
       "lyrics": "ハイスペックは大人気",
       "formation": null
     },
     {
       "partTitle": "1番Bメロ ④",
-      "singers": [
-        15,
-        13,
-        14,
-        16
-      ],
+      "singers": [15, 13, 14, 16],
       "lyrics": "残りものには福があるってよく言うじゃない？",
       "formation": null
     },
@@ -75,45 +53,25 @@
     },
     {
       "partTitle": "1番サビ ②",
-      "singers": [
-        2,
-        4,
-        1
-      ],
+      "singers": [2, 4, 1],
       "lyrics": "見逃したくなんてない",
       "formation": null
     },
     {
       "partTitle": "1番サビ ③",
-      "singers": [
-        3,
-        7,
-        5
-      ],
+      "singers": [3, 7, 5],
       "lyrics": "たった一人を選んで",
       "formation": null
     },
     {
       "partTitle": "1番サビ ④",
-      "singers": [
-        8,
-        6,
-        9
-      ],
+      "singers": [8, 6, 9],
       "lyrics": "私 見る目がなくて  三振ばかりで いつも落ち込んでた",
       "formation": null
     },
     {
       "partTitle": "1番サビ ⑤",
-      "singers": [
-        15,
-        11,
-        13,
-        12,
-        14,
-        10,
-        16
-      ],
+      "singers": [15, 11, 13, 12, 14, 10, 16],
       "lyrics": "切ない青春",
       "formation": null
     },
@@ -131,66 +89,43 @@
     },
     {
       "partTitle": "2番Aメロ ①",
-      "singers": [
-        7,
-        3,
-        5
-      ],
+      "singers": [7, 3, 5],
       "lyrics": "私だってイケてるでしょ？",
       "formation": null
     },
     {
       "partTitle": "2番Aメロ ②",
-      "singers": [
-        8,
-        6,
-        9
-      ],
+      "singers": [8, 6, 9],
       "lyrics": "男たちは見る目がない",
       "formation": null
     },
     {
       "partTitle": "2番Aメロ ③",
-      "singers": [
-        11,
-        12,
-        10
-      ],
+      "singers": [11, 12, 10],
       "lyrics": "みんなが羨むようなカップルになったことがない",
       "formation": null
     },
     {
       "partTitle": "2番Bメロ ①",
-      "singers": [
-        14,
-        13
-      ],
+      "singers": [14, 13],
       "lyrics": "出会いって不思議  神様の仕業(しわざ)",
       "formation": null
     },
     {
       "partTitle": "2番Bメロ ②",
-      "singers": [
-        15,
-        16
-      ],
+      "singers": [15, 16],
       "lyrics": "焦って手を出しちゃうと",
       "formation": null
     },
     {
       "partTitle": "2番Bメロ ③",
-      "singers": [
-        1
-      ],
+      "singers": [1],
       "lyrics": "そういつしか戦力外",
       "formation": null
     },
     {
       "partTitle": "2番Bメロ ④",
-      "singers": [
-        4,
-        2
-      ],
+      "singers": [4, 2],
       "lyrics": "スマホの全データを消去したくなるものよ",
       "formation": null
     },
@@ -202,45 +137,25 @@
     },
     {
       "partTitle": "2番サビ ②",
-      "singers": [
-        7,
-        3,
-        5
-      ],
+      "singers": [7, 3, 5],
       "lyrics": "デッドボールでも歓迎",
       "formation": null
     },
     {
       "partTitle": "2番サビ ③",
-      "singers": [
-        8,
-        6,
-        9
-      ],
+      "singers": [8, 6, 9],
       "lyrics": "何としても 塁に出る",
       "formation": null
     },
     {
       "partTitle": "2番サビ ④",
-      "singers": [
-        14,
-        11,
-        15,
-        16,
-        13,
-        10,
-        12
-      ],
+      "singers": [14, 11, 15, 16, 13, 10, 12],
       "lyrics": "釣り球も堪(こら)えて  最後まで諦めずに  絶好球を",
       "formation": null
     },
     {
       "partTitle": "2番サビ ⑤",
-      "singers": [
-        4,
-        1,
-        2
-      ],
+      "singers": [4, 1, 2],
       "lyrics": "ひたすら 待ってる",
       "formation": null
     },
@@ -264,45 +179,25 @@
     },
     {
       "partTitle": "ラストサビ ②",
-      "singers": [
-        1,
-        2,
-        4
-      ],
+      "singers": [1, 2, 4],
       "lyrics": "見逃したくなんてない",
       "formation": null
     },
     {
       "partTitle": "ラストサビ ③",
-      "singers": [
-        7,
-        5,
-        3
-      ],
+      "singers": [7, 5, 3],
       "lyrics": "たった一人を選んで",
       "formation": null
     },
     {
       "partTitle": "ラストサビ ④",
-      "singers": [
-        8,
-        9,
-        6
-      ],
+      "singers": [8, 9, 6],
       "lyrics": "私 見る目がなくて  三振ばかりで いつも落ち込んでた",
       "formation": null
     },
     {
       "partTitle": "ラストサビ ⑤",
-      "singers": [
-        15,
-        14,
-        11,
-        13,
-        10,
-        12,
-        16
-      ],
+      "singers": [15, 14, 11, 13, 10, 12, 16],
       "lyrics": "切ない青春",
       "formation": null
     },
