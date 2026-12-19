@@ -161,6 +161,10 @@
     {
       "title": "ラベンダーフィールド",
       "file": "songparts_akb48_mtnisasagu_lavenderfield.json"
+    },
+    {
+      "title": "門前仲町ダンス",
+      "file": "songparts_akb48_mtnisasagu_monzennakachodance.json"
     }
   ]
 }

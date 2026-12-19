@@ -1,0 +1,115 @@
+{
+  "stage": "AKB48「M.T.に捧ぐ」公演",
+  "title": "門前仲町ダンス",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "イントロ",
+      "singers": [],
+      "lyrics": "ダンス  ダンス  ダンス",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ",
+      "singers": [4, 8],
+      "lyrics": "ふと君のこと思ってすぐ地下鉄を降りたよ\n僕は駅から何度もマンションに向かった",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [3, 13],
+      "lyrics": "そんな懐かしさって",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [9, 1],
+      "lyrics": "何？",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [11, 15],
+      "lyrics": "ずっと忘れてたのに",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ④",
+      "singers": [16, 12],
+      "lyrics": "なぜ？",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": [11, 16, 3, 9, 4, 8, 1, 13, 12, 15],
+      "lyrics": "門前仲町ダンス  不意に心踊ってしまった\n蘇る愛し合ってた日々",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": [16, 11, 9, 3, 4, 8, 13, 1, 15, 12],
+      "lyrics": "あの頃のトキメキのように  つま先がリズムを取るんだ\n思い出はいつだってあのmusic",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [6, 14, 2],
+      "lyrics": "古いベンチ座ったら喧噪に誘われるよ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [5, 7, 10],
+      "lyrics": "君と会えるような期待を錯覚させてくれる",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏",
+      "singers": [],
+      "lyrics": "ダンス  ダンス  ダンス",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "門前仲町ダンス  不意に心踊ってしまった\n過ぎ去った時忘れていた情熱\n自然に体が動く  ワクワクしてくるような恋よ\n輝いた青春のリードさ",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ①",
+      "singers": [3, 4, 8, 13],
+      "lyrics": "今人混みの片隅  ただ振り向きたかっただけ",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ②",
+      "singers": [9, 16, 15, 11, 1, 12],
+      "lyrics": "君はもうあの記憶から",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ③",
+      "singers": [14, 6, 2],
+      "lyrics": "消えてしまった",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ④",
+      "singers": [7, 5, 10],
+      "lyrics": "どこかへ行った",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ⑤",
+      "singers": null,
+      "lyrics": "引っ越ししたのだろう",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ⑥",
+      "singers": [],
+      "lyrics": "ダンス  ダンス  ダンス",
+      "formation": null
+    }
+  ]
+}
