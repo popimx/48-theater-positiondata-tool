@@ -91,9 +91,9 @@
       "formation": null
     },
     {
-      "partTitle": "ラストサビ",
+      "partTitle": "ラストサビ ①",
       "singers": null,
-      "lyrics": "Get you! Get you! 君だけを  Get you! Get you! 追いかけて\n知らないふりのハートを 捕まえたい\nGet you! Get you! 僕だけの  Get you! Get you! 君でいて\n他に何もいらない  愛が 愛が 愛が 愛が欲しい",
+      "lyrics": "Get you! Get you! 君だけを  Get you! Get you! 追いかけて\n知らないふりのハートを 捕まえたい",
       "formation": [
         { "pos": 5, "x": -5.25, "y": 1 },
         { "pos": 7, "x": -3.75, "y": 1 },
@@ -104,6 +104,12 @@
         { "pos": 2, "x": 3.75, "y": 1 },
         { "pos": 8, "x": 5.25, "y": 1 }
       ]
+    },
+    {
+      "partTitle": "ラストサビ ②",
+      "singers": null,
+      "lyrics": "Get you! Get you! 僕だけの  Get you! Get you! 君でいて\n他に何もいらない  愛が 愛が 愛が 愛が欲しい",
+      "formation": null
     },
     {
       "partTitle": "アウトロ",
