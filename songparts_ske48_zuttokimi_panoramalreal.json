@@ -1,0 +1,197 @@
+{
+  "stage": "チームS「ずっと君を探している」公演",
+  "title": "パノラマリアル",
+  "posCount": 12,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [2, 5, 7, 8],
+      "lyrics": "不意に覗く心に  映された感情",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [2, 7, 5, 8],
+      "lyrics": "月が照らす今日の日を  どう越えよう？",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [12, 10, 4, 3],
+      "lyrics": "夢や人に紛れる  前習えの日々\n遠い距離が邪魔をしてる  この恋模様  パノラマ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [7, 8, 2, 5],
+      "lyrics": "永遠とかよりも  今この手を握って",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [10, 12, 3, 4],
+      "lyrics": "大人になれない私は  君のことばかり",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": [8, 10, 12, 7, 5, 3, 2, 4],
+      "lyrics": "Are you Ready? Fall in Love Fall in Love  すれ違う時間の中\nほら Fall in Love Fall in Love  それでも思い出す",
+      "formation": [
+        { "pos": 8, "x": -5.5, "y": 2 },
+        { "pos": 12, "x": -2.5, "y": 2 },
+        { "pos": 3, "x": 2.5, "y": 2 },
+        { "pos": 4, "x": 5.5, "y": 2 },
+        { "pos": 10, "x": -4, "y": 1 },
+        { "pos": 7, "x": -1, "y": 1 },
+        { "pos": 5, "x": 1, "y": 1 },
+        { "pos": 2, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": [8, 12, 10, 5, 3, 7, 2, 4],
+      "lyrics": "「ホンモノ」の恋は  フィクションの中に  隠されて眠るのだと",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ③",
+      "singers": [12, 10, 8, 3, 5, 4, 7, 2],
+      "lyrics": "だからね Fall in Love Fall in Love  私は今日も迷って\nでも Fall in Love Fall in Love  探して",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ④",
+      "singers": [10, 3, 12, 8, 4, 2, 5, 7],
+      "lyrics": "一番星は君にも見えてるかな？  繋がっていると信じてたい",
+      "formation": [
+        { "pos": 8, "x": -1, "y": 4 },
+        { "pos": 4, "x": 1, "y": 4 },
+        { "pos": 12, "x": -2.5, "y": 3 },
+        { "pos": 2, "x": 2.5, "y": 3 },
+        { "pos": 3, "x": -4, "y": 2 },
+        { "pos": 5, "x": 4, "y": 2 },
+        { "pos": 10, "x": -5.5, "y": 1 },
+        { "pos": 7, "x": 5.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ",
+      "singers": [9, 11, 1, 6],
+      "lyrics": "新しい太陽が  すぐそこに潜む\n既読がないメッセージが  君の背中を写して",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [3, 10, 4, 12],
+      "lyrics": "当たり前は何もないと知った日々は",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [8, 2, 5, 7],
+      "lyrics": "遅すぎるかも?  それでも  大好きは消えない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": null,
+      "lyrics": "Are you Ready? Fall in Love Fall in Love  切なさに震えながら\nねえ Fall in Love Fall in Love  鼓動が騒ぎ出す\n今すぐ隣に行きたいよ  だけど  それは私だけかもね",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": null,
+      "lyrics": "涙が Fall in Love Fall in Love  零れてしまった瞳\nAh Fall in Love Fall in Love  どうして届かないの？",
+      "formation": [
+        { "pos": 9, "x": -2, "y": 3 },
+        { "pos": 6, "x": 2, "y": 3 },
+        { "pos": 3, "x": -6, "y": 2 },
+        { "pos": 11, "x": -4, "y": 2 },
+        { "pos": 7, "x": -1, "y": 2 },
+        { "pos": 8, "x": 1, "y": 2 },
+        { "pos": 1, "x": 4, "y": 2 },
+        { "pos": 12, "x": 6, "y": 2 },
+        { "pos": 10, "x": -5, "y": 1 },
+        { "pos": 2, "x": -3, "y": 1 },
+        { "pos": 5, "x": 3, "y": 1 },
+        { "pos": 4, "x": 5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ③",
+      "singers": null,
+      "lyrics": "私は君と未来  歩いていきたい  それだけだよ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前",
+      "singers": null,
+      "lyrics": "広い世界の中で出会えたのは運命で  今日もまた君の返事を期待して\n今度いつ会える？約束がしたい  それなら強くいられる",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "Are you Ready? Fall in Love Fall in Love  すれ違う時間の中\nほら Fall in Love Fall in Love  それでも思い出す",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": null,
+      "lyrics": "「ホンモノ」の恋は  フィクションの中に  隠されて眠るのだと",
+      "formation": [
+        { "pos": 1, "x": -5.5, "y": 4 },
+        { "pos": 6, "x": -2, "y": 4 },
+        { "pos": 12, "x": 2, "y": 4 },
+        { "pos": 11, "x": 5.5, "y": 4 },
+        { "pos": 2, "x": -7, "y": 3 },
+        { "pos": 8, "x": -4, "y": 3 },
+        { "pos": 9, "x": 4, "y": 3 },
+        { "pos": 4, "x": 7, "y": 3 },
+        { "pos": 10, "x": -2.5, "y": 2 },
+        { "pos": 3, "x": 2.5, "y": 2 },
+        { "pos": 5, "x": -1, "y": 1 },
+        { "pos": 7, "x": 1, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ③",
+      "singers": null,
+      "lyrics": "だからね Fall in Love Fall in Love  私は今日も迷って\nでも Fall in Love Fall in Love  探して",
+      "formation": [
+        { "pos": 1, "x": -5, "y": 3 },
+        { "pos": 12, "x": -2, "y": 3 },
+        { "pos": 6, "x": 2, "y": 3 },
+        { "pos": 9, "x": 5, "y": 3 },
+        { "pos": 2, "x": -6, "y": 2 },
+        { "pos": 8, "x": -3, "y": 2 },
+        { "pos": 11, "x": 3, "y": 2 },
+        { "pos": 4, "x": 6, "y": 2 },
+        { "pos": 10, "x": -4, "y": 1 },
+        { "pos": 7, "x": -1, "y": 1 },
+        { "pos": 5, "x": 1, "y": 1 },
+        { "pos": 3, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ④",
+      "singers": null,
+      "lyrics": "一番星は君にも見えてるかな？  繋がっていると信じてたい",
+      "formation": [
+        { "pos": 12, "x": -5.5, "y": 4 },
+        { "pos": 11, "x": -2, "y": 4 },
+        { "pos": 8, "x": 2, "y": 4 },
+        { "pos": 9, "x": 5.5, "y": 4 },
+        { "pos": 2, "x": -4, "y": 3 },
+        { "pos": 4, "x": 4, "y": 3 },
+        { "pos": 1, "x": -6, "y": 2 },
+        { "pos": 7, "x": -1, "y": 2 },
+        { "pos": 5, "x": 1, "y": 2 },
+        { "pos": 6, "x": 6, "y": 2 },
+        { "pos": 10, "x": -2.5, "y": 1 },
+        { "pos": 3, "x": 2.5, "y": 1 }
+      ]
+    }
+  ]
+}
