@@ -16,9 +16,9 @@
       "formation": null
     },
     {
-      "partTitle": "1番Bメロ①",
-      "singers": [2, 11, 9],
-      "lyrics": "誰だって  最初に",
+      "partTitle": "1番Aメロ③",
+      "singers": [],
+      "lyrics": null,
       "formation": [
         { "pos": 3, "x": -5, "y": 4 },
         { "pos": 10, "x": 0, "y": 4 },
@@ -33,6 +33,12 @@
         { "pos": 6, "x": 0, "y": 1 },
         { "pos": 7, "x": 5, "y": 1 }
       ]
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [2, 11, 9],
+      "lyrics": "誰だって  最初に",
+      "formation": null
     },
     {
       "partTitle": "1番Bメロ②",
