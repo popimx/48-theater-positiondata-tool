@@ -1,0 +1,291 @@
+{
+  "stage": "チームS「ずっと君を探している」公演",
+  "title": "ずっと君を探している",
+  "posCount": 12,
+  "sections": [
+    {
+      "partTitle": "イントロ",
+      "singers": null,
+      "lyrics": "オーオーオー",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [5],
+      "lyrics": "まっしろな地図を開いて  虹色の航路を描こう\n君へと繋がる運命の糸を",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [10, 11, 3],
+      "lyrics": "もっと知りたい  君のこと  ぎゅっと高鳴る胸の音\n恥ずかしがり屋の羅針盤持って",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [6, 2, 1, 7],
+      "lyrics": "嵐でも雷でも帆を立てて突き進め",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [8, 9, 4, 12],
+      "lyrics": "世界中を驚かせろ  西へ東へ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": null,
+      "lyrics": "ずっと君を探している",
+      "formation": [
+        { "pos": 8, "x": -4, "y": 3 },
+        { "pos": 9, "x": -2, "y": 3 },
+        { "pos": 2, "x": 0, "y": 3 },
+        { "pos": 4, "x": 2, "y": 3 },
+        { "pos": 12, "x": 4, "y": 3 },
+        { "pos": 6, "x": -3, "y": 2 },
+        { "pos": 1, "x": -1, "y": 2 },
+        { "pos": 7, "x": 1, "y": 2 },
+        { "pos": 11, "x": 3, "y": 2 },
+        { "pos": 10, "x": -2, "y": 1 },
+        { "pos": 5, "x": 0, "y": 1 },
+        { "pos": 3, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": null,
+      "lyrics": "太陽がいつもより眩しくたって",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ③",
+      "singers": null,
+      "lyrics": "舵を取れ  この大海原  挑んでゆけ",
+      "formation": [
+        { "pos": 2, "x": 0, "y": 5 },
+        { "pos": 9, "x": -1.5, "y": 4 },
+        { "pos": 4, "x": 1.5, "y": 4 },
+        { "pos": 8, "x": -3, "y": 3 },
+        { "pos": 12, "x": 3, "y": 3 },
+        { "pos": 1, "x": -4.5, "y": 2 },
+        { "pos": 10, "x": -1, "y": 2 },
+        { "pos": 3, "x": 1, "y": 2 },
+        { "pos": 7, "x": 4.5, "y": 2 },
+        { "pos": 6, "x": -6, "y": 1 },
+        { "pos": 5, "x": 0, "y": 1 },
+        { "pos": 11, "x": 6, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ④",
+      "singers": null,
+      "lyrics": "追い風は君の背中見てる",
+      "formation": [
+        { "pos": 8, "x": -4, "y": 5 },
+        { "pos": 9, "x": -1.5, "y": 5 },
+        { "pos": 4, "x": 1.5, "y": 5 },
+        { "pos": 12, "x": 4, "y": 5 },
+        { "pos": 6, "x": -3, "y": 4 },
+        { "pos": 2, "x": 0, "y": 4 },
+        { "pos": 11, "x": 3, "y": 4 },
+        { "pos": 1, "x": -2, "y": 3 },
+        { "pos": 7, "x": 2, "y": 3 },
+        { "pos": 10, "x": -1, "y": 2 },
+        { "pos": 3, "x": 1, "y": 2 },
+        { "pos": 5, "x": 0, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [2, 5, 11],
+      "lyrics": "ちょっと心配  君のこと  きっとどこかで泣いてるの\n寂しがり屋なら二人でいればいい",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [9, 10, 4],
+      "lyrics": "そっと涙を拭いてあげたい  ぎゅっとやさしくしてあげたい\n守りたい笑顔  大切にするから",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [8, 3, 12],
+      "lyrics": "何度でも  何度でも  折れないで  立ち上がれ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [1, 6, 7],
+      "lyrics": "アトランティスを見つけるんだ  君と二人で",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": null,
+      "lyrics": "ずっと君を探している",
+      "formation": [
+        { "pos": 2, "x": 0, "y": 3 },
+        { "pos": 8, "x": -7.5, "y": 2 },
+        { "pos": 9, "x": -4.5, "y": 2 },
+        { "pos": 6, "x": -1.5, "y": 2 },
+        { "pos": 11, "x": 1.5, "y": 2 },
+        { "pos": 4, "x": 4.5, "y": 2 },
+        { "pos": 12, "x": 7.5, "y": 2 },
+        { "pos": 1, "x": -6, "y": 1 },
+        { "pos": 3, "x": -3, "y": 1 },
+        { "pos": 5, "x": 0, "y": 1 },
+        { "pos": 10, "x": 3, "y": 1 },
+        { "pos": 7, "x": 6, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": null,
+      "lyrics": "どこまでも続く広い海だって",
+      "formation": [
+        { "pos": 5, "x": -1, "y": 3 },
+        { "pos": 2, "x": 1, "y": 3 },
+        { "pos": 1, "x": -6, "y": 2 },
+        { "pos": 3, "x": -3, "y": 2 },
+        { "pos": 10, "x": 3, "y": 2 },
+        { "pos": 7, "x": 6, "y": 2 },
+        { "pos": 8, "x": -7.5, "y": 1 },
+        { "pos": 9, "x": -4.5, "y": 1 },
+        { "pos": 6, "x": -1.5, "y": 1 },
+        { "pos": 11, "x": 1.5, "y": 1 },
+        { "pos": 4, "x": 4.5, "y": 1 },
+        { "pos": 12, "x": 7.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ③",
+      "singers": null,
+      "lyrics": "水平線  飛び越えてもっと遠くまで  君とまた一緒に旅をしたい",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ①",
+      "singers": [1, 5, 11],
+      "lyrics": "全速前進  君にダイブ",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ②",
+      "singers": [8, 7, 5, 12],
+      "lyrics": "恥ずかしがり屋にはバイバイ",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ③",
+      "singers": [6],
+      "lyrics": "ほんとはちょっと不安だけど",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ④",
+      "singers": [5],
+      "lyrics": "ヨーソロー！",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ⑤",
+      "singers": null,
+      "lyrics": "ヨーソロー！恐れないで進め",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前①",
+      "singers": [10],
+      "lyrics": "本当はいますぐに会いたい",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前②",
+      "singers": [3],
+      "lyrics": "心が弱くなるその前に",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前③",
+      "singers": [9, 2, 4],
+      "lyrics": "もう一度二人で  さあ  船に乗って",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前④",
+      "singers": null,
+      "lyrics": "君とまたこの海を渡りたい",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "ずっと君を探している",
+      "formation": [
+        { "pos": 8, "x": -4, "y": 3 },
+        { "pos": 9, "x": -2, "y": 3 },
+        { "pos": 2, "x": 0, "y": 3 },
+        { "pos": 4, "x": 2, "y": 3 },
+        { "pos": 12, "x": 4, "y": 3 },
+        { "pos": 6, "x": -3, "y": 2 },
+        { "pos": 1, "x": -1, "y": 2 },
+        { "pos": 7, "x": 1, "y": 2 },
+        { "pos": 11, "x": 3, "y": 2 },
+        { "pos": 3, "x": -2, "y": 1 },
+        { "pos": 5, "x": 0, "y": 1 },
+        { "pos": 10, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": null,
+      "lyrics": "太陽がいつもより眩しくたって",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ③",
+      "singers": null,
+      "lyrics": "舵を取れ  この大海原  挑んでゆけ",
+      "formation": [
+        { "pos": 2, "x": 0, "y": 5 },
+        { "pos": 9, "x": -1.5, "y": 4 },
+        { "pos": 4, "x": 1.5, "y": 4 },
+        { "pos": 8, "x": -3, "y": 3 },
+        { "pos": 12, "x": 3, "y": 3 },
+        { "pos": 1, "x": -4.5, "y": 2 },
+        { "pos": 3, "x": -1, "y": 2 },
+        { "pos": 10, "x": 1, "y": 2 },
+        { "pos": 7, "x": 4.5, "y": 2 },
+        { "pos": 6, "x": -6, "y": 1 },
+        { "pos": 5, "x": 0, "y": 1 },
+        { "pos": 11, "x": 6, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ④",
+      "singers": null,
+      "lyrics": "追い風は君の背中見てる",
+      "formation": [
+        { "pos": 8, "x": -4, "y": 5 },
+        { "pos": 9, "x": -1.5, "y": 5 },
+        { "pos": 4, "x": 1.5, "y": 5 },
+        { "pos": 12, "x": 4, "y": 5 },
+        { "pos": 6, "x": -3, "y": 4 },
+        { "pos": 2, "x": 0, "y": 4 },
+        { "pos": 11, "x": 3, "y": 4 },
+        { "pos": 1, "x": -2, "y": 3 },
+        { "pos": 7, "x": 2, "y": 3 },
+        { "pos": 10, "x": -1, "y": 2 },
+        { "pos": 3, "x": 1, "y": 2 },
+        { "pos": 5, "x": 0, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ⑤",
+      "singers": [5],
+      "lyrics": "この船は君のためにある",
+      "formation": null
+    }
+  ]
+}
