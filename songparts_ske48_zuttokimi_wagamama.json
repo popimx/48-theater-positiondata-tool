@@ -85,9 +85,15 @@
       "formation": null
     },
     {
-      "partTitle": "1番サビ①",
+      "partTitle": "1番Bメロ④",
       "singers": [10, 1, 2, 5, 11, 12],
       "lyrics": "「いつかきっと」なんて唱えるつもりはない",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": [6, 3, 4, 6, 7, 8],
+      "lyrics": "我儘でいいんだ、さぁ舵を取れよ！  諦められないから",
       "formation": [
         { "pos": 12, "x": -6, "y": 3 },
         { "pos": 11, "x": -3, "y": 3 },
@@ -105,8 +111,8 @@
     },
     {
       "partTitle": "1番サビ②",
-      "singers": [6, 3, 4, 6, 7, 8],
-      "lyrics": "我儘でいいんだ、さぁ舵を取れよ！  諦められないから",
+      "singers": [12, 2, 1, 11, 5, 10],
+      "lyrics": "後悔、迷い、期待、全部重ね合わそうぜ",
       "formation": [
         { "pos": 12, "x": -4, "y": 4 },
         { "pos": 11, "x": -2, "y": 4 },
@@ -124,8 +130,8 @@
     },
     {
       "partTitle": "1番サビ③",
-      "singers": [12, 2, 1, 11, 5, 10],
-      "lyrics": "後悔、迷い、期待、全部重ね合わそうぜ",
+      "singers": [9, 6, 3, 4, 7, 8],
+      "lyrics": "在るがままでいい、もう時間はない  海原を恐れるな",
       "formation": [
         { "pos": 12, "x": -5.5, "y": 4 },
         { "pos": 2, "x": -1.5, "y": 4 },
@@ -143,12 +149,6 @@
     },
     {
       "partTitle": "1番サビ④",
-      "singers": [9, 6, 3, 4, 7, 8],
-      "lyrics": "在るがままでいい、もう時間はない  海原を恐れるな",
-      "formation": null
-    },
-    {
-      "partTitle": "1番サビ⑤",
       "singers": [12, 1, 2, 10, 11, 5],
       "lyrics": "夢見るだけのあの頃よりも、強くなれたんだろう？",
       "formation": [
@@ -167,13 +167,13 @@
       ]
     },
     {
-      "partTitle": "1番サビ⑥",
+      "partTitle": "1番サビ⑤",
       "singers": null,
       "lyrics": "ここからシナリオ",
       "formation": null
     },
     {
-      "partTitle": "1番サビ⑦",
+      "partTitle": "1番サビ⑥",
       "singers": [3],
       "lyrics": "書き殴れ",
       "formation": null
