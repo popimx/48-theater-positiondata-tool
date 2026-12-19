@@ -1,0 +1,199 @@
+{
+  "stage": "AKB48「夢のポップスター」公演",
+  "title": "初恋は実らない",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "イントロ ①",
+      "singers": [],
+      "lyrics": null,
+      "formation": [
+        { "pos": 3, "x": -3.5, "y": 1 },
+        { "pos": 8, "x": -2.5, "y": 1 },
+        { "pos": 7, "x": -1.5, "y": 1 },
+        { "pos": 2, "x": -0.5, "y": 1 },
+        { "pos": 5, "x": 0.5, "y": 1 },
+        { "pos": 4, "x": 1.5, "y": 1 },
+        { "pos": 1, "x": 2.5, "y": 1 },
+        { "pos": 6, "x": 3.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "イントロ ②",
+      "singers": [],
+      "lyrics": null,
+      "formation": [
+        { "pos": 3, "x": -2.5, "y": 2 },
+        { "pos": 8, "x": -0.5, "y": 2 },
+        { "pos": 1, "x": 1.5, "y": 2 },
+        { "pos": 6, "x": 3.5, "y": 2 },
+        { "pos": 7, "x": -3.5, "y": 1 },
+        { "pos": 2, "x": -1.5, "y": 1 },
+        { "pos": 5, "x": 0.5, "y": 1 },
+        { "pos": 4, "x": 2.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ ①",
+      "singers": [7, 2, 5, 4],
+      "lyrics": "君をずっと待ってたんだ  下校の時刻 過ぎたけど",
+      "formation": [
+        { "pos": 3, "x": -2.5, "y": 2 },
+        { "pos": 8, "x": -0.5, "y": 2 },
+        { "pos": 1, "x": 1.5, "y": 2 },
+        { "pos": 6, "x": 3.5, "y": 2 },
+        { "pos": 7, "x": -3.5, "y": 1 },
+        { "pos": 2, "x": -1.5, "y": 1 },
+        { "pos": 5, "x": 0.5, "y": 1 },
+        { "pos": 4, "x": 2.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ ②",
+      "singers": [3, 8, 1, 6],
+      "lyrics": "部活 終わった教室で  今日こそは…って 思ってた",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ①",
+      "singers": [7, 2, 5, 4],
+      "lyrics": "窓から見えるグラウンド",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ②",
+      "singers": [3, 8, 1, 6],
+      "lyrics": "あいつと君とがラブラブで…",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ①",
+      "singers": null,
+      "lyrics": "初恋は実らない  迷信じゃなかった",
+      "formation": [
+        { "pos": 3, "x": -2.5, "y": 2 },
+        { "pos": 8, "x": -0.5, "y": 2 },
+        { "pos": 1, "x": 1.5, "y": 2 },
+        { "pos": 6, "x": 3.5, "y": 2 },
+        { "pos": 7, "x": -3.5, "y": 1 },
+        { "pos": 2, "x": -1.5, "y": 1 },
+        { "pos": 5, "x": 0.5, "y": 1 },
+        { "pos": 4, "x": 2.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ ②",
+      "singers": null,
+      "lyrics": "一瞬で消えた  蜃気楼みたい",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ③",
+      "singers": null,
+      "lyrics": "初恋は実らない  告白の手前で\n胸の奥がきゅんとして  大人になる",
+      "formation": [
+        { "pos": 3, "x": -2.5, "y": 2 },
+        { "pos": 8, "x": -0.5, "y": 2 },
+        { "pos": 1, "x": 1.5, "y": 2 },
+        { "pos": 6, "x": 3.5, "y": 2 },
+        { "pos": 7, "x": -3.5, "y": 1 },
+        { "pos": 2, "x": -1.5, "y": 1 },
+        { "pos": 5, "x": 0.5, "y": 1 },
+        { "pos": 4, "x": 2.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ ①",
+      "singers": [2, 7, 5, 4],
+      "lyrics": "そっと 閉めた  白いカーテン\n見てはいけない  見たくない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ②",
+      "singers": [3, 8, 6, 1],
+      "lyrics": "人はみんな  失恋して\n傷つき方を学ぶんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ①",
+      "singers": [7, 2, 5, 4],
+      "lyrics": "誰かを好きになった時",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ②",
+      "singers": [3, 8, 1, 6],
+      "lyrics": "振られた痛みが役に立つ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ ①",
+      "singers": null,
+      "lyrics": "実らない恋もいい  片思いもありさ",
+      "formation": [
+        { "pos": 3, "x": -2.5, "y": 2 },
+        { "pos": 8, "x": -0.5, "y": 2 },
+        { "pos": 1, "x": 1.5, "y": 2 },
+        { "pos": 6, "x": 3.5, "y": 2 },
+        { "pos": 7, "x": -3.5, "y": 1 },
+        { "pos": 2, "x": -1.5, "y": 1 },
+        { "pos": 5, "x": 0.5, "y": 1 },
+        { "pos": 4, "x": 2.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ ②",
+      "singers": null,
+      "lyrics": "切なく酸っぱい  まだ青い果実",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ ③",
+      "singers": null,
+      "lyrics": "実らない恋もいい  始まってもいない\n甘い香りだけが  僕の記憶",
+      "formation": [
+        { "pos": 3, "x": -2.5, "y": 2 },
+        { "pos": 8, "x": -0.5, "y": 2 },
+        { "pos": 1, "x": 1.5, "y": 2 },
+        { "pos": 6, "x": 3.5, "y": 2 },
+        { "pos": 7, "x": -3.5, "y": 1 },
+        { "pos": 2, "x": -1.5, "y": 1 },
+        { "pos": 5, "x": 0.5, "y": 1 },
+        { "pos": 4, "x": 2.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "Cメロ ①",
+      "singers": [1, 8],
+      "lyrics": "相手がどうであろうとも",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ ②",
+      "singers": [6, 3],
+      "lyrics": "自分が好きなら続くんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "初恋は実らない  迷信じゃなかった\n一瞬で消えた  蜃気楼みたい\n初恋は実らない  告白の手前で\n胸の奥がきゅんとして  大人になる",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": [],
+      "lyrics": null,
+      "formation": [
+        { "pos": 4, "x": -5.25, "y": 1 },
+        { "pos": 6, "x": -3.75, "y": 1 },
+        { "pos": 5, "x": -2.25, "y": 1 },
+        { "pos": 1, "x": -0.75, "y": 1 },
+        { "pos": 2, "x": 0.75, "y": 1 },
+        { "pos": 8, "x": 2.25, "y": 1 },
+        { "pos": 7, "x": 3.75, "y": 1 },
+        { "pos": 3, "x": 5.25, "y": 1 }
+      ]
+    }
+  ]
+}
