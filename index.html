@@ -586,7 +586,7 @@
                 <i class="fa-solid fa-users-viewfinder text-pink-500 mr-1"></i> メンバー割り当て
               </span>
               <select id="songSchedulePresetSelect" onchange="applySongSchedulePreset()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-300">
-                <option value="DEFAULT">初日メンバー</option>
+                <option value="">メンバーを選択</option>
               </select>
             </div>
             <div>
@@ -4082,7 +4082,7 @@
         }
 
         for (let i = 0; i < 16; i++) {
-          const fallbackName = getInitialPosMemberName(i + 1);
+          const fallbackName = parsedNames.length === 0 ? '' : getInitialPosMemberName(i + 1);
           if (assignedByExp && stageObj && i < stageObj.fixed.length) {
             currentSongPosAssignment[i] = assignedByExp[i];
           } else if (i < parsedNames.length) {
@@ -4107,7 +4107,7 @@
     function onSongInputTextChange() {
       isSongDatePresetSelected = false;
       const presetSel = document.getElementById('songSchedulePresetSelect');
-      if (presetSel) presetSel.value = 'MANUAL';
+      if (presetSel) presetSel.value = '';
       autoResizeSongTextarea();
       const rawText = document.getElementById('songInputText')?.value || "";
       const parsedNames = parseMemberNamesFromText(rawText);
@@ -4117,7 +4117,7 @@
     function clearSongInput() {
       isSongDatePresetSelected = false;
       const presetSel = document.getElementById('songSchedulePresetSelect');
-      if (presetSel) presetSel.value = 'MANUAL';
+      if (presetSel) presetSel.value = '';
       const textarea = document.getElementById('songInputText');
       if (textarea) {
         textarea.value = '';
@@ -4133,7 +4133,7 @@
       songPartsShouldDisplay = false;
       const activeCount = getActiveSongPosCount();
       for (let i = 0; i < 16; i++) {
-        currentSongPosAssignment[i] = getInitialPosMemberName(i + 1);
+        currentSongPosAssignment[i] = '';
       }
       renderSongForecastCandidateTable();
       renderSongHighlightChips(activeCount);
@@ -4200,7 +4200,7 @@
         trackSelect.appendChild(new Option("(歌割りデータ未登録)", ""));
       }
 
-      presetSelect.innerHTML = '<option value="DEFAULT">初日メンバー</option><option value="MANUAL">手入力</option>';
+      presetSelect.innerHTML = '<option value="">メンバーを選択</option>';
       const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
       if (stageObj && Array.isArray(stageObj.schedules)) {
         stageObj.schedules
@@ -4224,6 +4224,7 @@
       }
 
       highlightedSongPosSet.clear();
+      clearSongInput();
       await onSongTrackChange();
     }
 
@@ -4231,7 +4232,7 @@
       const fileName = document.getElementById('songTrackSelect').value;
       if (!fileName) {
         currentActiveSongData = null;
-        applySongSchedulePreset(false);
+        applySongSchedulePreset(false, true);
         return;
       }
 
@@ -4250,10 +4251,10 @@
         }
       }
 
-      applySongSchedulePreset(false);
+      applySongSchedulePreset(false, true);
     }
 
-    function applySongSchedulePreset(shouldClearForecast = true) {
+    function applySongSchedulePreset(shouldClearForecast = true, preserveManualInput = false) {
       if (shouldClearForecast) {
         clearForecastMembersOnShowChange();
       }
@@ -4261,14 +4262,21 @@
       const presetId = document.getElementById('songSchedulePresetSelect').value;
       const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
 
-      if (presetId === 'MANUAL') {
+      if (!presetId) {
         isSongDatePresetSelected = false;
+        if (preserveManualInput) {
+          const rawText = document.getElementById('songInputText')?.value || "";
+          const parsedNames = parseMemberNamesFromText(rawText);
+          assignSongMembersWithForecast(parsedNames, { displayOrder: parsedNames });
+        } else {
+          clearSongInput();
+        }
         return;
       }
 
       let rawMembersList = [];
       let forecastInputList = [];
-      const foundShow = (presetId !== 'DEFAULT' && stageObj && stageObj.schedules)
+      const foundShow = (stageObj && stageObj.schedules)
         ? stageObj.schedules.find(s => s.id === presetId)
         : null;
       // ポジション入力済み公演だけ直接割り当て。予定公演はメンバーから予想し候補表を出す
@@ -4287,9 +4295,6 @@
         }
       }
 
-      if (rawMembersList.length === 0) {
-        rawMembersList = getFirstDayMembersForStage(stageKey);
-      }
       if (forecastInputList.length === 0) {
         forecastInputList = [...rawMembersList];
       }
@@ -4318,7 +4323,7 @@
       const posNums = [];
       for (let i = 0; i < activeCount; i++) {
         const posNum = i + 1;
-        const assignedName = currentSongPosAssignment[i] || getInitialPosMemberName(posNum);
+        const assignedName = currentSongPosAssignment[i] || '';
         if (assignedName === memberName) {
           posNums.push(posNum);
         }
@@ -4338,7 +4343,7 @@
         orderedNames = [...songHighlightOrderList];
       } else {
         for (let i = 0; i < activeCount; i++) {
-          const name = currentSongPosAssignment[i] || getInitialPosMemberName(i + 1);
+          const name = currentSongPosAssignment[i] || '';
           if (name && !orderedNames.includes(name)) {
             orderedNames.push(name);
           }
@@ -4499,7 +4504,7 @@
           } else if (singers.length > 0) {
             singersHtml = singers.map(posNum => {
               const initialMemberName = getInitialPosMemberName(posNum);
-              const name = currentSongPosAssignment[posNum - 1] || initialMemberName;
+              const name = currentSongPosAssignment[posNum - 1] || '－';
               const isHit = highlightedSongPosSet.has(posNum);
               const itemDimClass = (hasHighlight && !isHit) ? 'opacity-35' : '';
               const chipClass = isHit
