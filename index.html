@@ -4548,9 +4548,7 @@
             ` : ''}
 
             ${sec.lyrics ? `
-              <div class="text-xs leading-relaxed text-slate-800 whitespace-pre-wrap font-medium pl-2 border-l-2 transition ${lyricsBorderClass}">
-                ${escapeHtml(sec.lyrics)}
-              </div>
+              <div class="text-xs leading-relaxed text-slate-800 whitespace-pre-wrap font-medium pl-2 border-l-2 transition ${lyricsBorderClass}">${escapeHtml(sec.lyrics)}</div>
             ` : ''}
 
             ${buildFormationDiagramHtml(sec.formation)}
