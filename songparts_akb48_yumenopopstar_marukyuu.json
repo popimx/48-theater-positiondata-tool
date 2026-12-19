@@ -1,0 +1,181 @@
+{
+  "stage": "AKB48「夢のポップスター」公演",
+  "title": "109 (マルキュー)",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "イントロ",
+      "singers": [],
+      "lyrics": null,
+      "formation": [
+        { "pos": 2, "x": -3.5, "y": 2 },
+        { "pos": 1, "x": -1.5, "y": 2 },
+        { "pos": 3, "x": 0.5, "y": 2 },
+        { "pos": 5, "x": 2.5, "y": 2 },
+        { "pos": 8, "x": -2.5, "y": 1 },
+        { "pos": 4, "x": -0.5, "y": 1 },
+        { "pos": 6, "x": 1.5, "y": 1 },
+        { "pos": 7, "x": 3.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ ①",
+      "singers": [8],
+      "lyrics": "傘さえ持たずに 雨の中を飛び出した",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ②",
+      "singers": [6],
+      "lyrics": "濡れてしまえば 頬の涙も消えるから",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ③",
+      "singers": [7],
+      "lyrics": "すれ違う人は 哀れんではくれるけど",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ④",
+      "singers": [4],
+      "lyrics": "私をわかってはくれない",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ①",
+      "singers": [1],
+      "lyrics": "彼の部屋で鉢合わせした",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ②",
+      "singers": [3],
+      "lyrics": "あの彼女はどこの誰か教えて",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ①",
+      "singers": null,
+      "lyrics": "愛はまるで道に迷った エトランゼ\nどこへ行けばいいの? 私 一人きりで…",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ②",
+      "singers": [5],
+      "lyrics": "うわの空で歩いた",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ③",
+      "singers": [2],
+      "lyrics": "緩い坂を上って",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ④",
+      "singers": null,
+      "lyrics": "気づいたら…109(マルキュー)",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏",
+      "singers": [],
+      "lyrics": null,
+      "formation": [
+        { "pos": 4, "x": -2.5, "y": 3 },
+        { "pos": 6, "x": 2.5, "y": 3 },
+        { "pos": 2, "x": -3.5, "y": 2 },
+        { "pos": 1, "x": -1, "y": 2 },
+        { "pos": 3, "x": 1, "y": 2 },
+        { "pos": 5, "x": 3.5, "y": 2 },
+        { "pos": 7, "x": -2, "y": 1 },
+        { "pos": 8, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ ①",
+      "singers": [6],
+      "lyrics": "右手に携帯握りしめて 待っていた",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ②",
+      "singers": [8],
+      "lyrics": "彼の言葉はどんな嘘でも頷ける",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ③",
+      "singers": [7],
+      "lyrics": "友達はみんな「遊ばれてるよ」と言うから",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ④",
+      "singers": [4],
+      "lyrics": "誰にも相談できない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ①",
+      "singers": [2],
+      "lyrics": "女の子は",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ②",
+      "singers": [1],
+      "lyrics": "悲しい時",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ③",
+      "singers": [5],
+      "lyrics": "なぜここへと 歩いて来るのでしょう?",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ ①",
+      "singers": null,
+      "lyrics": "愛はいつも 出口見えないラビリンス\n何か信じたいの 胸の奥の光",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ ②",
+      "singers": [3],
+      "lyrics": "通い慣れた店先 流行りの服眺めて",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ ③",
+      "singers": null,
+      "lyrics": "泣かせてよ…109(マルキュー)",
+      "formation": null
+    },
+    {
+      "partTitle": "間奏 ②",
+      "singers": [],
+      "lyrics": null,
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前 ①",
+      "singers": [7, 1, 3, 8],
+      "lyrics": "女の子はここへ来る度",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前 ②",
+      "singers": [2, 4, 6, 5],
+      "lyrics": "身も心も大人になってゆくの…",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "愛はまるで道に迷った エトランゼ\nどこへ行けばいいの? 私 一人きりで…\nうわの空で歩いた 緩い坂を上って\n気づいたら…109(マルキュー)",
+      "formation": null
+    }
+  ]
+}
