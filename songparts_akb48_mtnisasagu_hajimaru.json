@@ -1,0 +1,132 @@
+{
+  "stage": "AKB48「M.T.に捧ぐ」公演",
+  "title": "始まる。",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [4, 3, 6, 8],
+      "lyrics": "街は夜明け色に染まり",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [1, 14, 13, 16],
+      "lyrics": "人は鳥の声に目覚める",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [15, 2, 9, 7],
+      "lyrics": "風は木々の中を抜けて",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ④",
+      "singers": [12, 5, 10, 11],
+      "lyrics": "花に空の機嫌を聞く",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [4, 3, 6, 8],
+      "lyrics": "テレビニュースを点けっぱなしに",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [1, 14, 13, 16],
+      "lyrics": "この世界を嘆く",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "準備はいいか  呟いて  僕は自分にスイッチ入れる\n今日が始まるその使命  僕は何のために  生きてるのだろう",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [15, 2, 9, 7],
+      "lyrics": "昇る太陽の光は",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [12, 5, 10, 11],
+      "lyrics": "愛とその勇気を照らすよ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [3, 6, 8, 4],
+      "lyrics": "神に与えられた命",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ④",
+      "singers": [1, 14, 13, 16],
+      "lyrics": "誰も目を開いて夢見る",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [15, 2, 7, 9],
+      "lyrics": "過去の悲しみ  振り向くよりも",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [12, 5, 10, 11],
+      "lyrics": "未来の海  渡れ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": null,
+      "lyrics": "準備はいいか  声あげて  ここにいる者一つになろう",
+      "formation": [
+        { "pos": 1, "x": -5.25, "y": 2 },
+        { "pos": 14, "x": -3.75, "y": 2 },
+        { "pos": 3, "x": -2.25, "y": 2 },
+        { "pos": 6, "x": -0.75, "y": 2 },
+        { "pos": 8, "x": 0.75, "y": 2 },
+        { "pos": 4, "x": 2.25, "y": 2 },
+        { "pos": 13, "x": 3.75, "y": 2 },
+        { "pos": 16, "x": 5.25, "y": 2 },
+        { "pos": 12, "x": -5.25, "y": 1 },
+        { "pos": 5, "x": -3.75, "y": 1 },
+        { "pos": 10, "x": -2.25, "y": 1 },
+        { "pos": 11, "x": -0.75, "y": 1 },
+        { "pos": 15, "x": 0.75, "y": 1 },
+        { "pos": 2, "x": 2.25, "y": 1 },
+        { "pos": 7, "x": 3.75, "y": 1 },
+        { "pos": 9, "x": 5.25, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": null,
+      "lyrics": "全て始まるこの日から  僕に出来ることをやるしかないぜ",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ①",
+      "singers": [8, 3, 6, 4],
+      "lyrics": "流れる時代を見ているだけじゃ",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ②",
+      "singers": [1, 14, 13, 16],
+      "lyrics": "止められない涙",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "準備はいいか  呟いて  僕は自分にスイッチ入れる\n今日が始まるその使命  僕は何のために  生きてるのだろう",
+      "formation": null
+    }
+  ]
+}
