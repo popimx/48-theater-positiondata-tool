@@ -1,0 +1,215 @@
+{
+  "stage": "チームS「ずっと君を探している」公演",
+  "title": "きっとよりも",
+  "posCount": 12,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [2, 10],
+      "lyrics": "果てしないフロアの中で  君を見ていた",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [7, 4, 6],
+      "lyrics": "煌めくライト  彩って  導くスモーク  揺らめいて",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [5, 3],
+      "lyrics": "虹を架けた",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [1, 11],
+      "lyrics": "伝えたいこと  たくさんあるね",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [12, 9, 8],
+      "lyrics": "どんな小さな声だって  重なり合って一つの",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [2, 10],
+      "lyrics": "キセキの歓声",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": null,
+      "lyrics": "今しかない今を今噛み締めて  後悔残しちゃうくらいならさ\nこの瞬間(とき)を心に刻んでいくように  声を聴かせて",
+      "formation": [
+        { "pos": 1, "x": 0, "y": 4 },
+        { "pos": 12, "x": -4, "y": 3 },
+        { "pos": 11, "x": -1, "y": 3 },
+        { "pos": 9, "x": 1, "y": 3 },
+        { "pos": 8, "x": 4, "y": 3 },
+        { "pos": 5, "x": -5, "y": 2 },
+        { "pos": 7, "x": -2, "y": 2 },
+        { "pos": 6, "x": 2, "y": 2 },
+        { "pos": 3, "x": 5, "y": 2 },
+        { "pos": 2, "x": -3, "y": 1 },
+        { "pos": 10, "x": 0, "y": 1 },
+        { "pos": 4, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": null,
+      "lyrics": "正解はないよ  感じるままに  最高のステージ  創り上げよう\n今までもそう  これからも光るよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ③",
+      "singers": [10],
+      "lyrics": "「きっと」よりも強い言葉で",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [11, 1],
+      "lyrics": "広がる光の波に  夢を見ていた",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [12, 8, 9],
+      "lyrics": "煌めく雫  ぬぐって  高鳴る鼓動  リズム乗って",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [10, 2],
+      "lyrics": "君のペースで",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [7, 4, 6],
+      "lyrics": "伝えたいこと  たくさん聴かせて",
+      "formation": [
+        { "pos": 12, "x": -2, "y": 4 },
+        { "pos": 9, "x": 0, "y": 4 },
+        { "pos": 8, "x": 2, "y": 4 },
+        { "pos": 7, "x": -3, "y": 3 },
+        { "pos": 11, "x": -1, "y": 3 },
+        { "pos": 1, "x": 1, "y": 3 },
+        { "pos": 6, "x": 3, "y": 3 },
+        { "pos": 4, "x": -2, "y": 2 },
+        { "pos": 10, "x": 0, "y": 2 },
+        { "pos": 2, "x": 2, "y": 2 },
+        { "pos": 5, "x": -1, "y": 1 },
+        { "pos": 3, "x": 1, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [5, 3],
+      "lyrics": "どんな色の声だって  世界でたった一つの",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [11, 1],
+      "lyrics": "キセキの歓声",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": null,
+      "lyrics": "今しかない今を今噛み締めて  後悔残しちゃうくらいならさ\nこの瞬間(とき)を心に刻んでいくように  その手を上げて",
+      "formation": [
+        { "pos": 11, "x": -2.5, "y": 3 },
+        { "pos": 9, "x": 0, "y": 3 },
+        { "pos": 1, "x": 2.5, "y": 3 },
+        { "pos": 12, "x": -4.5, "y": 2 },
+        { "pos": 7, "x": -1.5, "y": 2 },
+        { "pos": 8, "x": 1.5, "y": 2 },
+        { "pos": 6, "x": 4.5, "y": 2 },
+        { "pos": 4, "x": -6, "y": 1 },
+        { "pos": 5, "x": -3, "y": 1 },
+        { "pos": 2, "x": 0, "y": 1 },
+        { "pos": 3, "x": 3, "y": 1 },
+        { "pos": 10, "x": 6, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": null,
+      "lyrics": "天井も越えるような声で  最高のステージ  創り上げよう\n今までもそう  これからも光るよ",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ①",
+      "singers": [2, 10],
+      "lyrics": "笑顔で手を振る姿が",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ②",
+      "singers": [7, 4, 6],
+      "lyrics": "名前を呼ぶその姿が",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ③",
+      "singers": [5, 3],
+      "lyrics": "今を繋いでくれた",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ④",
+      "singers": [11, 1],
+      "lyrics": "届け  キセキの完成",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "今しかない今を今噛み締めて  壮大な夢をここに描こう\nどんな未来も明るく照らしていけるよ  私たちなら",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": null,
+      "lyrics": "間違いだって一歩  踏み締めて  段々笑顔が溢れていく\n今よりちょっと明日は輝くよ",
+      "formation": [
+        { "pos": 12, "x": -4, "y": 3 },
+        { "pos": 11, "x": -2, "y": 3 },
+        { "pos": 1, "x": 0, "y": 3 },
+        { "pos": 9, "x": 2, "y": 3 },
+        { "pos": 8, "x": 4, "y": 3 },
+        { "pos": 3, "x": -3, "y": 2 },
+        { "pos": 7, "x": -1, "y": 2 },
+        { "pos": 4, "x": 1, "y": 2 },
+        { "pos": 5, "x": 3, "y": 2 },
+        { "pos": 6, "x": -2, "y": 1 },
+        { "pos": 10, "x": 0, "y": 1 },
+        { "pos": 2, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ③",
+      "singers": null,
+      "lyrics": "いつどんな時  どんなとこでだって  大丈夫だよ  だから",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ④",
+      "singers": [10],
+      "lyrics": "「きっと」よりも強く「絶対に」",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑤",
+      "singers": null,
+      "lyrics": "届くよ",
+      "formation": null
+    }
+  ]
+}
