@@ -153,6 +153,10 @@
     {
       "title": "始まる。",
       "file": "songparts_akb48_mtnisasagu_hajimaru.json"
+    },
+    {
+      "title": "Prime time",
+      "file": "songparts_akb48_mtnisasagu_primetime.json"
     }
   ]
 }

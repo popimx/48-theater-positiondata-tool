@@ -1,0 +1,307 @@
+{
+  "stage": "AKB48「M.T.に捧ぐ」公演",
+  "title": "Prime time",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "イントロサビ①",
+      "singers": null,
+      "lyrics": "It's gonna be prime time",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ②",
+      "singers": [14, 8, 13],
+      "lyrics": "久しぶりの長い夜に",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ③",
+      "singers": null,
+      "lyrics": "It's gonna be a party",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ④",
+      "singers": [1, 16, 2],
+      "lyrics": "仲間たちと",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ⑤",
+      "singers": null,
+      "lyrics": "It's gonna be prime time",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ⑥",
+      "singers": [3, 6, 4],
+      "lyrics": "羽を伸ばすように浮かれ",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ⑦",
+      "singers": null,
+      "lyrics": "It's gonna be a party",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ⑧",
+      "singers": [11, 5, 12, 15, 9, 7, 10],
+      "lyrics": "踊ろう",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [14, 8, 13],
+      "lyrics": "月のバルコニー  窓を開けっぱなしで",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [1, 16, 2],
+      "lyrics": "誰も気まぐれな tonight",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [3, 6, 4],
+      "lyrics": "シャレたミュージック (moonlight)  僕がご機嫌なのは",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ④",
+      "singers": [12, 15, 9],
+      "lyrics": "君が来てくれたこと",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": null,
+      "lyrics": "It's gonna be prime time",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": [14, 8, 13],
+      "lyrics": "ずっと会ってなくてなぜか",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ③",
+      "singers": null,
+      "lyrics": "It's gonna be a party",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ④",
+      "singers": [1, 16, 2],
+      "lyrics": "気になってた",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ⑤",
+      "singers": null,
+      "lyrics": "It's gonna be prime time",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ⑥",
+      "singers": [3, 4, 6],
+      "lyrics": "あれからどうしてたのか",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ⑦",
+      "singers": null,
+      "lyrics": "It's gonna be a party",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ⑧",
+      "singers": [7, 5, 11, 10, 12, 9, 15],
+      "lyrics": "聞かない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [3, 6, 4],
+      "lyrics": "街は変わらずに遠く煌めいてる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [12, 9, 15],
+      "lyrics": "僕のお気に入りの景色",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [7, 5, 11, 10],
+      "lyrics": "思惑なんかないよ (honesty)  盛り上がりたいだけ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ④",
+      "singers": [14, 8, 13],
+      "lyrics": "この先は自由さ still love",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": null,
+      "lyrics": "It's gonna be prime time",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": [3, 6, 4],
+      "lyrics": "君と過ごすその一瞬が",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ③",
+      "singers": null,
+      "lyrics": "It's gonna be a party",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ④",
+      "singers": [12, 15, 9],
+      "lyrics": "大事なんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑤",
+      "singers": null,
+      "lyrics": "It's gonna be prime time",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑥",
+      "singers": [5, 7, 11, 10],
+      "lyrics": "こんな思い出よりすべて",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑦",
+      "singers": null,
+      "lyrics": "It's gonna be a party  スペシャル",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ①",
+      "singers": [1, 14, 8, 13, 16, 2],
+      "lyrics": "それなりの理由がなくちゃ",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ②",
+      "singers": [3, 6, 4],
+      "lyrics": "誘えないだろ",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ③",
+      "singers": null,
+      "lyrics": "夜はいつだって不純なもの",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "It's gonna be prime time",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": [14, 13, 8],
+      "lyrics": "久しぶりの長い夜に",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ③",
+      "singers": null,
+      "lyrics": "It's gonna be a party",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ④",
+      "singers": [2, 16, 1],
+      "lyrics": "仲間たちと",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑤",
+      "singers": null,
+      "lyrics": "It's gonna be prime time",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑥",
+      "singers": [3, 6, 4],
+      "lyrics": "羽を伸ばすように浮かれ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑦",
+      "singers": null,
+      "lyrics": "It's gonna be a party  踊ろう",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑧",
+      "singers": null,
+      "lyrics": "It's gonna be prime time",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑨",
+      "singers": [8, 13, 14],
+      "lyrics": "ずっと会ってなくてなぜか",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑩",
+      "singers": null,
+      "lyrics": "It's gonna be a party",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑪",
+      "singers": [2, 16, 1],
+      "lyrics": "気になってた",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑫",
+      "singers": null,
+      "lyrics": "It's gonna be prime time",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑬",
+      "singers": [3, 4, 6],
+      "lyrics": "あれからどうしてたのか",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑭",
+      "singers": null,
+      "lyrics": "It's gonna be a party",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑮",
+      "singers": [7, 5, 11, 10, 12, 9, 15],
+      "lyrics": "聞かない",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": null,
+      "lyrics": "It's gonna be prime time  It's gonna be a party\nIt's gonna be prime time  It's gonna be a party",
+      "formation": null
+    }
+  ]
+}
