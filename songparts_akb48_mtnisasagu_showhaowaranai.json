@@ -1,0 +1,139 @@
+{
+  "stage": "AKB48「M.T.に捧ぐ」公演",
+  "title": "ショーは終わらない",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [8, 3, 4],
+      "lyrics": "星空の眩しさにヘッドライト届かない\n車が角曲がって近づく見慣れた家",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [14, 6, 13],
+      "lyrics": "助手席で呟いた「今日もまた楽しかった  門限あと3分くらい」",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [1, 16, 2],
+      "lyrics": "帰り道は次第に言葉数が減ってく",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [15, 9],
+      "lyrics": "ずっと前を向いたままでよそよそしい",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [12, 7],
+      "lyrics": "二人募る切なさ  窓を開けて逃がそう",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ④",
+      "singers": [5, 10, 11],
+      "lyrics": "「明日会える？」勇気出して  聞いてみたいけれど言い出せなくて",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": null,
+      "lyrics": "ショーは終わらないよ  車止まっても (車止まっても)\nドアを開けるまではドキドキしてる恋の時間\nショーは終わらないよ  帰りたくない (帰りたくない)\nそっと瞳閉じて待ってるの  あなたの甘いおやすみ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": [8, 3, 4],
+      "lyrics": "ねえ別れ際  長いキスをしてよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ③",
+      "singers": null,
+      "lyrics": "それがデートのアンコール",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [1, 16, 2],
+      "lyrics": "エンジンが震えてる  住宅が静かだね",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [15, 9],
+      "lyrics": "周りに光は無く  世界は二人のもの",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [12, 7],
+      "lyrics": "もうパパも寝てるかな  初めてのボーイフレンド",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ④",
+      "singers": [5, 10, 11],
+      "lyrics": "いつかはそう紹介したい",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [8, 3, 4],
+      "lyrics": "恋をするとなぜだか  時が早く過ぎてく\nさっき会ったばかりなのに「じゃあね」なんて",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [14, 6, 13],
+      "lyrics": "もっとそばにいたいよ  駄々をこねてごめんね\n「愛してる？」と聞けないから  あなたの右肩におでこを乗せた",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": null,
+      "lyrics": "ショーは終わらないよ  まだまだ続く (まだまだ続く)\n車降りた後も振り向きながら窓見てる\nショーは終わらないよ  夢は覚めない (夢は覚めない)\n赤いテールランプ見送って  私を愛してるなら",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": [14, 6, 13],
+      "lyrics": "ねえクラクション一つ鳴らしてみて",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ③",
+      "singers": null,
+      "lyrics": "それがダブルアンコール",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ",
+      "singers": [10, 12, 5, 15, 1, 2, 7, 9, 16, 11],
+      "lyrics": "そんな素敵な夜  ロマンスコール",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "ショーは終わらないよ  車止まっても (車止まっても)\nドアを開けるまではドキドキしてる恋の時間\nショーは終わらないよ  帰りたくない (帰りたくない)\nそっと瞳閉じて待ってるの  あなたの甘いおやすみ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": [8, 3, 4],
+      "lyrics": "ねえ別れ際  長いキスをしてよ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ③",
+      "singers": null,
+      "lyrics": "それがデートのアンコール",
+      "formation": null
+    }
+  ]
+}
