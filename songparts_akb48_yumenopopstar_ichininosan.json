@@ -1,0 +1,157 @@
+{
+  "stage": "AKB48「夢のポップスター」公演",
+  "title": "イチニノサン",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ ①",
+      "singers": [7],
+      "lyrics": "真夏の太陽 マッチのように",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ②",
+      "singers": [6],
+      "lyrics": "空に火をつけ 砂浜燃やす",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ①",
+      "singers": [4, 3],
+      "lyrics": "サンオイルまみれだね",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ②",
+      "singers": [8, 5],
+      "lyrics": "出逢ったばかりでも",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ ③",
+      "singers": [1, 2],
+      "lyrics": "引火するよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ①",
+      "singers": [7, 8, 5, 6],
+      "lyrics": "イチニノサンで 爆発しよう ハートが全部 粉々になれ!\nイチニノサンで 愛し合おうぜ 裸になって 2人",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ ②",
+      "singers": [1, 4, 3, 2],
+      "lyrics": "イチニノサンで 爆発しよう まわりのルール どうだっていい\nイチニノサンで 水に飛び込め! 抱き合いながら Kiss you!\n愛は瞬間エナジー",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ①",
+      "singers": [3],
+      "lyrics": "風の微熱が 砂に染み込む",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ②",
+      "singers": [4],
+      "lyrics": "大事な何か 隠すみたいに…",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ①",
+      "singers": [8, 5],
+      "lyrics": "本能のメカニズム",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ②",
+      "singers": [1, 2],
+      "lyrics": "頭で考えても",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ ③",
+      "singers": [7, 6],
+      "lyrics": "意味などない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ ①",
+      "singers": [1, 4, 3, 2],
+      "lyrics": "イチニノサンで どうにかなろう やりたいことは 何でもやろう\nイチニノサンで 奪い合おうぜ すべてのものを 捨てろ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ ②",
+      "singers": [7, 8, 5, 6],
+      "lyrics": "イチニノサンで どうにかなろう その後のこと どうだっていい\nイチニノサンで ひとつになろう 求め合いながら Oh Yes!\n愛は触れ合うボルテージ",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ ①",
+      "singers": [7, 6],
+      "lyrics": "情熱",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ ②",
+      "singers": [3, 4],
+      "lyrics": "次第の",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ ③",
+      "singers": [7, 6],
+      "lyrics": "展開",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ ④",
+      "singers": [3, 4],
+      "lyrics": "このまま",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ ⑤",
+      "singers": [2, 5, 8, 1],
+      "lyrics": "海の藻くずになりたい",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ ①",
+      "singers": [5, 6, 7, 8],
+      "lyrics": "イチニノサンで 爆発しよう ハートが全部 粉々になれ!\nイチニノサンで 愛し合おうぜ 裸になって 2人",
+      "formation": [
+        { "pos": 2, "x": -5.25, "y": 2 },
+        { "pos": 5, "x": -3.75, "y": 2 },
+        { "pos": 3, "x": -2.25, "y": 2 },
+        { "pos": 6, "x": -0.75, "y": 2 },
+        { "pos": 7, "x": 0.75, "y": 2 },
+        { "pos": 4, "x": 2.25, "y": 2 },
+        { "pos": 8, "x": 3.75, "y": 2 },
+        { "pos": 1, "x": 5.25, "y": 2 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ ②",
+      "singers": [2, 3, 4, 1],
+      "lyrics": "イチニノサンで 爆発しよう まわりのルール どうだっていい\nイチニノサンで 水に飛び込め! 抱き合いながら Kiss you!\n愛は瞬間エナジー",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": null,
+      "lyrics": "ラララ…",
+      "formation": [
+        { "pos": 7, "x": -5.25, "y": 1 },
+        { "pos": 4, "x": -3.75, "y": 1 },
+        { "pos": 8, "x": -2.25, "y": 1 },
+        { "pos": 1, "x": -0.75, "y": 1 },
+        { "pos": 2, "x": 0.75, "y": 1 },
+        { "pos": 5, "x": 2.25, "y": 1 },
+        { "pos": 3, "x": 3.75, "y": 1 },
+        { "pos": 6, "x": 5.25, "y": 1 }
+      ]
+    }
+  ]
+}
