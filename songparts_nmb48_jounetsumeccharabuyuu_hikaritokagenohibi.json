@@ -1,0 +1,109 @@
+{
+  "stage": "NMB48「情熱！めっちゃ楽舞友」公演",
+  "title": "光と影の日々",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [2, 1],
+      "lyrics": "僕たちはあと何回  夢を見られる?\n太陽をあと何周  回れるのだろう?",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [3, 4],
+      "lyrics": "また巡るその季節は  何を伝える?",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [5, 6],
+      "lyrics": "今見える景色だけがすべてじゃない",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [10, 8, 7, 9, 11],
+      "lyrics": "日差しが雲に遮(さえぎ)られても",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [15, 13, 12, 14, 16],
+      "lyrics": "空の広さは変わらないんだ  明日も…",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "願うなら  光はそこにある  その手伸ばせ!  届くまで\n拭わずに落ちる汗は  いつも美しい\n君の努力がキラキラと  道を照らしてる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [10, 8, 7, 9, 11],
+      "lyrics": "悔しさをあと何回  乗り越えればいい?\nグラウンド  あと何周  走り続けるの?",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [15, 13, 12, 14, 16],
+      "lyrics": "勝利とは?  敗北とは?  何を教える?\n泣けるほど熱くなれる大事なもの",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [2, 1],
+      "lyrics": "その片隅に影があるから",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [5, 3, 4, 6],
+      "lyrics": "やがて差し込む希望を待てる  いつかは…",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "振り向くな  光は前にある  自分のこと信じろよ\nあきらめなければ  きっと  空は晴れて来る\n君の瞳に映るはず  眩しすぎる夢",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ①",
+      "singers": [2, 1],
+      "lyrics": "そう  すべてはそこにある",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ②",
+      "singers": [5, 3, 4, 6],
+      "lyrics": "見上げていた  高い山",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ③",
+      "singers": [10, 8, 7, 9, 11],
+      "lyrics": "約束の場所はいつも  遠く見えるけど",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ④",
+      "singers": [15, 13, 12, 14, 16],
+      "lyrics": "大地踏みしめ進むだけ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "今  光は前にある  自分のこと信じろよ\nあきらめなければ  きっと  空は晴れて来る\n君の瞳に映るはず  眩しすぎる夢  道を照らしてる",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": [5, 3, 2, 1, 4, 6],
+      "lyrics": "僕たちはあと何回  夢を見られる?\nじたばたともがきながら青春は続く",
+      "formation": null
+    }
+  ]
+}
