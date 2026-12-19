@@ -4404,7 +4404,7 @@
       const spanX = Math.max(1, maxX - minX);
       const minY = Math.min(1, ...ys);
       const maxY = Math.max(1, ...ys);
-      const rowCount = maxY - minY + 1;
+      const rowCount = maxY;
 
       const topPaddingPx = 22;
       const bottomPaddingPx = 22;
@@ -4418,10 +4418,7 @@
         const yVal = Number(pt.y) || 1;
 
         const leftPct = 8 + ((xVal - minX) / spanX) * 84;
-        const topPx = rowCount === 1
-          ? boxHeight / 2
-          : topPaddingPx + (maxY - yVal) * rowStepPx;
-        const bottomPx = boxHeight - topPx;
+        const bottomPx = bottomPaddingPx + (Math.max(1, yVal) - 1) * rowStepPx;
 
         const circleStyle = isHighlighted
           ? 'background-color: #facc15; color: #1e293b;'
