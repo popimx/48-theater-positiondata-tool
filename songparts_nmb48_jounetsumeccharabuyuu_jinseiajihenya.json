@@ -6,7 +6,7 @@
     {
       "partTitle": "イントロ①",
       "singers": [2],
-      "lyrics": "「みなさーん!  ほんまにこのまんまでええんですか?」  「変わるんやったら今しかないでー」  「ほな  いくでー!」",
+      "lyrics": "「みなさーん!  ほんまにこのまんまでええんですか?」\n「変わるんやったら今しかないでー」\n「ほな  いくでー!」",
       "formation": null
     },
     {
@@ -42,35 +42,29 @@
     {
       "partTitle": "イントロサビ②",
       "singers": [3, 1, 2, 4, 7],
-      "lyrics": "ここらで変えなあかんで!  昨日と全部  同じやったら飽きるやろ?  今日しかできない  今日にしよう!",
+      "lyrics": "ここらで変えなあかんで!  昨日と全部  同じやったら飽きるやろ?\n今日しかできない  今日にしよう! (ヘイ!)",
       "formation": null
     },
     {
       "partTitle": "イントロサビ③",
       "singers": null,
-      "lyrics": "(ヘイ!)",
-      "formation": null
-    },
-    {
-      "partTitle": "イントロサビ④",
-      "singers": null,
       "lyrics": "味変!  味変!",
       "formation": null
     },
     {
-      "partTitle": "イントロサビ⑤",
+      "partTitle": "イントロサビ④",
       "singers": [8, 9, 5, 6, 10, 11],
       "lyrics": "ほんのちょっとでかまへんで!",
       "formation": null
     },
     {
-      "partTitle": "イントロサビ⑥",
+      "partTitle": "イントロサビ⑤",
       "singers": [16, 13, 12, 14, 15],
       "lyrics": "なんか  加えようか  調味料",
       "formation": null
     },
     {
-      "partTitle": "イントロサビ⑦",
+      "partTitle": "イントロサビ⑥",
       "singers": null,
       "lyrics": "そうや  味変人生!",
       "formation": null
@@ -144,7 +138,7 @@
     {
       "partTitle": "1番サビ②",
       "singers": [8, 9, 5, 6, 10, 11],
-      "lyrics": "100%  変わらんでも  何か入れりゃ  初めての今日になる  酢や  コショウや  にんにくや",
+      "lyrics": "100%  変わらんでも  何か入れりゃ  初めての今日になる\n酢や  コショウや  にんにくや",
       "formation": null
     },
     {
@@ -258,89 +252,83 @@
     {
       "partTitle": "2番サビ②",
       "singers": [16, 13, 12, 14, 15],
-      "lyrics": "こうと決めたら  最後まで!  誰に反対されたってええやん  自分の好きな味にせえ!",
+      "lyrics": "こうと決めたら  最後まで!  誰に反対されたってええやん\n自分の好きな味にせえ! (タラッタ  タラッタ)",
       "formation": null
     },
     {
       "partTitle": "2番サビ③",
       "singers": null,
-      "lyrics": "(タラッタ  タラッタ)",
-      "formation": null
-    },
-    {
-      "partTitle": "2番サビ④",
-      "singers": null,
       "lyrics": "マシマシ!  マシマシ!",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑤",
+      "partTitle": "2番サビ④",
       "singers": [3, 1, 2, 4, 7],
       "lyrics": "呆れられたって  関係ない!",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑥",
+      "partTitle": "2番サビ⑤",
       "singers": [8, 9, 5, 6, 10, 11],
       "lyrics": "行こうか  真っ直ぐ  己の道",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑦",
+      "partTitle": "2番サビ⑥",
       "singers": null,
       "lyrics": "見つけた奴が  優勝や!",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑧",
+      "partTitle": "2番サビ⑦",
       "singers": [2],
       "lyrics": "「盛り上がってますか?」",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑨",
+      "partTitle": "2番サビ⑧",
       "singers": null,
       "lyrics": "(そこそこでんな!)",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑩",
+      "partTitle": "2番サビ⑨",
       "singers": [1, 4],
       "lyrics": "「幸せになれそうですか?」",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑪",
+      "partTitle": "2番サビ⑩",
       "singers": null,
       "lyrics": "(がんばりまーす!)",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑫",
+      "partTitle": "2番サビ⑪",
       "singers": [3, 7],
       "lyrics": "「無理せんときやー?」",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑬",
+      "partTitle": "2番サビ⑫",
       "singers": null,
       "lyrics": "(はーい!)",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑭",
+      "partTitle": "2番サビ⑬",
       "singers": [16, 13, 12, 14, 15],
       "lyrics": "そう  なんとなく",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑮",
+      "partTitle": "2番サビ⑭",
       "singers": [3, 1, 2, 4, 7],
       "lyrics": "変わればいい",
       "formation": null
     },
     {
-      "partTitle": "2番サビ⑯",
+      "partTitle": "2番サビ⑮",
       "singers": [8, 9, 5, 6, 10, 11],
       "lyrics": "イメージが少しだけ (ヘイ!)",
       "formation": null
@@ -372,59 +360,53 @@
     {
       "partTitle": "ラストサビ②",
       "singers": [8, 9, 5, 6, 10, 11],
-      "lyrics": "ここらで変えなあかんで!  昨日と全部  同じやったら飽きるやろ?  今日しかできない  今日にしよう!",
+      "lyrics": "ここらで変えなあかんで!  昨日と全部  同じやったら飽きるやろ?\n今日しかできない  今日にしよう! (タラッタ  タラッタ) (ヘイ!)",
       "formation": null
     },
     {
       "partTitle": "ラストサビ③",
       "singers": null,
-      "lyrics": "(タラッタ  タラッタ) (ヘイ!)",
-      "formation": null
-    },
-    {
-      "partTitle": "ラストサビ④",
-      "singers": null,
       "lyrics": "マシマシ!  マシマシ!",
       "formation": null
     },
     {
-      "partTitle": "ラストサビ⑤",
+      "partTitle": "ラストサビ④",
       "singers": [16, 13, 12, 14, 15],
       "lyrics": "呆れられたって  関係ない!",
       "formation": null
     },
     {
-      "partTitle": "ラストサビ⑥",
+      "partTitle": "ラストサビ⑤",
       "singers": [3, 1, 2, 4, 7],
       "lyrics": "行こうか  真っ直ぐ  己の道",
       "formation": null
     },
     {
-      "partTitle": "ラストサビ⑦",
+      "partTitle": "ラストサビ⑥",
       "singers": null,
       "lyrics": "見つけた奴が  優勝や!",
       "formation": null
     },
     {
-      "partTitle": "ラストサビ⑧",
+      "partTitle": "ラストサビ⑦",
       "singers": null,
       "lyrics": "味変!  味変!",
       "formation": null
     },
     {
-      "partTitle": "ラストサビ⑨",
+      "partTitle": "ラストサビ⑧",
       "singers": [8, 9, 5, 6, 10, 11],
       "lyrics": "生まれ変わるのは  しんどいけど",
       "formation": null
     },
     {
-      "partTitle": "ラストサビ⑩",
+      "partTitle": "ラストサビ⑨",
       "singers": [16, 13, 12, 14, 15],
       "lyrics": "ここでほんの  ちょっとだけ",
       "formation": null
     },
     {
-      "partTitle": "ラストサビ⑪",
+      "partTitle": "ラストサビ⑩",
       "singers": null,
       "lyrics": "さっきと違う  気持ち",
       "formation": null
@@ -432,7 +414,7 @@
     {
       "partTitle": "アウトロ①",
       "singers": null,
-      "lyrics": "ララララララ  ラララ  ララララララ  ラララ (ヘイ!)  ララララララ  ラララ  (せーの) 味変!  味変!",
+      "lyrics": "ララララララ  ラララ  ララララララ  ラララ (ヘイ!)\nララララララ  ラララ  (せーの) 味変!  味変!",
       "formation": null
     },
     {
