@@ -1,0 +1,178 @@
+{
+  "stage": "AKB48「夢のポップスター」公演",
+  "title": "To be continued.",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ ①",
+      "singers": [6, 3],
+      "lyrics": "今日が終わる頃  どんな一日か  夕陽の背中に思う",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ ②",
+      "singers": [2, 5],
+      "lyrics": "やりたかったことを  すべてできたわけじゃないさ\n何かを夢に残して夜になる",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [8, 4],
+      "lyrics": "川は流れている",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [1, 7],
+      "lyrics": "人は歩き続けてる",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [6, 3],
+      "lyrics": "水面に映る星の数ほどの  生きてる意味を思い知るよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": null,
+      "lyrics": "明日  やりたいことをひとつ  心に決めて  僕の  目標にできたなら\nきっと  何も迷ったりせずに  まっすぐに歩いてゆける",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": [3, 6],
+      "lyrics": "その足跡",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ③",
+      "singers": [5, 2],
+      "lyrics": "焦ることないよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ④",
+      "singers": null,
+      "lyrics": "振り返れば  今日は今日でよかったのさ",
+      "formation": [
+        { "pos": 5, "x": -5.25, "y": 1 },
+        { "pos": 1, "x": -3.75, "y": 1 },
+        { "pos": 3, "x": -2.25, "y": 1 },
+        { "pos": 8, "x": -0.75, "y": 1 },
+        { "pos": 6, "x": 0.75, "y": 1 },
+        { "pos": 4, "x": 2.25, "y": 1 },
+        { "pos": 2, "x": 3.75, "y": 1 },
+        { "pos": 7, "x": 5.25, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ ①",
+      "singers": [2, 5],
+      "lyrics": "あれもできなくて  これもできなくて  今日の短かさを嘆く",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ ②",
+      "singers": [4, 8],
+      "lyrics": "できなかったことを  指折り数えてみるより\n心にメモを残して朝を待て！",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [7, 1],
+      "lyrics": "月は欠けて来てる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [6, 3],
+      "lyrics": "街は眠り続けてる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [2, 5],
+      "lyrics": "未来の鐘が鳴り響く時に  目覚めた意味に気づくはずさ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": null,
+      "lyrics": "夜明け  白み始めた空は  まだ空っぽで\nここに  どれだけの夢を見て",
+      "formation": [
+        { "pos": 4, "x": -4, "y": 3 },
+        { "pos": 8, "x": 4, "y": 3 },
+        { "pos": 7, "x": -5.5, "y": 2 },
+        { "pos": 6, "x": -2.5, "y": 2 },
+        { "pos": 3, "x": 2.5, "y": 2 },
+        { "pos": 1, "x": 5.5, "y": 2 },
+        { "pos": 2, "x": -1, "y": 1 },
+        { "pos": 5, "x": 1, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": null,
+      "lyrics": "僕は  \"自分がすべきこと\"を  思いきり描けるだろう",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ③",
+      "singers": [7, 4],
+      "lyrics": "タイムリミット",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ④",
+      "singers": [8, 1],
+      "lyrics": "できるかぎり  頑張ったって",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑤",
+      "singers": null,
+      "lyrics": "過去に残す荷物はある",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "明日  やりたいことをひとつ  心に決めて  僕の  目標にできたなら\nきっと  何も迷ったりせずに  まっすぐに歩いてゆける",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": [3, 6],
+      "lyrics": "その足跡",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ③",
+      "singers": [5, 2],
+      "lyrics": "焦ることないよ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ④",
+      "singers": null,
+      "lyrics": "振り返れば  今日は今日でよかったのさ",
+      "formation": [
+        { "pos": 5, "x": -5.25, "y": 1 },
+        { "pos": 1, "x": -3.75, "y": 1 },
+        { "pos": 3, "x": -2.25, "y": 1 },
+        { "pos": 8, "x": -0.75, "y": 1 },
+        { "pos": 6, "x": 0.75, "y": 1 },
+        { "pos": 4, "x": 2.25, "y": 1 },
+        { "pos": 2, "x": 3.75, "y": 1 },
+        { "pos": 7, "x": 5.25, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": null,
+      "lyrics": "To be continued.",
+      "formation": null
+    }
+  ]
+}
