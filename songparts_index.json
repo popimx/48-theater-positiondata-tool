@@ -177,6 +177,10 @@
     {
       "title": "ショーは終わらない",
       "file": "songparts_akb48_mtnisasagu_showhaowaranai.json"
+    },
+    {
+      "title": "ウィンクの銃弾",
+      "file": "songparts_akb48_mtnisasagu_winknojuudan.json"
     }
   ]
 }

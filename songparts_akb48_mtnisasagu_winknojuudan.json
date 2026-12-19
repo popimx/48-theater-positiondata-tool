@@ -1,0 +1,91 @@
+{
+  "stage": "AKB48「M.T.に捧ぐ」公演",
+  "title": "ウィンクの銃弾",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [7, 14, 2, 15, 16, 9],
+      "lyrics": "相性良いとか悪いとか  そんなことどうでもいいぜ\n生まれ育ちも嘘っぱちさ  ならず者たちよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [11, 1, 12, 10, 5],
+      "lyrics": "行儀の良い奴はいねえ  タトゥー見りゃわかるだろう\n優しくされりゃ誰でも寝るよ  明日は分からないな",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [4, 3, 8, 13, 6],
+      "lyrics": "ああやることやればいい",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [14, 2, 15, 16, 9],
+      "lyrics": "(ビッチと呼ばれて)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [4, 3, 8, 13, 6],
+      "lyrics": "ああ100人いかせたら  今日の仕事は終わり",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "ウィンクの銃弾  お見舞いしてやろう  物欲しそうな男たち  ノックアウトさ\nウィンクの銃弾  くらってごらんよ  片っ端から視線でお陀仏\nヘイ  ヘイ  ヘイ  勝利だよ  stage is over",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [4, 3, 8, 13, 6],
+      "lyrics": "上下関係くそくらえ  戦場じゃ平等だよ\n命張ってりゃ灰になるぜ  ハンパ者たちよ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [9, 14, 15, 2, 16, 7],
+      "lyrics": "正義とか国の為とか  建前はおとといおいで\n命を賭ける意味って何？  世界は甘くないよ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [5, 1, 12, 11, 10],
+      "lyrics": "ああやれることやろう",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [8, 3, 4, 13, 6],
+      "lyrics": "(いかれたアマゾネス)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [5, 1, 12, 11, 10],
+      "lyrics": "ああ最後に旗立てりゃ  愛と平和の錯覚",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "情熱爆撃  命令されなくても  志願したって戦うよ  木端微塵さ\n情熱爆撃  白黒つけようぜ  恋の陣地を占領しろ\nヘイ  ヘイ  ヘイ  祝砲だ  stage is over",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "ウィンクの銃弾  お見舞いしてやろう  物欲しそうな男たち  ノックアウトさ\nウィンクの銃弾  くらってごらんよ  片っ端から視線でお陀仏\nヘイ  ヘイ  ヘイ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": null,
+      "lyrics": "ウィンクの銃弾  弾がなくなるまで  撃ちまくろうぜ\nウィンクの銃弾  邪魔をするなよ  愛してやる\nヘイ  ヘイ  ヘイ  平和だよ  stage is over",
+      "formation": null
+    }
+  ]
+}
