@@ -7442,7 +7442,7 @@ function renderMemberHistorySearch() {
         const teamRank = (member) => {
           const name = member.name;
           const date = clampedDate(name);
-          const month = date.slice(0, 7);
+          const month = releaseMonth;
           const entries = historyList.filter(e => e.name === name &&
             (!month || (e.from <= month && month <= e.to)));
           const teamEntry = entries.find(e => e.team !== '研究生');
