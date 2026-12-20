@@ -562,7 +562,6 @@
   "joinDate": "2007-06-16",
   "endDate": "2007-11-26",
   "current": false,
-  "graduationAnnounceDate": "2014-03-13",
   "firstSenbatsuDate": "2009-08-05"
  },
  {
@@ -925,7 +924,7 @@
   "groupId": "akb48",
   "birthday": "1995-07-13",
   "joinDate": "2009-05-26",
-  "endDate": "2009-07-14",
+  "endDate": "2009-12-04",
   "current": false,
   "graduationAnnounceDate": "2009-12-04"
  },
@@ -943,7 +942,7 @@
   "groupId": "akb48",
   "birthday": "1992-01-22",
   "joinDate": "2009-05-26",
-  "endDate": "2009-12-04",
+  "endDate": "2010-10-05",
   "current": false,
   "graduationAnnounceDate": "2010-10-05"
  },
@@ -979,7 +978,7 @@
   "groupId": "akb48",
   "birthday": "1995-06-28",
   "joinDate": "2009-05-26",
-  "endDate": "2009-07-25",
+  "endDate": "2009-12-04",
   "current": false,
   "graduationAnnounceDate": "2009-12-04"
  },
@@ -1703,7 +1702,7 @@
   "groupId": "akb48",
   "birthday": "2001-10-19",
   "joinDate": "2013-10-28",
-  "endDate": "2020-10-11",
+  "endDate": "2020-12-11",
   "current": false,
   "graduationAnnounceDate": "2020-10-28"
  },
@@ -5180,7 +5179,7 @@
   "joinDate": "2010-10-09",
   "endDate": "2012-10-28",
   "current": false,
-  "graduationAnnounceDate": "2012-12-04"
+  "graduationAnnounceDate": "2012-10-04"
  },
  {
   "name": "小笠原茉由",
