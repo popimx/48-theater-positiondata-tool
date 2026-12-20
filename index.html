@@ -2120,7 +2120,7 @@
         stageRows.forEach(([stageName, counts]) => {
           summaryHtml += `<li class="flex items-center justify-between gap-2 py-1.5">
             <span class="text-xs font-bold text-slate-700 break-words">${escapeHtml(formatStageTitle(stageName))}</span>
-            <span class="text-xs text-slate-600 whitespace-nowrap tabular-nums"><span class="inline-block w-[3ch] text-right font-bold text-pink-600">${counts.total}</span>回</span>
+            <span class="text-xs text-slate-600 whitespace-nowrap tabular-nums"><span class="inline-block w-[3ch] text-right font-bold text-pink-600">${counts.total}</span><span class="font-bold text-pink-600">回</span></span>
           </li>`;
         });
         summaryHtml += '</ul>';
