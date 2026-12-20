@@ -6661,7 +6661,17 @@ function renderMemberHistorySearch() {
 
     async function loadDbMembers(groupId) {
       if (!(groupId in dbMembersCache)) {
-        dbMembersCache[groupId] = (await dbFetchJson(`members_${groupId}.json`)) || [];
+        const roster = (await dbFetchJson(`members_${groupId}.json`)) || [];
+        const history = (await dbFetchJson('members_history.json')) || [];
+        const names = new Set(roster.map(m => m.name));
+        const graduates = history
+          .filter(h => h.groupId === groupId && !h.current && !names.has(h.name))
+          .map(h => ({
+            name: h.name, kana: '', groupId, generation: '', role: '',
+            status: 'graduated', birthday: h.birthday,
+            joinDate: h.joinDate, graduationDate: h.endDate
+          }));
+        dbMembersCache[groupId] = [...roster, ...graduates];
       }
       return dbMembersCache[groupId];
     }
