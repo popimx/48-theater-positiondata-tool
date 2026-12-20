@@ -7458,6 +7458,10 @@ function renderMemberHistorySearch() {
         };
         const groupOrder = ['akb48', 'ske48', 'nmb48', 'hkt48', 'ngt48', 'stu48'];
         const memberGroup = (name) => {
+          for (const g of groupOrder) {
+            const rows = dbTeamHistoryCache?.[g] || [];
+            if (rows.some(e => e.name === name && e.team !== '研究生' && e.from <= releaseMonth && releaseMonth <= e.to)) return g;
+          }
           const rows = history.filter(h => h.name === name);
           const active = rows.find(h => (!h.joinDate || h.joinDate <= releaseDate) && (!h.endDate || releaseDate <= h.endDate));
           return (active || rows[0])?.groupId || dbSenbatsuGroup;
