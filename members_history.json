@@ -610,8 +610,7 @@
   "birthday": "1997-03-23",
   "joinDate": "2007-06-16",
   "endDate": "2009-01-18",
-  "current": false,
-  "graduationAnnounceDate": "2010-06-20"
+  "current": false
  },
  {
   "name": "村中聡美",
@@ -619,8 +618,7 @@
   "birthday": "1988-06-05",
   "joinDate": "2007-06-16",
   "endDate": "2009-01-18",
-  "current": false,
-  "graduationAnnounceDate": "2009-12-04"
+  "current": false
  },
  {
   "name": "有馬優茄",
@@ -828,8 +826,7 @@
   "birthday": "1994-02-17",
   "joinDate": "2009-01-18",
   "endDate": "2009-09-20",
-  "current": false,
-  "graduationAnnounceDate": "2015-02-16"
+  "current": false
  },
  {
   "name": "鈴木まりや",
@@ -5523,7 +5520,6 @@
   "joinDate": "2011-06-05",
   "endDate": "2012-09-28",
   "current": false,
-  "graduationAnnounceDate": "2019-03-19",
   "firstSenbatsuDate": "2011-10-19"
  },
  {

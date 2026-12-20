@@ -6692,6 +6692,7 @@ function renderMemberHistorySearch() {
     function dbMemberLabel(m) {
       if (dbMemberGroup === 'all') return DB_GROUP_NAME[m.groupId] || '';
       if (m.status !== 'graduated' && m.role && m.role.startsWith('チーム')) return m.role;
+      if (m.status !== 'graduated' && m.role === 'kenkyuusei') return `${m.generation}研究生`;
       const generation = m.generation || '';
       if (!generation) return m.status === 'graduated' ? '卒業' : '';
       if (generation === 'チーム8') return 'チーム8';
