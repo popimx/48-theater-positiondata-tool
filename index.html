@@ -246,15 +246,18 @@
                 <button id="viewGridBtn" onclick="toggleCalendarView('grid')" class="px-2.5 py-1 rounded-md font-bold transition text-slate-600 hover:text-pink-600">
                   <i class="fa-solid fa-table-cells mr-1"></i> 月間
                 </button>
+                <button id="viewAnnualBtn" onclick="toggleCalendarView('annual')" class="px-2.5 py-1 rounded-md font-bold transition text-slate-600 hover:text-pink-600">
+                  <i class="fa-regular fa-calendar mr-1"></i> 年間
+                </button>
                 <button id="viewPerfBtn" onclick="toggleCalendarView('perf')" class="px-2.5 py-1 rounded-md font-bold transition text-slate-600 hover:text-pink-600">
                   <i class="fa-solid fa-clipboard-user mr-1"></i> 出演表
                 </button>
               </div>
               <div class="flex items-center gap-1 bg-slate-50 p-1 rounded-lg border border-slate-200">
-                <button onclick="changeMonth(-1)" class="p-1.5 text-slate-400 hover:text-pink-600 rounded hover:bg-slate-200"><i class="fa-solid fa-chevron-left"></i></button>
+                <button id="monthPrevBtn" onclick="changeMonth(-1)" class="p-1.5 text-slate-400 hover:text-pink-600 rounded hover:bg-slate-200"><i class="fa-solid fa-chevron-left"></i></button>
                 <select id="yearSelect" onchange="onDateChange()" class="bg-transparent text-slate-700 text-sm font-bold px-1 py-1 focus:outline-none cursor-pointer"></select>
                 <select id="monthSelect" onchange="onDateChange()" class="bg-transparent text-slate-700 text-sm font-bold px-1 py-1 focus:outline-none cursor-pointer"></select>
-                <button onclick="changeMonth(1)" class="p-1.5 text-slate-400 hover:text-pink-600 rounded hover:bg-slate-200"><i class="fa-solid fa-chevron-right"></i></button>
+                <button id="monthNextBtn" onclick="changeMonth(1)" class="p-1.5 text-slate-400 hover:text-pink-600 rounded hover:bg-slate-200"><i class="fa-solid fa-chevron-right"></i></button>
               </div>
             </div>
           </div>
@@ -289,6 +292,7 @@
           
           <div id="calendarList" class="space-y-3"></div>
           <div id="calendarGrid" class="hidden"></div>
+          <div id="calendarAnnual" class="hidden space-y-4"></div>
 
           <!-- 月間出演表コンテナ(スケジュール内の出演表タブ) -->
           <div id="calendarPerfTable" class="hidden space-y-4">
@@ -1496,7 +1500,11 @@
         const y = document.getElementById('yearSelect')?.value;
         const m = document.getElementById('monthSelect')?.value;
         if (y) params.set('y', y);
-        if (m) params.set('m', m);
+        if (calendarViewMode === 'annual') {
+          params.set('view', 'annual');
+        } else if (m) {
+          params.set('m', m);
+        }
         if (currentScheduleFilter && currentScheduleFilter !== 'ALL') {
           params.set('theater', currentScheduleFilter);
         }
@@ -1532,12 +1540,18 @@
           const m = params.get('m');
           const theater = params.get('theater') || 'ALL';
           const tab = params.get('tab') || 'calendar';
+          const view = params.get('view');
           if (y) document.getElementById('yearSelect').value = y;
           if (m) document.getElementById('monthSelect').value = m;
           currentScheduleFilter = theater;
           updateFilterButtonStyles(theater);
           await onDateChange(true);
           goHome(true);
+          if (view === 'annual') {
+            toggleCalendarView('annual');
+          } else if (calendarViewMode === 'annual') {
+            toggleCalendarView('list');
+          }
           if (tab !== 'calendar') switchTab(tab, true);
         }
       } finally {
@@ -1847,7 +1861,8 @@
       const prevVal = select.value;
       const year = document.getElementById("yearSelect").value;
       const month = document.getElementById("monthSelect").value;
-      const datePrefix = `${year}/${month}`;
+      const isAnnual = calendarViewMode === 'annual';
+      const datePrefix = isAnnual ? `${year}/` : `${year}/${month}`;
 
       const stagesInMonth = new Set();
       SCHEDULE_DATA.forEach(item => {
@@ -1855,7 +1870,7 @@
           if (currentScheduleFilter === 'ALL' || (item.theater && item.theater.includes(currentScheduleFilter))) {
             const stageObj = GLOBAL_STAGE_DATABASE[item.baseStageName];
             const stageHasPositions = item.hasValidPositions || (stageObj && stageObj.schedules && stageObj.schedules.some(s => s.hasValidPositions));
-            if (item.baseStageName && stageHasPositions) {
+            if (item.baseStageName && (isAnnual || stageHasPositions)) {
               stagesInMonth.add(item.baseStageName);
             }
           }
@@ -1930,10 +1945,12 @@
       calendarViewMode = mode;
       const listBtn = document.getElementById('viewListBtn');
       const gridBtn = document.getElementById('viewGridBtn');
+      const annualBtn = document.getElementById('viewAnnualBtn');
       const perfBtn = document.getElementById('viewPerfBtn');
 
       const listContainer = document.getElementById('calendarList');
       const gridContainer = document.getElementById('calendarGrid');
+      const annualContainer = document.getElementById('calendarAnnual');
       const perfContainer = document.getElementById('calendarPerfTable');
 
       const activeClass = "px-2.5 py-1 rounded-md font-bold transition bg-white text-pink-600 shadow-sm";
@@ -1941,14 +1958,24 @@
 
       listBtn.className = mode === 'list' ? activeClass : inactiveClass;
       gridBtn.className = mode === 'grid' ? activeClass : inactiveClass;
+      if (annualBtn) annualBtn.className = mode === 'annual' ? activeClass : inactiveClass;
       perfBtn.className = mode === 'perf' ? activeClass : inactiveClass;
 
       listContainer.classList.toggle('hidden', mode !== 'list');
       gridContainer.classList.toggle('hidden', mode !== 'grid');
+      if (annualContainer) annualContainer.classList.toggle('hidden', mode !== 'annual');
       perfContainer.classList.toggle('hidden', mode !== 'perf');
 
+      const isAnnual = mode === 'annual';
+      ['monthSelect', 'monthPrevBtn', 'monthNextBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', isAnnual);
+      });
+
       updateScheduleFilterUI();
+      populateScheduleStageDropdown();
       renderCalendar();
+      updateUrlHash();
     }
 
     function setMonthlyPerfMode(mode) {
@@ -2037,7 +2064,7 @@
     function getFilteredSchedules() {
       const year = document.getElementById("yearSelect").value;
       const month = document.getElementById("monthSelect").value;
-      const datePrefix = `${year}/${month}`;
+      const datePrefix = calendarViewMode === 'annual' ? `${year}/` : `${year}/${month}`;
       const stageFilterVal = document.getElementById("schedStageFilter")?.value || "";
       const memberFilterVal = (document.getElementById("schedMemberFilter")?.value || "").trim().toLowerCase();
 
@@ -2058,8 +2085,105 @@
 
     function renderCalendar() {
       if (calendarViewMode === 'grid') renderCalendarGrid();
+      else if (calendarViewMode === 'annual') renderCalendarAnnual();
       else if (calendarViewMode === 'perf') renderMonthlyPerfTable();
       else renderCalendarList();
+    }
+
+    function renderCalendarAnnual() {
+      const container = document.getElementById('calendarAnnual');
+      if (!container) return;
+      container.innerHTML = '';
+      const year = document.getElementById("yearSelect").value;
+      const filtered = [...getFilteredSchedules()].sort((a, b) =>
+        `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
+
+      const totalCount = filtered.length;
+      const scheduledCount = filtered.filter(item => isScheduledShow(item)).length;
+      const confirmedCount = totalCount - scheduledCount;
+      const theaterLabel = currentScheduleFilter === 'ALL' ? '全劇場' : `${currentScheduleFilter}劇場`;
+
+      const summary = document.createElement('div');
+      summary.className = 'bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2';
+      let summaryHtml = `<div class="text-xs font-bold text-slate-700">${escapeHtml(year)}年 ${escapeHtml(theaterLabel)} 年間（総公演回数 ${totalCount}回・確定 ${confirmedCount}回・予定 ${scheduledCount}回）</div>`;
+
+      const stageCounts = new Map();
+      filtered.forEach(item => {
+        const key = item.baseStageName || item.displayTitle || '';
+        if (!stageCounts.has(key)) stageCounts.set(key, { total: 0, confirmed: 0, scheduled: 0 });
+        const entry = stageCounts.get(key);
+        entry.total++;
+        if (isScheduledShow(item)) entry.scheduled++; else entry.confirmed++;
+      });
+      const stageRows = Array.from(stageCounts.entries()).sort((a, b) =>
+        b[1].total - a[1].total || b[1].confirmed - a[1].confirmed || a[0].localeCompare(b[0], 'ja'));
+      if (stageRows.length > 0) {
+        summaryHtml += '<ul class="divide-y divide-slate-200">';
+        stageRows.forEach(([stageName, counts]) => {
+          summaryHtml += `<li class="flex items-center justify-between gap-2 py-1.5">
+            <span class="text-xs font-bold text-slate-700 break-words">${escapeHtml(formatStageTitle(stageName))}</span>
+            <span class="text-xs text-slate-600 whitespace-nowrap"><span class="font-bold text-pink-600">${counts.total}回</span>（確定 ${counts.confirmed}回・予定 ${counts.scheduled}回）</span>
+          </li>`;
+        });
+        summaryHtml += '</ul>';
+      }
+      summary.innerHTML = summaryHtml;
+      container.appendChild(summary);
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-lg border border-slate-200';
+        empty.textContent = '該当するスケジュールはありません。';
+        container.appendChild(empty);
+        return;
+      }
+
+      const dayLabels = ['日', '月', '火', '水', '木', '金', '土'];
+      let currentMonth = null;
+      let monthList = null;
+      filtered.forEach(item => {
+        const parts = String(item.date || '').split('/');
+        const monthNum = parts.length >= 2 ? parseInt(parts[1], 10) : 0;
+        if (monthNum !== currentMonth) {
+          currentMonth = monthNum;
+          const monthCount = filtered.filter(s => parseInt(String(s.date || '').split('/')[1], 10) === monthNum).length;
+          const heading = document.createElement('h3');
+          heading.id = `annual-month-${monthNum}`;
+          heading.className = 'text-sm font-bold text-slate-700 border-b border-pink-200 pb-1';
+          heading.textContent = `${monthNum}月（${monthCount}公演）`;
+          container.appendChild(heading);
+          monthList = document.createElement('div');
+          monthList.className = 'space-y-1.5';
+          container.appendChild(monthList);
+        }
+        const dayNum = parts.length >= 3 ? parseInt(parts[2], 10) : 0;
+        const weekday = (monthNum && dayNum)
+          ? dayLabels[new Date(parseInt(year, 10), monthNum - 1, dayNum).getDay()] : '';
+        const isToday = item.date === todayString;
+        const memberCount = (item.membersArray && item.membersArray.length > 0)
+          ? item.membersArray.length
+          : (item.positionsArray || []).filter(m => m && m !== '-' && m !== '－').length;
+        const row = document.createElement('div');
+        row.id = `annual-${item.id}`;
+        row.className = `p-2 rounded-lg border shadow-sm transition cursor-pointer ${isToday ? 'bg-pink-50 border-pink-300' : 'bg-white border-slate-200 hover:border-pink-300'}`;
+        row.onclick = () => openScheduleModal(item);
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-700 whitespace-nowrap">${monthNum}/${dayNum}（${weekday}）</span>
+            <span class="text-xs font-bold text-pink-600 whitespace-nowrap">${escapeHtml(item.time || '')}</span>
+            <span class="text-xs font-bold text-slate-800 break-words flex-1">${escapeHtml(formatStageTitle(item.baseStageName || item.displayTitle))}</span>
+            <span class="text-[11px] text-slate-500 whitespace-nowrap">${memberCount > 0 ? `${memberCount}人` : '未発表'}</span>
+          </div>
+          ${(isToday || isScheduledShow(item) || item.subTitle || currentScheduleFilter === 'ALL') ? `
+          <div class="flex flex-wrap items-center gap-1 mt-1">
+            ${isToday ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-500 text-white inline-block">本日</span>' : ''}
+            ${scheduledBadgeHtml(item)}
+            ${currentScheduleFilter === 'ALL' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.theater || '')}</span>` : ''}
+            ${item.subTitle ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.subTitle)}</span>` : ''}
+          </div>` : ''}
+        `;
+        monthList.appendChild(row);
+      });
     }
 
     function createScheduleListCardElement(item, idPrefix = 'sched-') {
@@ -2474,7 +2598,7 @@
             if (targetItem) openScheduleModal(targetItem);
           } else {
             clearScheduleHighlights();
-            let targetEl = document.getElementById(`sched-${elementId}`);
+            let targetEl = document.getElementById(`sched-${elementId}`) || document.getElementById(`annual-${elementId}`);
             if (!targetEl && targetItem) {
               const fallbackMatch = SCHEDULE_DATA.find(s => s.date === targetItem.date && s.baseStageName === targetItem.baseStageName);
               if (fallbackMatch) targetEl = document.getElementById(`sched-${fallbackMatch.id}`);
