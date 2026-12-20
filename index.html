@@ -6855,10 +6855,11 @@ function renderMemberHistorySearch() {
             <div class="text-[11px] leading-relaxed text-slate-600">${g.members.map(escapeHtml).join('・')}</div>
           </div>`).join('');
         return `
-          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+          <div onclick="this.querySelector('.db-timeline-members')?.classList.toggle('hidden')"
+               class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2 ${membersHtml ? 'cursor-pointer' : ''}">
             <div class="text-sm font-bold text-slate-800 border-b border-slate-200 pb-1.5">${dbFormatDate(card.date)}</div>
             <div class="space-y-1.5">${eventsHtml}</div>
-            ${membersHtml ? `<div class="space-y-2 pt-1">${membersHtml}</div>` : ''}
+            ${membersHtml ? `<div class="db-timeline-members hidden space-y-2 pt-1">${membersHtml}</div>` : ''}
           </div>`;
       }).join('');
     }
