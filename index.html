@@ -7248,9 +7248,10 @@ function renderMemberHistorySearch() {
       let prev = null;
       return rows.map((r, i) => {
         if (r.age.totalDays !== prev) { rank = i + 1; prev = r.age.totalDays; }
+        const displayRank = r._rank || rank;
         return `
           <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
-            <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${rank}位</span>
+            <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${displayRank}位</span>
             <span class="flex-1 min-w-0">
               ${dbNameLink(r.name)}
               <span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full ml-1">${escapeHtml(DB_GROUP_NAME[r.groupId] || '')}</span>
@@ -7271,10 +7272,11 @@ function renderMemberHistorySearch() {
       let rows = (await loadDbHistory())
         .filter(h => h.birthday && h.joinDate)
         .filter(h => dbJoinAgeGroup === 'all' || h.groupId === dbJoinAgeGroup)
-        .filter(h => !query || h.name.includes(query))
         .map(h => ({ ...h, date: h.joinDate, age: dbAgeText(h.birthday, h.joinDate) }))
         .sort((a, b) => a.age.totalDays - b.age.totalDays);
-      listEl.innerHTML = dbRankingHtml(rows, '加入');
+      { let rank = 0; let prev = null;
+        rows.forEach((r, i) => { if (r.age.totalDays !== prev) { rank = i + 1; prev = r.age.totalDays; } r._rank = rank; }); }
+      listEl.innerHTML = dbRankingHtml(rows.filter(r => !query || r.name.includes(query)), '加入');
     }
 
     async function renderDbOldest() {
@@ -7287,13 +7289,14 @@ function renderMemberHistorySearch() {
       let rows = (await loadDbHistory())
         .filter(h => h.birthday && (h.current || h.endDate))
         .filter(h => dbOldestGroup === 'all' || h.groupId === dbOldestGroup)
-        .filter(h => !query || h.name.includes(query))
         .map(h => {
           const date = h.current ? today : h.endDate;
           return { ...h, date, age: dbAgeText(h.birthday, date) };
         })
         .sort((a, b) => b.age.totalDays - a.age.totalDays);
-      listEl.innerHTML = dbRankingHtml(rows, '在籍最終日');
+      { let rank = 0; let prev = null;
+        rows.forEach((r, i) => { if (r.age.totalDays !== prev) { rank = i + 1; prev = r.age.totalDays; } r._rank = rank; }); }
+      listEl.innerHTML = dbRankingHtml(rows.filter(r => !query || r.name.includes(query)), '在籍最終日');
     }
 
     function setDbTenureGroup(g) { dbTenureGroup = g; renderDbTenure(); }
@@ -7308,7 +7311,6 @@ function renderMemberHistorySearch() {
       let rows = (await loadDbHistory())
         .filter(h => h.joinDate && (h.current || h.endDate))
         .filter(h => dbTenureGroup === 'all' || h.groupId === dbTenureGroup)
-        .filter(h => !query || h.name.includes(query))
         .map(h => {
           const date = h.current ? today : h.endDate;
           const days = dbDaysBetween(h.joinDate, h.current ? '' : h.endDate);
@@ -7317,13 +7319,14 @@ function renderMemberHistorySearch() {
         .sort((a, b) => b.days - a.days);
       let rank = 0;
       let prev = null;
-      listEl.innerHTML = rows.map((r, i) => {
-        if (r.days !== prev) { rank = i + 1; prev = r.days; }
+      rows.forEach((r, i) => { if (r.days !== prev) { rank = i + 1; prev = r.days; } r._rank = rank; });
+      listEl.innerHTML = rows.filter(r => !query || r.name.includes(query)).map((r) => {
+        const rank = r._rank;
         const years = Math.floor(r.days / 365.25);
         const months = Math.floor((r.days - years * 365.25) / 30.44);
         return `
           <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
-            <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${rank}位</span>
+            <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${displayRank}位</span>
             <span class="flex-1 min-w-0">
               ${dbNameLink(r.name)}
               <span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full ml-1">${escapeHtml(DB_GROUP_NAME[r.groupId] || '')}</span>
@@ -7375,7 +7378,6 @@ function renderMemberHistorySearch() {
       if (dbSenbatsuMode === 'firstAge' || dbSenbatsuMode === 'firstDays') {
         let rows = (await loadDbHistory())
           .filter(h => h.groupId === dbSenbatsuGroup && h.firstSenbatsuDate && h.birthday)
-          .filter(h => !query || h.name.includes(query))
           .map(h => ({
             ...h,
             date: h.firstSenbatsuDate,
@@ -7384,12 +7386,15 @@ function renderMemberHistorySearch() {
           }));
         if (dbSenbatsuMode === 'firstAge') {
           rows.sort((a, b) => a.age.totalDays - b.age.totalDays);
-          listEl.innerHTML = dbRankingHtml(rows, '初選抜');
+          let rank = 0; let prev = null;
+          rows.forEach((r, i) => { if (r.age.totalDays !== prev) { rank = i + 1; prev = r.age.totalDays; } r._rank = rank; });
+          listEl.innerHTML = dbRankingHtml(rows.filter(r => !query || r.name.includes(query)), '初選抜');
         } else {
           rows = rows.filter(r => r.days !== null).sort((a, b) => a.days - b.days);
           let rank = 0; let prev = null;
-          listEl.innerHTML = rows.map((r, i) => {
-            if (r.days !== prev) { rank = i + 1; prev = r.days; }
+          rows.forEach((r, i) => { if (r.days !== prev) { rank = i + 1; prev = r.days; } r._rank = rank; });
+          listEl.innerHTML = rows.filter(r => !query || r.name.includes(query)).map((r) => {
+            const rank = r._rank;
             return `
               <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
                 <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${rank}位</span>
@@ -7488,12 +7493,12 @@ function renderMemberHistorySearch() {
       const history = await loadDbHistory();
       const currentNames = new Set(history.filter(h => h.current).map(h => h.name));
       const key = dbSenbatsuMode === 'streak' ? 'streak' : 'count';
-      let rows = data.members
-        .filter(m => !query || m.name.includes(query))
+      let rows = [...data.members]
         .sort((a, b) => b[key] - a[key] || b.count - a.count);
       let rank = 0; let prev = null;
-      listEl.innerHTML = rows.map((r, i) => {
-        if (r[key] !== prev) { rank = i + 1; prev = r[key]; }
+      rows.forEach((r, i) => { if (r[key] !== prev) { rank = i + 1; prev = r[key]; } r._rank = rank; });
+      listEl.innerHTML = rows.filter(r => !query || r.name.includes(query)).map((r) => {
+        const rank = r._rank;
         return `
           <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
             <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${rank}位</span>
@@ -7531,14 +7536,15 @@ function renderMemberHistorySearch() {
       const query = (document.getElementById('dbGraduationSearch')?.value || '').trim();
       let rows = (await loadDbHistory())
         .filter(h => h.graduationAnnounceDate)
-        .filter(h => dbGraduationGroup === 'all' || h.groupId === dbGraduationGroup)
-        .filter(h => !query || h.name.includes(query));
+        .filter(h => dbGraduationGroup === 'all' || h.groupId === dbGraduationGroup);
 
       if (dbGraduationMode === 'age') {
         rows = rows.filter(h => h.birthday)
           .map(h => ({ ...h, date: h.graduationAnnounceDate, age: dbAgeText(h.birthday, h.graduationAnnounceDate) }))
           .sort((a, b) => b.age.totalDays - a.age.totalDays);
-        listEl.innerHTML = dbRankingHtml(rows, '卒業発表');
+        { let rank = 0; let prev = null;
+          rows.forEach((r, i) => { if (r.age.totalDays !== prev) { rank = i + 1; prev = r.age.totalDays; } r._rank = rank; }); }
+        listEl.innerHTML = dbRankingHtml(rows.filter(r => !query || r.name.includes(query)), '卒業発表');
         return;
       }
       if (dbGraduationMode === 'days') {
@@ -7546,8 +7552,9 @@ function renderMemberHistorySearch() {
           .map(h => ({ ...h, days: dbDaysBetween(h.graduationAnnounceDate, h.endDate) - 1 }))
           .sort((a, b) => b.days - a.days);
         let rank = 0; let prev = null;
-        listEl.innerHTML = rows.map((r, i) => {
-          if (r.days !== prev) { rank = i + 1; prev = r.days; }
+        rows.forEach((r, i) => { if (r.days !== prev) { rank = i + 1; prev = r.days; } r._rank = rank; });
+        listEl.innerHTML = rows.filter(r => !query || r.name.includes(query)).map((r) => {
+          const rank = r._rank;
           return `
             <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
               <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${rank}位</span>
@@ -7562,7 +7569,7 @@ function renderMemberHistorySearch() {
         return;
       }
       rows.sort((a, b) => b.graduationAnnounceDate.localeCompare(a.graduationAnnounceDate));
-      listEl.innerHTML = rows.map(r => `
+      listEl.innerHTML = rows.filter(r => !query || r.name.includes(query)).map(r => `
         <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
           <span class="font-bold text-pink-600 w-24 shrink-0 whitespace-nowrap tabular-nums">${dbFormatDate(r.graduationAnnounceDate)}</span>
           <span class="flex-1 min-w-0">
