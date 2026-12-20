@@ -238,26 +238,26 @@
             <h2 class="text-base font-bold text-slate-700 flex items-center gap-2">
               <i class="fa-regular fa-calendar-days text-pink-500"></i> スケジュール
             </h2>
-            <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-              <div class="bg-slate-100 p-0.5 rounded-lg border border-slate-200 flex text-[10px]">
-                <button id="viewListBtn" onclick="toggleCalendarView('list')" class="px-2.5 py-1 rounded-md font-bold transition bg-white text-pink-600 shadow-sm">
-                  <i class="fa-solid fa-list mr-1"></i> リスト
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end">
+              <div class="bg-slate-100 p-0.5 rounded-lg border border-slate-200 flex text-[10px] shrink-0">
+                <button id="viewListBtn" onclick="toggleCalendarView('list')" class="px-1.5 sm:px-2.5 py-1 rounded-md font-bold transition whitespace-nowrap bg-white text-pink-600 shadow-sm">
+                  <i class="fa-solid fa-list hidden sm:inline-block sm:mr-1"></i>リスト
                 </button>
-                <button id="viewGridBtn" onclick="toggleCalendarView('grid')" class="px-2.5 py-1 rounded-md font-bold transition text-slate-600 hover:text-pink-600">
-                  <i class="fa-solid fa-table-cells mr-1"></i> 月間
+                <button id="viewGridBtn" onclick="toggleCalendarView('grid')" class="px-1.5 sm:px-2.5 py-1 rounded-md font-bold transition whitespace-nowrap text-slate-600 hover:text-pink-600">
+                  <i class="fa-solid fa-table-cells hidden sm:inline-block sm:mr-1"></i>月間
                 </button>
-                <button id="viewAnnualBtn" onclick="toggleCalendarView('annual')" class="px-2.5 py-1 rounded-md font-bold transition text-slate-600 hover:text-pink-600">
-                  <i class="fa-regular fa-calendar mr-1"></i> 年間
+                <button id="viewAnnualBtn" onclick="toggleCalendarView('annual')" class="px-1.5 sm:px-2.5 py-1 rounded-md font-bold transition whitespace-nowrap text-slate-600 hover:text-pink-600">
+                  <i class="fa-regular fa-calendar hidden sm:inline-block sm:mr-1"></i>年間
                 </button>
-                <button id="viewPerfBtn" onclick="toggleCalendarView('perf')" class="px-2.5 py-1 rounded-md font-bold transition text-slate-600 hover:text-pink-600">
-                  <i class="fa-solid fa-clipboard-user mr-1"></i> 出演表
+                <button id="viewPerfBtn" onclick="toggleCalendarView('perf')" class="px-1.5 sm:px-2.5 py-1 rounded-md font-bold transition whitespace-nowrap text-slate-600 hover:text-pink-600">
+                  <i class="fa-solid fa-clipboard-user hidden sm:inline-block sm:mr-1"></i>出演表
                 </button>
               </div>
-              <div class="flex items-center gap-1 bg-slate-50 p-1 rounded-lg border border-slate-200">
-                <button id="monthPrevBtn" onclick="changeMonth(-1)" class="p-1.5 text-slate-400 hover:text-pink-600 rounded hover:bg-slate-200"><i class="fa-solid fa-chevron-left"></i></button>
-                <select id="yearSelect" onchange="onDateChange()" class="bg-transparent text-slate-700 text-sm font-bold px-1 py-1 focus:outline-none cursor-pointer"></select>
-                <select id="monthSelect" onchange="onDateChange()" class="bg-transparent text-slate-700 text-sm font-bold px-1 py-1 focus:outline-none cursor-pointer"></select>
-                <button id="monthNextBtn" onclick="changeMonth(1)" class="p-1.5 text-slate-400 hover:text-pink-600 rounded hover:bg-slate-200"><i class="fa-solid fa-chevron-right"></i></button>
+              <div class="flex items-center gap-0.5 sm:gap-1 bg-slate-50 p-1 rounded-lg border border-slate-200 shrink-0">
+                <button id="monthPrevBtn" onclick="changeMonth(-1)" class="p-1 sm:p-1.5 text-slate-400 hover:text-pink-600 rounded hover:bg-slate-200"><i class="fa-solid fa-chevron-left"></i></button>
+                <select id="yearSelect" onchange="onDateChange()" class="bg-transparent text-slate-700 text-xs sm:text-sm font-bold px-0 sm:px-1 py-1 focus:outline-none cursor-pointer"></select>
+                <select id="monthSelect" onchange="onDateChange()" class="bg-transparent text-slate-700 text-xs sm:text-sm font-bold px-0 sm:px-1 py-1 focus:outline-none cursor-pointer"></select>
+                <button id="monthNextBtn" onclick="changeMonth(1)" class="p-1 sm:p-1.5 text-slate-400 hover:text-pink-600 rounded hover:bg-slate-200"><i class="fa-solid fa-chevron-right"></i></button>
               </div>
             </div>
           </div>
@@ -1953,8 +1953,8 @@
       const annualContainer = document.getElementById('calendarAnnual');
       const perfContainer = document.getElementById('calendarPerfTable');
 
-      const activeClass = "px-2.5 py-1 rounded-md font-bold transition bg-white text-pink-600 shadow-sm";
-      const inactiveClass = "px-2.5 py-1 rounded-md font-bold transition text-slate-600 hover:text-pink-600";
+      const activeClass = "px-1.5 sm:px-2.5 py-1 rounded-md font-bold transition whitespace-nowrap bg-white text-pink-600 shadow-sm";
+      const inactiveClass = "px-1.5 sm:px-2.5 py-1 rounded-md font-bold transition whitespace-nowrap text-slate-600 hover:text-pink-600";
 
       listBtn.className = mode === 'list' ? activeClass : inactiveClass;
       gridBtn.className = mode === 'grid' ? activeClass : inactiveClass;
@@ -2099,13 +2099,11 @@
         `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
 
       const totalCount = filtered.length;
-      const scheduledCount = filtered.filter(item => isScheduledShow(item)).length;
-      const confirmedCount = totalCount - scheduledCount;
       const theaterLabel = currentScheduleFilter === 'ALL' ? '全劇場' : `${currentScheduleFilter}劇場`;
 
       const summary = document.createElement('div');
       summary.className = 'bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2';
-      let summaryHtml = `<div class="text-xs font-bold text-slate-700">${escapeHtml(year)}年 ${escapeHtml(theaterLabel)} 年間（総公演回数 ${totalCount}回・確定 ${confirmedCount}回・予定 ${scheduledCount}回）</div>`;
+      let summaryHtml = `<div class="text-xs font-bold text-slate-700">${escapeHtml(year)}年 ${escapeHtml(theaterLabel)} 年間（総公演回数 ${totalCount}回）</div>`;
 
       const stageCounts = new Map();
       filtered.forEach(item => {
@@ -2122,7 +2120,7 @@
         stageRows.forEach(([stageName, counts]) => {
           summaryHtml += `<li class="flex items-center justify-between gap-2 py-1.5">
             <span class="text-xs font-bold text-slate-700 break-words">${escapeHtml(formatStageTitle(stageName))}</span>
-            <span class="text-xs text-slate-600 whitespace-nowrap"><span class="font-bold text-pink-600">${counts.total}回</span>（確定 ${counts.confirmed}回・予定 ${counts.scheduled}回）</span>
+            <span class="text-xs text-slate-600 whitespace-nowrap tabular-nums"><span class="inline-block w-[3ch] text-right font-bold text-pink-600">${counts.total}</span>回</span>
           </li>`;
         });
         summaryHtml += '</ul>';
@@ -2181,6 +2179,7 @@
             ${currentScheduleFilter === 'ALL' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.theater || '')}</span>` : ''}
             ${item.subTitle ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.subTitle)}</span>` : ''}
           </div>` : ''}
+          <div class="text-[11px] text-slate-600 leading-relaxed mt-1 break-words">${(item.membersArray && item.membersArray.length > 0) ? item.membersArray.map(m => escapeHtml(m)).join('・') : '出演メンバー未発表'}</div>
         `;
         monthList.appendChild(row);
       });
