@@ -7429,7 +7429,7 @@ function renderMemberHistorySearch() {
         const releaseMonth = (current?.releaseDate || '').slice(0, 7);
         const teamOrder = ['チームA', 'チームK', 'チームB', 'チーム4', 'チーム8',
           'チームS', 'チームKII', 'チームE', 'チームN', 'チームM', 'チームBII',
-          'チームH', 'チームKIV', 'チームTII'];
+          'チームH', 'チームKIV', 'チームTII', 'チームNIII', 'チームG'];
         const releaseDate = current?.releaseDate || '';
         const historyMap = new Map(history.filter(h => h.groupId === dbSenbatsuGroup).map(h => [h.name, h]));
         const clampedDate = (name) => {
