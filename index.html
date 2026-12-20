@@ -681,6 +681,7 @@
                 <option value="default">デフォルト順</option>
                 <option value="kana">五十音順</option>
                 <option value="birthday">誕生日順</option>
+                <option value="schoolyear">学年別順</option>
                 <option value="nearestBirthday">誕生日が近い順</option>
                 <option value="age">年齢順</option>
                 <option value="days">在籍日数順</option>
@@ -696,18 +697,6 @@
             <div id="dbTimelineSummary"></div>
             <div id="dbTimelineYearTabs" class="flex flex-wrap gap-1.5"></div>
             <div id="dbTimelineList" class="space-y-3"></div>
-          </div>
-
-          <!-- 誕生日 -->
-          <div id="dbView-birthday" class="hidden space-y-4">
-            <div id="dbBirthdayGroupPills" class="flex flex-wrap gap-1.5"></div>
-            <div id="dbBirthdayList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-          </div>
-
-          <!-- 学年別 -->
-          <div id="dbView-schoolyear" class="hidden space-y-4">
-            <div id="dbSchoolYearGroupPills" class="flex flex-wrap gap-1.5"></div>
-            <div id="dbSchoolYearList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
 
           <!-- 加入時年齢 -->
@@ -1024,11 +1013,7 @@
       <button onclick="setDbCollectionView('timeline')" id="navcol-timeline" class="flex-1 py-3 text-center text-xs font-semibold text-slate-400 transition">
         <i class="fa-solid fa-chart-area text-base block mb-0.5"></i> 人数遷移
       </button>
-      <button onclick="setDbCollectionView('birthday')" id="navcol-birthday" class="flex-1 py-3 text-center text-xs font-semibold text-slate-400 transition">
-        <i class="fa-solid fa-cake-candles text-base block mb-0.5"></i> 誕生日
       </button>
-      <button onclick="setDbCollectionView('schoolyear')" id="navcol-schoolyear" class="flex-1 py-3 text-center text-xs font-semibold text-slate-400 transition">
-        <i class="fa-solid fa-graduation-cap text-base block mb-0.5"></i> 学年別
       </button>
       <button onclick="setDbCollectionView('joinage')" id="navcol-joinage" class="flex-1 py-3 text-center text-xs font-semibold text-slate-400 transition">
         <i class="fa-solid fa-seedling text-base block mb-0.5"></i> 加入時
@@ -6803,6 +6788,57 @@ function renderMemberHistorySearch() {
       const countEl = document.getElementById('dbMemberCount');
       if (countEl) countEl.textContent = `${members.length}人`;
 
+      if (sort === 'birthday' || sort === 'schoolyear') {
+        listEl.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+        const withBirthday = members.filter(m => m.birthday);
+        if (sort === 'birthday') {
+          const byMonth = Array.from({ length: 12 }, () => []);
+          withBirthday.forEach(m => byMonth[Number(m.birthday.slice(5, 7)) - 1].push(m));
+          listEl.innerHTML = byMonth.map((list, i) => {
+            list.sort((a, b) => a.birthday.slice(8).localeCompare(b.birthday.slice(8)) ||
+              a.birthday.localeCompare(b.birthday));
+            const rows = list.map(m => `
+              <div class="flex gap-2 text-xs border-b border-slate-100 pb-1">
+                <span class="font-bold text-pink-600 w-16 shrink-0 text-right tabular-nums">${Number(m.birthday.slice(8))}日</span>
+                <span class="flex-1">${dbNameLink(m.name)} <span class="text-slate-400">(${m.birthday.slice(2, 4)})</span></span>
+                ${dbMemberGroup === 'all' ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full shrink-0">${escapeHtml(DB_GROUP_NAME[m.groupId])}</span>` : ''}
+              </div>`).join('');
+            return `
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
+                <div class="text-sm font-bold text-slate-800 border-b border-slate-200 pb-1.5">${i + 1}月 <span class="text-xs text-slate-400 font-semibold">${list.length}人</span></div>
+                ${rows || '<p class="text-xs text-slate-400">いません</p>'}
+              </div>`;
+          }).join('');
+        } else {
+          const rowsMap = new Map();
+          withBirthday.forEach(m => {
+            const { birthFY, label, age } = dbSchoolYearLabel(m.birthday);
+            if (!rowsMap.has(birthFY)) rowsMap.set(birthFY, { birthFY, label, age, members: [] });
+            rowsMap.get(birthFY).members.push(m);
+          });
+          const rows = Array.from(rowsMap.values()).sort((a, b) => a.birthFY - b.birthFY);
+          listEl.innerHTML = rows.map(row => {
+            const list = row.members.sort((a, b) => a.birthday.localeCompare(b.birthday));
+            const items = list.map(m => `
+              <div class="flex gap-2 text-xs border-b border-slate-100 pb-1">
+                <span class="font-bold text-pink-600 w-16 shrink-0 whitespace-nowrap tabular-nums flex"><span class="w-8 text-right">${Number(m.birthday.slice(5, 7))}月</span><span class="w-8 text-right">${Number(m.birthday.slice(8))}日</span></span>
+                <span class="flex-1">${dbNameLink(m.name)}</span>
+                ${dbMemberGroup === 'all' ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full shrink-0">${escapeHtml(DB_GROUP_NAME[m.groupId])}</span>` : ''}
+              </div>`).join('');
+            return `
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
+                <div class="text-sm font-bold text-slate-800 border-b border-slate-200 pb-1.5">
+                  ${row.label}
+                  <span class="text-xs text-slate-400 font-semibold">${row.birthFY}/04 - ${row.birthFY + 1}/03生 ・ ${row.age}歳 ・ ${list.length}人</span>
+                </div>
+                ${items}
+              </div>`;
+          }).join('');
+        }
+        return;
+      }
+      listEl.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2';
+
       listEl.innerHTML = members.map(m => {
         let sub = m.kana || '';
         if (sort === 'birthday' || sort === 'age') {
@@ -7030,8 +7066,6 @@ function renderMemberHistorySearch() {
     const DB_COLLECTION_VIEWS = [
       { id: 'members', label: 'メンバーの一覧' },
       { id: 'timeline', label: '人数遷移' },
-      { id: 'birthday', label: '誕生日' },
-      { id: 'schoolyear', label: '学年別' },
       { id: 'joinage', label: '加入時年齢' },
       { id: 'tenure', label: '在籍日数' },
       { id: 'oldest', label: '歴代最年長在籍' },
@@ -7073,8 +7107,6 @@ function renderMemberHistorySearch() {
       document.getElementById('navNormal')?.classList.add('hidden');
       if (view === 'members') renderDbMembersTab();
       if (view === 'timeline') renderDbTimelineTab();
-      if (view === 'birthday') renderDbBirthday();
-      if (view === 'schoolyear') renderDbSchoolYear();
       if (view === 'joinage') renderDbJoinAge();
       if (view === 'tenure') renderDbTenure();
       if (view === 'oldest') renderDbOldest();
