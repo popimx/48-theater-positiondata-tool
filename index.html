@@ -7392,7 +7392,10 @@ function renderMemberHistorySearch() {
             ${singles.map(s => `<option value="${escapeHtml(s.no)}" ${s.no === dbSenbatsuSingle ? 'selected' : ''}>${escapeHtml(s.no)}th ${escapeHtml(s.title)}</option>`).join('')}
           </select>
           <p class="text-xs text-slate-500 font-semibold">${escapeHtml(current?.no || '')}th「${escapeHtml(current?.title || '')}」選抜 ${members.length}人</p>
-          <p class="text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">${members.map(m => dbNameLink(m.name)).join('・')}</p>`;
+          <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
+            <p class="text-sm font-bold text-slate-800 mb-1">【選抜メンバー】</p>
+            <p class="text-sm text-slate-600 leading-relaxed">${members.map(m => dbNameLink(m.name)).join(' ・ ')}</p>
+          </div>`;
         return;
       }
       if (!dbSenbatsuCache) dbSenbatsuCache = await dbFetchJson('senbatsu.json');
