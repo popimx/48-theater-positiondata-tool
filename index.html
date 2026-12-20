@@ -6961,7 +6961,7 @@ function renderMemberHistorySearch() {
         })
       }));
 
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       const currentCount = timeline
         .filter(c => c.date <= todayStr)
         .reduce((sum, c) => sum + c.events.reduce((s, e) => s + Number(e.delta || 0), 0), 0);
@@ -7285,7 +7285,7 @@ function renderMemberHistorySearch() {
       const listEl = document.getElementById('dbOldestList');
       if (!listEl) return;
       const query = (document.getElementById('dbOldestSearch')?.value || '').trim();
-      const today = new Date().toISOString().slice(0, 10);
+      const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       let rows = (await loadDbHistory())
         .filter(h => h.birthday && (h.current || h.endDate))
         .filter(h => dbOldestGroup === 'all' || h.groupId === dbOldestGroup)
@@ -7307,7 +7307,7 @@ function renderMemberHistorySearch() {
       const listEl = document.getElementById('dbTenureList');
       if (!listEl) return;
       const query = (document.getElementById('dbTenureSearch')?.value || '').trim();
-      const today = new Date().toISOString().slice(0, 10);
+      const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       let rows = (await loadDbHistory())
         .filter(h => h.joinDate && (h.current || h.endDate))
         .filter(h => dbTenureGroup === 'all' || h.groupId === dbTenureGroup)
