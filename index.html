@@ -7326,7 +7326,7 @@ function renderMemberHistorySearch() {
         const months = Math.floor((r.days - years * 365.25) / 30.44);
         return `
           <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
-            <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${displayRank}位</span>
+            <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${rank}位</span>
             <span class="flex-1 min-w-0">
               ${dbNameLink(r.name)}
               <span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full ml-1">${escapeHtml(DB_GROUP_NAME[r.groupId] || '')}</span>
