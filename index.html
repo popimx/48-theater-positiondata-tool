@@ -6801,25 +6801,37 @@ function renderMemberHistorySearch() {
       if (countEl) countEl.textContent = `${members.length}人`;
 
       if (sort === 'birthday' || sort === 'schoolyear') {
-        listEl.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+        listEl.className = 'space-y-4';
         const withBirthday = members.filter(m => m.birthday);
+        const cardHtml = (m) => {
+          const badgeCls = m.status === 'graduated'
+            ? 'bg-slate-200 text-slate-500'
+            : 'bg-pink-100 text-pink-700';
+          const sub = sort === 'birthday'
+            ? `${Number(m.birthday.slice(8))}日 (${m.birthday.slice(2, 4)})`
+            : `${Number(m.birthday.slice(5, 7))}月${Number(m.birthday.slice(8))}日`;
+          return `
+            <button type="button" onclick="openMemberDetail('${escapeHtml(m.name)}')"
+                    class="text-left bg-slate-50 hover:bg-pink-50 border border-slate-200 hover:border-pink-300 rounded-lg px-3 py-2.5 transition">
+              <span class="flex items-center justify-between gap-1.5">
+                <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(m.name)}</span>
+                <span class="${badgeCls} text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">${escapeHtml(dbMemberLabel(m))}</span>
+              </span>
+              <span class="block text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(sub)}</span>
+            </button>`;
+        };
+        const groupHtml = (heading, list) => `
+          <div class="space-y-2">
+            <div class="text-sm font-bold text-slate-800 border-b border-slate-200 pb-1.5">${heading}</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${list.map(cardHtml).join('') || '<p class="text-xs text-slate-400 col-span-full text-center py-4">いません</p>'}</div>
+          </div>`;
         if (sort === 'birthday') {
           const byMonth = Array.from({ length: 12 }, () => []);
           withBirthday.forEach(m => byMonth[Number(m.birthday.slice(5, 7)) - 1].push(m));
           listEl.innerHTML = byMonth.map((list, i) => {
             list.sort((a, b) => a.birthday.slice(8).localeCompare(b.birthday.slice(8)) ||
               a.birthday.localeCompare(b.birthday));
-            const rows = list.map(m => `
-              <div class="flex gap-2 text-xs border-b border-slate-100 pb-1">
-                <span class="font-bold text-pink-600 w-16 shrink-0 text-right tabular-nums">${Number(m.birthday.slice(8))}日</span>
-                <span class="flex-1">${dbNameLink(m.name)} <span class="text-slate-400">(${m.birthday.slice(2, 4)})</span></span>
-                ${dbMemberGroup === 'all' ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full shrink-0">${escapeHtml(DB_GROUP_NAME[m.groupId])}</span>` : ''}
-              </div>`).join('');
-            return `
-              <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
-                <div class="text-sm font-bold text-slate-800 border-b border-slate-200 pb-1.5">${i + 1}月 <span class="text-xs text-slate-400 font-semibold">${list.length}人</span></div>
-                ${rows || '<p class="text-xs text-slate-400">いません</p>'}
-              </div>`;
+            return groupHtml(`${i + 1}月 <span class="text-xs text-slate-400 font-semibold">${list.length}人</span>`, list);
           }).join('');
         } else {
           const rowsMap = new Map();
@@ -6831,20 +6843,7 @@ function renderMemberHistorySearch() {
           const rows = Array.from(rowsMap.values()).sort((a, b) => a.birthFY - b.birthFY);
           listEl.innerHTML = rows.map(row => {
             const list = row.members.sort((a, b) => a.birthday.localeCompare(b.birthday));
-            const items = list.map(m => `
-              <div class="flex gap-2 text-xs border-b border-slate-100 pb-1">
-                <span class="font-bold text-pink-600 w-16 shrink-0 whitespace-nowrap tabular-nums flex"><span class="w-8 text-right">${Number(m.birthday.slice(5, 7))}月</span><span class="w-8 text-right">${Number(m.birthday.slice(8))}日</span></span>
-                <span class="flex-1">${dbNameLink(m.name)}</span>
-                ${dbMemberGroup === 'all' ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full shrink-0">${escapeHtml(DB_GROUP_NAME[m.groupId])}</span>` : ''}
-              </div>`).join('');
-            return `
-              <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
-                <div class="text-sm font-bold text-slate-800 border-b border-slate-200 pb-1.5">
-                  ${row.label}
-                  <span class="text-xs text-slate-400 font-semibold">${row.birthFY}/04 - ${row.birthFY + 1}/03生 ・ ${row.age}歳 ・ ${list.length}人</span>
-                </div>
-                ${items}
-              </div>`;
+            return groupHtml(`${row.label} <span class="text-xs text-slate-400 font-semibold">${row.birthFY}/04 - ${row.birthFY + 1}/03生 ・ ${row.age}歳 ・ ${list.length}人</span>`, list);
           }).join('');
         }
         return;
