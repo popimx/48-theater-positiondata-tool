@@ -742,6 +742,29 @@
             </div>
             <div id="dbOldestList" class="space-y-1.5"></div>
           </div>
+          <!-- 選抜 -->
+          <div id="dbView-senbatsu" class="hidden space-y-4">
+            <div id="dbSenbatsuGroupPills" class="flex flex-wrap gap-1.5"></div>
+            <div id="dbSenbatsuModePills" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-3 focus-within:ring-2 focus-within:ring-pink-300">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs"></i>
+              <input type="text" id="dbSenbatsuSearch" oninput="renderDbSenbatsu()" placeholder="名前で検索"
+                     class="w-full bg-transparent text-sm py-2 px-2 focus:outline-none">
+            </div>
+            <div id="dbSenbatsuList" class="space-y-1.5"></div>
+          </div>
+
+          <!-- 卒業 -->
+          <div id="dbView-graduation" class="hidden space-y-4">
+            <div id="dbGraduationGroupPills" class="flex flex-wrap gap-1.5"></div>
+            <div id="dbGraduationModePills" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-3 focus-within:ring-2 focus-within:ring-pink-300">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs"></i>
+              <input type="text" id="dbGraduationSearch" oninput="renderDbGraduation()" placeholder="名前で検索"
+                     class="w-full bg-transparent text-sm py-2 px-2 focus:outline-none">
+            </div>
+            <div id="dbGraduationList" class="space-y-1.5"></div>
+          </div>
         </div>
       </section>
     </div>
@@ -1015,6 +1038,12 @@
       </button>
       <button onclick="setDbCollectionView('oldest')" id="navcol-oldest" class="flex-1 py-3 text-center text-xs font-semibold text-slate-400 transition">
         <i class="fa-solid fa-crown text-base block mb-0.5"></i> 最年長
+      </button>
+      <button onclick="setDbCollectionView('senbatsu')" id="navcol-senbatsu" class="flex-1 py-3 text-center text-xs font-semibold text-slate-400 transition">
+        <i class="fa-solid fa-star text-base block mb-0.5"></i> 選抜
+      </button>
+      <button onclick="setDbCollectionView('graduation')" id="navcol-graduation" class="flex-1 py-3 text-center text-xs font-semibold text-slate-400 transition">
+        <i class="fa-solid fa-door-open text-base block mb-0.5"></i> 卒業
       </button>
     </div>
     <div id="navMemberSearching"  class="hidden max-w-4xl mx-auto flex justify-around">
@@ -2158,7 +2187,7 @@
       if (tabName === 'stats') renderStatsTab();
       if (tabName === 'milestones') renderMilestoneTabList();
       if (tabName === 'birthdays') renderBirthdayTabList();
-      if (['members','timeline','birthday','schoolyear','joinage','tenure','oldest'].includes(tabName)) {
+      if (['members','timeline','birthday','schoolyear','joinage','tenure','oldest','senbatsu','graduation'].includes(tabName)) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
         document.getElementById('tab-collection')?.classList.remove('hidden');
         setDbCollectionView(tabName);
@@ -6990,6 +7019,11 @@ function renderMemberHistorySearch() {
     /* =========================
        データ集（メンバーの一覧・人数遷移・誕生日・学年別・加入時年齢・歴代最年長在籍）
     ========================= */
+
+    if (typeof DB_GENERATION_ORDER !== 'undefined') {
+      DB_GENERATION_ORDER['NGT48'] = ['ドラフト2期生', '1期生', 'ドラフト3期生', '2期生', '3期生', '4期生', '5期生', '6期生'];
+      DB_GENERATION_ORDER['STU48'] = ['1期生', 'ドラフト3期生', '2期生', '2.5期生', '3期生', '4期生'];
+    }
     const DB_COLLECTION_VIEWS = [
       { id: 'members', label: 'メンバーの一覧' },
       { id: 'timeline', label: '人数遷移' },
@@ -6997,7 +7031,9 @@ function renderMemberHistorySearch() {
       { id: 'schoolyear', label: '学年別' },
       { id: 'joinage', label: '加入時年齢' },
       { id: 'tenure', label: '在籍日数' },
-      { id: 'oldest', label: '歴代最年長在籍' }
+      { id: 'oldest', label: '歴代最年長在籍' },
+      { id: 'senbatsu', label: '選抜' },
+      { id: 'graduation', label: '卒業' }
     ];
     let dbCollectionView = 'members';
     let dbBirthdayGroup = 'all';
@@ -7039,6 +7075,8 @@ function renderMemberHistorySearch() {
       if (view === 'joinage') renderDbJoinAge();
       if (view === 'tenure') renderDbTenure();
       if (view === 'oldest') renderDbOldest();
+      if (view === 'senbatsu') renderDbSenbatsu();
+      if (view === 'graduation') renderDbGraduation();
     }
 
     async function loadDbHistory() {
@@ -7251,6 +7289,161 @@ function renderMemberHistorySearch() {
             </span>
           </div>`;
       }).join('') || '<p class="text-xs text-slate-400 text-center py-6">該当するメンバーがいません</p>';
+    }
+
+    /* 選抜（選抜回数・連続選抜・初選抜） */
+    let dbSenbatsuGroup = 'akb48';
+    let dbSenbatsuMode = 'count';
+    let dbSenbatsuCache = null;
+    const DB_SENBATSU_MODES = [
+      { id: 'count', label: '選抜回数' },
+      { id: 'streak', label: '連続選抜回数' },
+      { id: 'firstAge', label: '初選抜年齢' },
+      { id: 'firstDays', label: '初選抜までの日数' }
+    ];
+    function setDbSenbatsuGroup(g) { dbSenbatsuGroup = g; renderDbSenbatsu(); }
+    function setDbSenbatsuMode(m) { dbSenbatsuMode = m; renderDbSenbatsu(); }
+
+    async function renderDbSenbatsu() {
+      const groupPills = document.getElementById('dbSenbatsuGroupPills');
+      if (groupPills) {
+        groupPills.innerHTML = DB_GROUPS.map(g =>
+          dbPillHtml(g.name, dbSenbatsuGroup === g.id, `setDbSenbatsuGroup('${g.id}')`)).join('');
+      }
+      const modePills = document.getElementById('dbSenbatsuModePills');
+      if (modePills) {
+        modePills.innerHTML = DB_SENBATSU_MODES.map(m =>
+          dbPillHtml(m.label, dbSenbatsuMode === m.id, `setDbSenbatsuMode('${m.id}')`)).join('');
+      }
+      const listEl = document.getElementById('dbSenbatsuList');
+      if (!listEl) return;
+      const query = (document.getElementById('dbSenbatsuSearch')?.value || '').trim();
+
+      if (dbSenbatsuMode === 'firstAge' || dbSenbatsuMode === 'firstDays') {
+        let rows = (await loadDbHistory())
+          .filter(h => h.groupId === dbSenbatsuGroup && h.firstSenbatsuDate && h.birthday)
+          .filter(h => !query || h.name.includes(query))
+          .map(h => ({
+            ...h,
+            date: h.firstSenbatsuDate,
+            age: dbAgeText(h.birthday, h.firstSenbatsuDate),
+            days: h.joinDate ? dbDaysBetween(h.joinDate, h.firstSenbatsuDate) - 1 : null
+          }));
+        if (dbSenbatsuMode === 'firstAge') {
+          rows.sort((a, b) => a.age.totalDays - b.age.totalDays);
+          listEl.innerHTML = dbRankingHtml(rows, '初選抜');
+        } else {
+          rows = rows.filter(r => r.days !== null).sort((a, b) => a.days - b.days);
+          let rank = 0; let prev = null;
+          listEl.innerHTML = rows.map((r, i) => {
+            if (r.days !== prev) { rank = i + 1; prev = r.days; }
+            return `
+              <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
+                <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${rank}位</span>
+                <span class="flex-1 min-w-0">
+                  ${dbNameLink(r.name)}
+                  ${r.current ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full ml-1">現役</span>' : ''}
+                  <span class="block text-[11px] text-slate-500 mt-0.5">${dbFormatDate(r.joinDate)}加入 ・ 初選抜 ${dbFormatDate(r.firstSenbatsuDate)}</span>
+                </span>
+                <span class="font-bold text-slate-800 whitespace-nowrap tabular-nums">${r.days.toLocaleString()}日</span>
+              </div>`;
+          }).join('') || '<p class="text-xs text-slate-400 text-center py-6">該当するメンバーがいません</p>';
+        }
+        return;
+      }
+
+      if (!dbSenbatsuCache) dbSenbatsuCache = await dbFetchJson('senbatsu.json');
+      const data = dbSenbatsuCache?.[dbSenbatsuGroup];
+      if (!data) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">データがありません</p>';
+        return;
+      }
+      const history = await loadDbHistory();
+      const currentNames = new Set(history.filter(h => h.current).map(h => h.name));
+      const key = dbSenbatsuMode === 'streak' ? 'streak' : 'count';
+      let rows = data.members
+        .filter(m => !query || m.name.includes(query))
+        .sort((a, b) => b[key] - a[key] || b.count - a.count);
+      let rank = 0; let prev = null;
+      listEl.innerHTML = rows.map((r, i) => {
+        if (r[key] !== prev) { rank = i + 1; prev = r[key]; }
+        return `
+          <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
+            <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${rank}位</span>
+            <span class="flex-1 min-w-0">
+              ${dbNameLink(r.name)}
+              ${currentNames.has(r.name) ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full ml-1">現役</span>' : ''}
+              <span class="block text-[11px] text-slate-500 mt-0.5">選抜${r.count}回 ・ 連続${r.streak}回</span>
+            </span>
+            <span class="font-bold text-slate-800 whitespace-nowrap tabular-nums">${r[key]}回</span>
+          </div>`;
+      }).join('') || '<p class="text-xs text-slate-400 text-center py-6">該当するメンバーがいません</p>';
+    }
+
+    /* 卒業（発表日・発表時年齢・発表から卒業まで） */
+    let dbGraduationGroup = 'all';
+    let dbGraduationMode = 'announce';
+    const DB_GRADUATION_MODES = [
+      { id: 'announce', label: '発表日順' },
+      { id: 'age', label: '発表時年齢' },
+      { id: 'days', label: '発表から卒業まで' }
+    ];
+    function setDbGraduationGroup(g) { dbGraduationGroup = g; renderDbGraduation(); }
+    function setDbGraduationMode(m) { dbGraduationMode = m; renderDbGraduation(); }
+
+    async function renderDbGraduation() {
+      const groupPills = document.getElementById('dbGraduationGroupPills');
+      if (groupPills) groupPills.innerHTML = dbGroupPillsHtml(dbGraduationGroup, 'setDbGraduationGroup');
+      const modePills = document.getElementById('dbGraduationModePills');
+      if (modePills) {
+        modePills.innerHTML = DB_GRADUATION_MODES.map(m =>
+          dbPillHtml(m.label, dbGraduationMode === m.id, `setDbGraduationMode('${m.id}')`)).join('');
+      }
+      const listEl = document.getElementById('dbGraduationList');
+      if (!listEl) return;
+      const query = (document.getElementById('dbGraduationSearch')?.value || '').trim();
+      let rows = (await loadDbHistory())
+        .filter(h => h.graduationAnnounceDate)
+        .filter(h => dbGraduationGroup === 'all' || h.groupId === dbGraduationGroup)
+        .filter(h => !query || h.name.includes(query));
+
+      if (dbGraduationMode === 'age') {
+        rows = rows.filter(h => h.birthday)
+          .map(h => ({ ...h, date: h.graduationAnnounceDate, age: dbAgeText(h.birthday, h.graduationAnnounceDate) }))
+          .sort((a, b) => b.age.totalDays - a.age.totalDays);
+        listEl.innerHTML = dbRankingHtml(rows, '卒業発表');
+        return;
+      }
+      if (dbGraduationMode === 'days') {
+        rows = rows.filter(h => h.endDate)
+          .map(h => ({ ...h, days: dbDaysBetween(h.graduationAnnounceDate, h.endDate) - 1 }))
+          .sort((a, b) => b.days - a.days);
+        let rank = 0; let prev = null;
+        listEl.innerHTML = rows.map((r, i) => {
+          if (r.days !== prev) { rank = i + 1; prev = r.days; }
+          return `
+            <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
+              <span class="font-bold text-pink-600 w-14 shrink-0 text-right whitespace-nowrap tabular-nums">${rank}位</span>
+              <span class="flex-1 min-w-0">
+                ${dbNameLink(r.name)}
+                <span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full ml-1">${escapeHtml(DB_GROUP_NAME[r.groupId] || '')}</span>
+                <span class="block text-[11px] text-slate-500 mt-0.5">${dbFormatDate(r.graduationAnnounceDate)}発表 ・ ${dbFormatDate(r.endDate)}卒業</span>
+              </span>
+              <span class="font-bold text-slate-800 whitespace-nowrap tabular-nums">${r.days.toLocaleString()}日</span>
+            </div>`;
+        }).join('') || '<p class="text-xs text-slate-400 text-center py-6">該当するメンバーがいません</p>';
+        return;
+      }
+      rows.sort((a, b) => b.graduationAnnounceDate.localeCompare(a.graduationAnnounceDate));
+      listEl.innerHTML = rows.map(r => `
+        <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
+          <span class="font-bold text-pink-600 w-24 shrink-0 whitespace-nowrap tabular-nums">${dbFormatDate(r.graduationAnnounceDate)}</span>
+          <span class="flex-1 min-w-0">
+            ${dbNameLink(r.name)}
+            <span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full ml-1">${escapeHtml(DB_GROUP_NAME[r.groupId] || '')}</span>
+            ${r.endDate ? `<span class="block text-[11px] text-slate-500 mt-0.5">${dbFormatDate(r.endDate)}卒業</span>` : ''}
+          </span>
+        </div>`).join('') || '<p class="text-xs text-slate-400 text-center py-6">該当するメンバーがいません</p>';
     }
 
   </script>
