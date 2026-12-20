@@ -661,7 +661,7 @@
       <section id="tab-collection" class="tab-content hidden space-y-4">
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
           <h2 class="text-base font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
-            <i class="fa-solid fa-book-open text-pink-500"></i> データ集
+            <i class="fa-solid fa-book-open text-pink-500"></i> <span id="dbCollectionTitle">メンバーの一覧</span>
           </h2>
 
           <!-- メンバーの一覧 -->
@@ -7014,6 +7014,8 @@ function renderMemberHistorySearch() {
     function setDbCollectionView(view) {
       if (!DB_COLLECTION_VIEWS.some(v => v.id === view)) view = 'members';
       dbCollectionView = view;
+      const titleEl = document.getElementById('dbCollectionTitle');
+      if (titleEl) titleEl.textContent = DB_COLLECTION_VIEWS.find(v => v.id === view)?.label || 'データ集';
       const pills = document.getElementById('dbCollectionPills');
       if (pills) {
         pills.innerHTML = DB_COLLECTION_VIEWS.map(v =>
