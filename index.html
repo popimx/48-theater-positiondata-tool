@@ -6663,11 +6663,12 @@ function renderMemberHistorySearch() {
       if (!(groupId in dbMembersCache)) {
         const roster = (await dbFetchJson(`members_${groupId}.json`)) || [];
         const history = (await dbFetchJson('members_history.json')) || [];
+        const state = (await dbFetchJson(`member_state_${groupId}.json`)) || {};
         const names = new Set(roster.map(m => m.name));
         const graduates = history
           .filter(h => h.groupId === groupId && !h.current && !names.has(h.name))
           .map(h => ({
-            name: h.name, kana: '', groupId, generation: '', role: '',
+            name: h.name, kana: '', groupId, generation: state[h.name]?.[0]?.generation || '', role: '',
             status: 'graduated', birthday: h.birthday,
             joinDate: h.joinDate, graduationDate: h.endDate
           }));
@@ -6689,11 +6690,12 @@ function renderMemberHistorySearch() {
     }
 
     function dbMemberLabel(m) {
-      if (m.status === 'graduated') return '卒業';
       if (dbMemberGroup === 'all') return DB_GROUP_NAME[m.groupId] || '';
-      if (m.role && m.role.startsWith('チーム')) return m.role;
-      if (m.role === 'kenkyuusei') return `${m.generation}研究生`;
-      return m.generation || '';
+      if (m.status !== 'graduated' && m.role && m.role.startsWith('チーム')) return m.role;
+      const generation = m.generation || '';
+      if (!generation) return m.status === 'graduated' ? '卒業' : '';
+      if (generation === 'チーム8') return 'チーム8';
+      return /期$/.test(generation) ? `${generation}生` : generation;
     }
 
     function dbCalcAge(birthday) {
