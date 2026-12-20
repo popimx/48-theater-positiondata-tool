@@ -2993,7 +2993,8 @@
   "birthday": "2005-06-15",
   "joinDate": "2023-04-09",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2026-02-25"
  },
  {
   "name": "久保姫菜乃",
@@ -3017,7 +3018,8 @@
   "birthday": "2004-03-03",
   "joinDate": "2023-04-09",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2027-02-24"
  },
  {
   "name": "八木愛月",
@@ -3059,7 +3061,8 @@
   "birthday": "2006-06-18",
   "joinDate": "2024-03-17",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2026-02-25"
  },
  {
   "name": "白鳥沙怜",
@@ -3094,7 +3097,8 @@
   "birthday": "2012-02-23",
   "joinDate": "2024-12-20",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2026-08-19"
  },
  {
   "name": "丸山ひなた",
@@ -3134,7 +3138,8 @@
   "birthday": "2008-06-24",
   "joinDate": "2025-12-04",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2027-02-24"
  },
  {
   "name": "渡邉葵心",
@@ -4227,7 +4232,8 @@
   "birthday": "2003-10-22",
   "joinDate": "2015-03-22",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2025-09-24"
  },
  {
   "name": "浅井裕華",
@@ -4656,7 +4662,8 @@
   "birthday": "2002-01-09",
   "joinDate": "2018-12-31",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2026-03-18"
  },
  {
   "name": "池田楓",
@@ -4779,7 +4786,8 @@
   "birthday": "2005-06-11",
   "joinDate": "2018-12-31",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2025-09-24"
  },
  {
   "name": "平野百菜",
@@ -4888,7 +4896,8 @@
   "birthday": "2001-03-16",
   "joinDate": "2019-12-21",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2025-09-24"
  },
  {
   "name": "林美澪",
@@ -6610,7 +6619,8 @@
   "joinDate": "2022-01-01",
   "endDate": "2026-11-06",
   "current": false,
-  "graduationAnnounceDate": "2026-07-07"
+  "graduationAnnounceDate": "2026-07-07",
+  "firstSenbatsuDate": "2025-11-12"
  },
  {
   "name": "黒島咲花",
@@ -6671,7 +6681,8 @@
   "birthday": "2005-03-02",
   "joinDate": "2022-01-01",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2025-11-12"
  },
  {
   "name": "田中雪乃",
@@ -6696,7 +6707,8 @@
   "birthday": "2003-06-24",
   "joinDate": "2022-01-01",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2026-12-09"
  },
  {
   "name": "松野美桜",
@@ -6749,7 +6761,8 @@
   "birthday": "2005-10-05",
   "joinDate": "2022-12-19",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2025-11-12"
  },
  {
   "name": "板垣心和",
@@ -6757,7 +6770,8 @@
   "birthday": "2005-05-23",
   "joinDate": "2022-12-19",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2026-05-27"
  },
  {
   "name": "衣笠彩実",
@@ -6791,7 +6805,8 @@
   "birthday": "2004-08-24",
   "joinDate": "2022-12-19",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2026-12-09"
  },
  {
   "name": "西由真",
@@ -6878,7 +6893,8 @@
   "birthday": "2008-05-24",
   "joinDate": "2024-07-11",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2025-11-12"
  },
  {
   "name": "岩波柚花",
@@ -7011,7 +7027,8 @@
   "birthday": "2006-11-10",
   "joinDate": "2025-11-08",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2026-05-27"
  },
  {
   "name": "桜井ひまり",
@@ -7043,7 +7060,8 @@
   "birthday": "2006-11-01",
   "joinDate": "2025-11-08",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2026-05-27"
  },
  {
   "name": "谷口詩乃",
@@ -7051,7 +7069,8 @@
   "birthday": "2000-11-15",
   "joinDate": "2025-11-08",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2026-12-09"
  },
  {
   "name": "西住美咲妃",
@@ -7559,7 +7578,8 @@
   "birthday": "1999-07-06",
   "joinDate": "2013-11-02",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2025-07-23"
  },
  {
   "name": "山下エミリー",
@@ -7913,7 +7933,8 @@
   "birthday": "2011-02-27",
   "joinDate": "2022-05-07",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2025-07-23"
  },
  {
   "name": "江口心々華",
@@ -7956,7 +7977,8 @@
   "birthday": "2004-01-23",
   "joinDate": "2022-05-07",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2027-02-10"
  },
  {
   "name": "渋井美奈",
@@ -7981,7 +8003,8 @@
   "birthday": "2006-12-04",
   "joinDate": "2022-05-07",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2027-02-10"
  },
  {
   "name": "藤野心葉",
@@ -8016,7 +8039,8 @@
   "birthday": "2005-01-16",
   "joinDate": "2022-05-07",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2027-02-10"
  },
  {
   "name": "安井妃奈",
@@ -8049,7 +8073,8 @@
   "birthday": "2006-11-27",
   "joinDate": "2024-05-09",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2027-02-10"
  },
  {
   "name": "石川歩実優",
@@ -8133,7 +8158,8 @@
   "birthday": "2009-11-13",
   "joinDate": "2024-05-09",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2027-02-10"
  },
  {
   "name": "松本苺花",
