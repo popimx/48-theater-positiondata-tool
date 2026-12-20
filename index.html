@@ -706,7 +706,7 @@
 
           <!-- 学年別 -->
           <div id="dbView-schoolyear" class="hidden space-y-4">
-            <div id="dbSchoolYearGroupPills" class="flex flex-nowrap overflow-x-auto gap-1.5 pb-1 [&>button]:shrink-0"></div>
+            <div id="dbSchoolYearGroupPills" class="flex flex-wrap gap-1.5"></div>
             <div id="dbSchoolYearList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
 
@@ -7166,15 +7166,15 @@ function renderMemberHistorySearch() {
         const list = row.members.sort((a, b) => a.birthday.localeCompare(b.birthday));
         const items = list.map(m => `
           <div class="flex gap-2 text-xs border-b border-slate-100 pb-1">
-            <span class="font-bold text-pink-600 shrink-0 whitespace-nowrap tabular-nums flex"><span class="w-14 text-right">${Number(m.birthday.slice(0, 4))}年</span><span class="w-9 text-right">${Number(m.birthday.slice(5, 7))}月</span><span class="w-9 text-right">${Number(m.birthday.slice(8))}日</span></span>
-            <span>${dbNameLink(m.name)}
-            ${dbSchoolYearGroup === 'all' ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full">${escapeHtml(DB_GROUP_NAME[m.groupId])}</span>` : ''}</span>
+            <span class="font-bold text-pink-600 w-20 shrink-0 text-left whitespace-nowrap tabular-nums">${Number(m.birthday.slice(5, 7)) < 10 ? '　' : ''}${Number(m.birthday.slice(5, 7))}月${Number(m.birthday.slice(8)) < 10 ? '　' : ''}${Number(m.birthday.slice(8))}日</span>
+            <span class="flex-1">${dbNameLink(m.name)}</span>
+            ${dbSchoolYearGroup === 'all' ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full shrink-0">${escapeHtml(DB_GROUP_NAME[m.groupId])}</span>` : ''}
           </div>`).join('');
         return `
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
             <div class="text-sm font-bold text-slate-800 border-b border-slate-200 pb-1.5">
               ${row.label}
-              <span class="text-xs text-slate-400 font-semibold">${String(row.birthFY).slice(2)}/04 - ${String(row.birthFY + 1).slice(2)}/03生 ・ ${row.age}歳 ・ ${list.length}人</span>
+              <span class="text-xs text-slate-400 font-semibold">${row.birthFY}/04 - ${row.birthFY + 1}/03生 ・ ${row.age}歳 ・ ${list.length}人</span>
             </div>
             ${items}
           </div>`;
@@ -7367,18 +7367,32 @@ function renderMemberHistorySearch() {
         const current = data.singles.find(s => s.no === dbSenbatsuSingle);
         const history = await loadDbHistory();
         const currentNames = new Set(history.filter(h => h.current).map(h => h.name));
-        const members = data.members.filter(m => m.singles.includes(dbSenbatsuSingle));
+        const roster = await loadDbMembers(dbSenbatsuGroup);
+        const rosterMap = new Map(roster.map(m => [m.name, m]));
+        const roleRank = (name) => {
+          const role = rosterMap.get(name)?.role || '';
+          if (role.includes('チームS')) return 0;
+          if (role.includes('チームK')) return 1;
+          if (role.includes('チームE')) return 2;
+          if (role.includes('チームH')) return 0;
+          if (role === 'kenkyuusei') return 9;
+          return 0;
+        };
+        const members = data.members
+          .filter(m => m.singles.includes(dbSenbatsuSingle))
+          .sort((a, b) => {
+            const ra = roleRank(a.name); const rb = roleRank(b.name);
+            if (ra !== rb) return ra - rb;
+            const ka = rosterMap.get(a.name)?.kana || a.name;
+            const kb = rosterMap.get(b.name)?.kana || b.name;
+            return ka.localeCompare(kb, 'ja');
+          });
         listEl.innerHTML = `
           <select onchange="setDbSenbatsuSingle(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-lg text-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-pink-300">
             ${singles.map(s => `<option value="${escapeHtml(s.no)}" ${s.no === dbSenbatsuSingle ? 'selected' : ''}>${escapeHtml(s.no)}th ${escapeHtml(s.title)}</option>`).join('')}
           </select>
           <p class="text-xs text-slate-500 font-semibold">${escapeHtml(current?.no || '')}th「${escapeHtml(current?.title || '')}」選抜 ${members.length}人</p>
-          ${members.map(m => `
-            <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
-              <span class="flex-1 min-w-0">${dbNameLink(m.name)}
-              ${currentNames.has(m.name) ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full ml-1">現役</span>' : ''}</span>
-              <span class="text-slate-500 whitespace-nowrap">選抜${m.count}回</span>
-            </div>`).join('')}`;
+          <p class="text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">${members.map(m => dbNameLink(m.name)).join('・')}</p>`;
         return;
       }
       if (!dbSenbatsuCache) dbSenbatsuCache = await dbFetchJson('senbatsu.json');
