@@ -212,13 +212,9 @@
             <i class="fa-solid fa-music w-4 text-center text-pink-500"></i>
             <span>歌割り</span>
           </button>
-          <button type="button" onclick="navigateFromMenu('members')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
-            <i class="fa-solid fa-address-book w-4 text-center text-pink-500"></i>
-            <span>メンバー一覧</span>
-          </button>
-          <button type="button" onclick="navigateFromMenu('timeline')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
-            <i class="fa-solid fa-chart-area w-4 text-center text-pink-500"></i>
-            <span>人数遷移</span>
+          <button type="button" onclick="navigateFromMenu('collection')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
+            <i class="fa-solid fa-book-open w-4 text-center text-pink-500"></i>
+            <span>データ集</span>
           </button>
         </div>
       </div>
@@ -661,47 +657,80 @@
           </div>
         </div>
       </section>
-      <!-- Tab: メンバー一覧（データベースから統合） -->
-      <section id="tab-members" class="tab-content hidden space-y-4">
+      <!-- Tab: データ集（データベース・スプレッドシートから統合） -->
+      <section id="tab-collection" class="tab-content hidden space-y-4">
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
           <h2 class="text-base font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
-            <i class="fa-solid fa-address-book text-pink-500"></i> メンバー一覧
+            <i class="fa-solid fa-book-open text-pink-500"></i> データ集
           </h2>
-          <div id="dbMemberGroupPills" class="flex flex-wrap gap-1.5"></div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-3 flex-1 focus-within:ring-2 focus-within:ring-pink-300">
+          <div id="dbCollectionPills" class="flex flex-wrap gap-1.5"></div>
+
+          <!-- メンバーの一覧 -->
+          <div id="dbView-members" class="space-y-4">
+            <div id="dbMemberGroupPills" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-3 flex-1 focus-within:ring-2 focus-within:ring-pink-300">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs"></i>
+                <input type="text" id="dbMemberSearch" oninput="renderDbMembers()" placeholder="名前・かなで検索"
+                       class="w-full bg-transparent text-sm py-2 px-2 focus:outline-none">
+              </div>
+              <select id="dbMemberStatus" onchange="renderDbMembers()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-2 focus:outline-none">
+                <option value="member">現役メンバー</option>
+                <option value="all">卒業生を含む</option>
+              </select>
+              <select id="dbMemberSort" onchange="renderDbMembers()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-2 focus:outline-none">
+                <option value="default">デフォルト順</option>
+                <option value="kana">五十音順</option>
+                <option value="birthday">誕生日順</option>
+                <option value="nearestBirthday">誕生日が近い順</option>
+                <option value="age">年齢順</option>
+                <option value="days">在籍日数順</option>
+              </select>
+            </div>
+            <p id="dbMemberCount" class="text-xs text-slate-500 font-bold"></p>
+            <div id="dbMemberList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- 人数遷移 -->
+          <div id="dbView-timeline" class="hidden space-y-4">
+            <div id="dbTimelineGroupPills" class="flex flex-wrap gap-1.5"></div>
+            <div id="dbTimelineSummary"></div>
+            <div id="dbTimelineYearTabs" class="flex flex-wrap gap-1.5"></div>
+            <div id="dbTimelineList" class="space-y-3"></div>
+          </div>
+
+          <!-- 誕生日 -->
+          <div id="dbView-birthday" class="hidden space-y-4">
+            <div id="dbBirthdayGroupPills" class="flex flex-wrap gap-1.5"></div>
+            <div id="dbBirthdayList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- 学年別 -->
+          <div id="dbView-schoolyear" class="hidden space-y-4">
+            <div id="dbSchoolYearList" class="overflow-x-auto"></div>
+          </div>
+
+          <!-- 加入時年齢 -->
+          <div id="dbView-joinage" class="hidden space-y-4">
+            <div id="dbJoinAgeGroupPills" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-3 focus-within:ring-2 focus-within:ring-pink-300">
               <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs"></i>
-              <input type="text" id="dbMemberSearch" oninput="renderDbMembers()" placeholder="名前・かなで検索"
+              <input type="text" id="dbJoinAgeSearch" oninput="renderDbJoinAge()" placeholder="名前で検索"
                      class="w-full bg-transparent text-sm py-2 px-2 focus:outline-none">
             </div>
-            <select id="dbMemberStatus" onchange="renderDbMembers()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-2 focus:outline-none">
-              <option value="member">現役メンバー</option>
-              <option value="all">卒業生を含む</option>
-            </select>
-            <select id="dbMemberSort" onchange="renderDbMembers()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-2 focus:outline-none">
-              <option value="default">デフォルト順</option>
-              <option value="kana">五十音順</option>
-              <option value="birthday">誕生日順</option>
-              <option value="nearestBirthday">誕生日が近い順</option>
-              <option value="age">年齢順</option>
-              <option value="days">在籍日数順</option>
-            </select>
+            <div id="dbJoinAgeList" class="space-y-1.5"></div>
           </div>
-          <p id="dbMemberCount" class="text-xs text-slate-500 font-bold"></p>
-          <div id="dbMemberList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-        </div>
-      </section>
 
-      <!-- Tab: 人数遷移（データベースから統合） -->
-      <section id="tab-timeline" class="tab-content hidden space-y-4">
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
-          <h2 class="text-base font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
-            <i class="fa-solid fa-chart-area text-pink-500"></i> 人数遷移
-          </h2>
-          <div id="dbTimelineGroupPills" class="flex flex-wrap gap-1.5"></div>
-          <div id="dbTimelineSummary"></div>
-          <div id="dbTimelineYearTabs" class="flex flex-wrap gap-1.5"></div>
-          <div id="dbTimelineList" class="space-y-3"></div>
+          <!-- 歴代最年長在籍 -->
+          <div id="dbView-oldest" class="hidden space-y-4">
+            <div id="dbOldestGroupPills" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-3 focus-within:ring-2 focus-within:ring-pink-300">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs"></i>
+              <input type="text" id="dbOldestSearch" oninput="renderDbOldest()" placeholder="名前で検索"
+                     class="w-full bg-transparent text-sm py-2 px-2 focus:outline-none">
+            </div>
+            <div id="dbOldestList" class="space-y-1.5"></div>
+          </div>
         </div>
       </section>
     </div>
@@ -1476,7 +1505,7 @@
         return;
       }
 
-      if (targetTab === 'stats' || targetTab === 'milestones' || targetTab === 'birthdays' || targetTab === 'members' || targetTab === 'timeline') {
+      if (targetTab === 'stats' || targetTab === 'milestones' || targetTab === 'birthdays' || targetTab === 'collection') {
         selectedMemberName = null;
         currentStageKey = null;
         document.getElementById('mainTabsContainer').classList.remove('hidden');
@@ -2093,8 +2122,12 @@
       if (tabName === 'stats') renderStatsTab();
       if (tabName === 'milestones') renderMilestoneTabList();
       if (tabName === 'birthdays') renderBirthdayTabList();
-      if (tabName === 'members') renderDbMembersTab();
-      if (tabName === 'timeline') renderDbTimelineTab();
+      if (['members','timeline','birthday','schoolyear','joinage','oldest'].includes(tabName)) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        document.getElementById('tab-collection')?.classList.remove('hidden');
+        setDbCollectionView(tabName);
+      }
+      if (tabName === 'collection') renderDbCollectionTab();
       if (!skipHash) updateUrlHash();
     }
 
@@ -6916,6 +6949,213 @@ function renderMemberHistorySearch() {
       });
       return result;
     }
+    /* =========================
+       データ集（メンバーの一覧・人数遷移・誕生日・学年別・加入時年齢・歴代最年長在籍）
+    ========================= */
+    const DB_COLLECTION_VIEWS = [
+      { id: 'members', label: 'メンバーの一覧' },
+      { id: 'timeline', label: '人数遷移' },
+      { id: 'birthday', label: '誕生日' },
+      { id: 'schoolyear', label: '学年別' },
+      { id: 'joinage', label: '加入時年齢' },
+      { id: 'oldest', label: '歴代最年長在籍' }
+    ];
+    let dbCollectionView = 'members';
+    let dbBirthdayGroup = 'all';
+    let dbJoinAgeGroup = 'all';
+    let dbOldestGroup = 'all';
+    let dbHistoryCache = null;
+
+    function renderDbCollectionTab() {
+      setDbCollectionView(dbCollectionView);
+    }
+
+    function setDbCollectionView(view) {
+      if (!DB_COLLECTION_VIEWS.some(v => v.id === view)) view = 'members';
+      dbCollectionView = view;
+      const pills = document.getElementById('dbCollectionPills');
+      if (pills) {
+        pills.innerHTML = DB_COLLECTION_VIEWS.map(v =>
+          dbPillHtml(v.label, dbCollectionView === v.id, `setDbCollectionView('${v.id}')`)).join('');
+      }
+      DB_COLLECTION_VIEWS.forEach(v => {
+        document.getElementById(`dbView-${v.id}`)?.classList.toggle('hidden', v.id !== view);
+      });
+      if (view === 'members') renderDbMembersTab();
+      if (view === 'timeline') renderDbTimelineTab();
+      if (view === 'birthday') renderDbBirthday();
+      if (view === 'schoolyear') renderDbSchoolYear();
+      if (view === 'joinage') renderDbJoinAge();
+      if (view === 'oldest') renderDbOldest();
+    }
+
+    async function loadDbHistory() {
+      if (!dbHistoryCache) {
+        dbHistoryCache = (await dbFetchJson('members_history.json')) || [];
+      }
+      return dbHistoryCache;
+    }
+
+    function dbGroupPillsHtml(current, setter) {
+      return dbPillHtml('全グループ', current === 'all', `${setter}('all')`) +
+        DB_GROUPS.map(g => dbPillHtml(g.name, current === g.id, `${setter}('${g.id}')`)).join('');
+    }
+
+    function setDbBirthdayGroup(g) { dbBirthdayGroup = g; renderDbBirthday(); }
+    function setDbJoinAgeGroup(g) { dbJoinAgeGroup = g; renderDbJoinAge(); }
+    function setDbOldestGroup(g) { dbOldestGroup = g; renderDbOldest(); }
+
+    function dbNameLink(name, extra) {
+      return `<button type="button" onclick="openMemberDetail('${escapeHtml(name)}')" class="font-bold text-slate-800 hover:text-pink-600 text-left">${escapeHtml(name)}${extra || ''}</button>`;
+    }
+
+    /* 誕生日（月ごとの早見表・現役メンバー） */
+    async function renderDbBirthday() {
+      const pills = document.getElementById('dbBirthdayGroupPills');
+      if (pills) pills.innerHTML = dbGroupPillsHtml(dbBirthdayGroup, 'setDbBirthdayGroup');
+      const listEl = document.getElementById('dbBirthdayList');
+      if (!listEl) return;
+      let members = dbBirthdayGroup === 'all'
+        ? await loadDbAllMembers()
+        : await loadDbMembers(dbBirthdayGroup);
+      members = members.filter(m => m.status === 'member' && m.birthday);
+      const byMonth = Array.from({ length: 12 }, () => []);
+      members.forEach(m => byMonth[Number(m.birthday.slice(5, 7)) - 1].push(m));
+      listEl.innerHTML = byMonth.map((list, i) => {
+        list.sort((a, b) => a.birthday.slice(8).localeCompare(b.birthday.slice(8)) ||
+          a.birthday.localeCompare(b.birthday));
+        const rows = list.map(m => `
+          <div class="flex gap-2 text-xs border-b border-slate-100 pb-1">
+            <span class="font-bold text-pink-600 w-8 shrink-0 text-right tabular-nums">${Number(m.birthday.slice(8))}日</span>
+            <span>${dbNameLink(m.name)} <span class="text-slate-400">(${m.birthday.slice(2, 4)})</span>
+            ${dbBirthdayGroup === 'all' ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full">${escapeHtml(DB_GROUP_NAME[m.groupId])}</span>` : ''}</span>
+          </div>`).join('');
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
+            <div class="text-sm font-bold text-slate-800 border-b border-slate-200 pb-1.5">${i + 1}月 <span class="text-xs text-slate-400 font-semibold">${list.length}人</span></div>
+            ${rows || '<p class="text-xs text-slate-400">いません</p>'}
+          </div>`;
+      }).join('');
+    }
+
+    /* 学年別（現役メンバー） */
+    function dbSchoolYearLabel(birthday) {
+      const [y, m] = birthday.split('-').map(Number);
+      const birthFY = m >= 4 ? y : y - 1;
+      const now = new Date();
+      const currentFY = now.getMonth() + 1 >= 4 ? now.getFullYear() : now.getFullYear() - 1;
+      const v = currentFY - birthFY;
+      let label;
+      if (v <= 5) label = '未就学';
+      else if (v <= 11) label = `小${v - 5}`;
+      else if (v <= 14) label = `中${v - 11}`;
+      else if (v <= 17) label = `高${v - 14}`;
+      else if (v <= 21) label = `大${v - 17}`;
+      else label = `社${v - 21}`;
+      return { birthFY, label, age: currentFY - birthFY + 6 };
+    }
+
+    async function renderDbSchoolYear() {
+      const listEl = document.getElementById('dbSchoolYearList');
+      if (!listEl) return;
+      const members = (await loadDbAllMembers()).filter(m => m.status === 'member' && m.birthday);
+      const rowsMap = new Map();
+      members.forEach(m => {
+        const { birthFY, label, age } = dbSchoolYearLabel(m.birthday);
+        if (!rowsMap.has(birthFY)) rowsMap.set(birthFY, { birthFY, label, age, byGroup: {} });
+        const row = rowsMap.get(birthFY);
+        (row.byGroup[m.groupId] = row.byGroup[m.groupId] || []).push(m);
+      });
+      const rows = Array.from(rowsMap.values()).sort((a, b) => a.birthFY - b.birthFY);
+      const head = DB_GROUPS.map(g =>
+        `<th class="p-2 text-center whitespace-nowrap bg-slate-50 border-b border-slate-200 font-bold text-slate-600">${g.name}</th>`).join('');
+      const body = rows.map(row => {
+        const cells = DB_GROUPS.map(g => {
+          const list = (row.byGroup[g.id] || []).sort((a, b) => a.birthday.localeCompare(b.birthday));
+          return `<td class="p-2 align-top border-b border-slate-100 text-xs leading-relaxed">${list.map(m => dbNameLink(m.name)).join('<br>')}</td>`;
+        }).join('');
+        return `<tr>
+          <td class="p-2 align-top border-b border-slate-100 whitespace-nowrap text-xs">
+            <span class="font-bold text-slate-700">${String(row.birthFY).slice(2)}/04 - ${String(row.birthFY + 1).slice(2)}/03</span><br>
+            <span class="text-pink-600 font-bold">${row.label}</span>
+            <span class="text-slate-400">${row.age}歳</span>
+          </td>${cells}</tr>`;
+      }).join('');
+      listEl.innerHTML = `
+        <table class="w-full text-left border-collapse min-w-[720px]">
+          <thead><tr><th class="p-2 bg-slate-50 border-b border-slate-200"></th>${head}</tr></thead>
+          <tbody>${body}</tbody>
+        </table>`;
+    }
+
+    /* 加入時年齢・歴代最年長在籍（歴代メンバー） */
+    function dbAgeText(birthday, dateStr) {
+      const birth = new Date(birthday + 'T00:00:00');
+      const date = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
+      date.setHours(0, 0, 0, 0);
+      let years = date.getFullYear() - birth.getFullYear();
+      let lastBirthday = new Date(birth.getFullYear() + years, birth.getMonth(), birth.getDate());
+      if (lastBirthday > date) {
+        years--;
+        lastBirthday = new Date(birth.getFullYear() + years, birth.getMonth(), birth.getDate());
+      }
+      const days = Math.round((date - lastBirthday) / 86400000);
+      return { years, days, totalDays: Math.round((date - birth) / 86400000) };
+    }
+
+    function dbRankingHtml(rows, dateLabel) {
+      let rank = 0;
+      let prev = null;
+      return rows.map((r, i) => {
+        if (r.age.totalDays !== prev) { rank = i + 1; prev = r.age.totalDays; }
+        return `
+          <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs">
+            <span class="font-bold text-pink-600 w-10 shrink-0 text-right tabular-nums">${rank}位</span>
+            <span class="flex-1 min-w-0">
+              ${dbNameLink(r.name)}
+              <span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full ml-1">${escapeHtml(DB_GROUP_NAME[r.groupId] || '')}</span>
+              ${r.current ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full ml-1">現役</span>' : ''}
+              <span class="block text-[11px] text-slate-500 mt-0.5">${dbFormatDate(r.birthday)}生 ・ ${dateLabel} ${dbFormatDate(r.date)}</span>
+            </span>
+            <span class="font-bold text-slate-800 whitespace-nowrap tabular-nums">${r.age.years}歳${r.age.days}日</span>
+          </div>`;
+      }).join('') || '<p class="text-xs text-slate-400 text-center py-6">該当するメンバーがいません</p>';
+    }
+
+    async function renderDbJoinAge() {
+      const pills = document.getElementById('dbJoinAgeGroupPills');
+      if (pills) pills.innerHTML = dbGroupPillsHtml(dbJoinAgeGroup, 'setDbJoinAgeGroup');
+      const listEl = document.getElementById('dbJoinAgeList');
+      if (!listEl) return;
+      const query = (document.getElementById('dbJoinAgeSearch')?.value || '').trim();
+      let rows = (await loadDbHistory())
+        .filter(h => h.birthday && h.joinDate)
+        .filter(h => dbJoinAgeGroup === 'all' || h.groupId === dbJoinAgeGroup)
+        .filter(h => !query || h.name.includes(query))
+        .map(h => ({ ...h, date: h.joinDate, age: dbAgeText(h.birthday, h.joinDate) }))
+        .sort((a, b) => a.age.totalDays - b.age.totalDays);
+      listEl.innerHTML = dbRankingHtml(rows, '加入');
+    }
+
+    async function renderDbOldest() {
+      const pills = document.getElementById('dbOldestGroupPills');
+      if (pills) pills.innerHTML = dbGroupPillsHtml(dbOldestGroup, 'setDbOldestGroup');
+      const listEl = document.getElementById('dbOldestList');
+      if (!listEl) return;
+      const query = (document.getElementById('dbOldestSearch')?.value || '').trim();
+      const today = new Date().toISOString().slice(0, 10);
+      let rows = (await loadDbHistory())
+        .filter(h => h.birthday && (h.current || h.endDate))
+        .filter(h => dbOldestGroup === 'all' || h.groupId === dbOldestGroup)
+        .filter(h => !query || h.name.includes(query))
+        .map(h => {
+          const date = h.current ? today : h.endDate;
+          return { ...h, date, age: dbAgeText(h.birthday, date) };
+        })
+        .sort((a, b) => b.age.totalDays - a.age.totalDays);
+      listEl.innerHTML = dbRankingHtml(rows, '在籍最終日');
+    }
+
   </script>
 </body>
 </html>
