@@ -62,7 +62,7 @@
     },
     {
       "partTitle": "1番Aメロ①",
-      "singers": [6,, 7,, 11],
+      "singers": [6, 7, 11],
       "lyrics": "小さな体に溢れるほど  叩き込んだ熱い思い",
       "formation": [
         { "pos": 1, "x": -2, "y": 3 },
@@ -81,7 +81,7 @@
     },
     {
       "partTitle": "1番Aメロ②",
-      "singers": [3,, 5,, 10],
+      "singers": [3, 5, 10],
       "lyrics": "挫けない強さと負けない気持ちは  指先まで通ってる",
       "formation": [
         { "pos": 8, "x": -4, "y": 4 },
@@ -100,13 +100,13 @@
     },
     {
       "partTitle": "1番Bメロ①",
-      "singers": [2,, 1,, 9],
+      "singers": [2, 1, 9],
       "lyrics": "どんな壁に当たっても  何度でも立ち上がるんだ",
       "formation": null
     },
     {
       "partTitle": "1番Bメロ②",
-      "singers": [8,, 4,, 12],
+      "singers": [8, 4, 12],
       "lyrics": "泥くさい挑戦にも  全力で",
       "formation": null
     },
@@ -131,49 +131,49 @@
     },
     {
       "partTitle": "2番Aメロ①",
-      "singers": [8,, 4,, 12],
+      "singers": [8, 4, 12],
       "lyrics": "“流行り”で片付く追い風なら\nいつか終わりも来ちゃうけれど",
       "formation": null
     },
     {
       "partTitle": "2番Aメロ②",
-      "singers": [2,, 1,, 9],
+      "singers": [2, 1, 9],
       "lyrics": "この場で過ごした月日や涙は\n嘘をつかず糧になる",
       "formation": null
     },
     {
       "partTitle": "2番Bメロ①",
-      "singers": [3,, 5,, 10],
+      "singers": [3, 5, 10],
       "lyrics": "嬉しい時も辛い時も  一人抱えるより分け合って",
       "formation": null
     },
     {
       "partTitle": "2番Bメロ②",
-      "singers": [11,, 7,, 6],
+      "singers": [11, 7, 6],
       "lyrics": "今日より素敵な明日へみんなでいこう",
       "formation": null
     },
     {
       "partTitle": "Cメロ①",
-      "singers": [11,, 7,, 6],
+      "singers": [11, 7, 6],
       "lyrics": "ひたむきな思いと引き換えてきた",
       "formation": null
     },
     {
       "partTitle": "Cメロ②",
-      "singers": [10,, 5,, 3],
+      "singers": [10, 5, 3],
       "lyrics": "恋と生きるような  青すぎる春",
       "formation": null
     },
     {
       "partTitle": "Cメロ③",
-      "singers": [9,, 1,, 2],
+      "singers": [9, 1, 2],
       "lyrics": "普通の日常はここにはないけど",
       "formation": null
     },
     {
       "partTitle": "Cメロ④",
-      "singers": [12,, 4,, 8],
+      "singers": [12, 4, 8],
       "lyrics": "それだって素敵でしょ？",
       "formation": null
     },
@@ -185,13 +185,13 @@
     },
     {
       "partTitle": "ラストサビ前①",
-      "singers": [5,, 11,, 7,, 6,, 10,, 3],
+      "singers": [5, 11, 7, 6, 10, 3],
       "lyrics": "優しい瞳を向けてくれる",
       "formation": null
     },
     {
       "partTitle": "ラストサビ前②",
-      "singers": [12,, 9,, 1,, 2,, 4,, 8],
+      "singers": [12, 9, 1, 2, 4, 8],
       "lyrics": "その笑顔見ることが",
       "formation": null
     },

@@ -1,0 +1,178 @@
+{
+  "stage": "チームS「ずっと君を探している」公演",
+  "title": "Four Leaf Clover",
+  "posCount": 12,
+  "sections": [
+    {
+      "partTitle": "イントロサビ",
+      "singers": [12, 1, 3, 8],
+      "lyrics": "一度きりのミラクルを重ねていこうよ",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ",
+      "singers": [],
+      "lyrics": null,
+      "formation": [
+        { "pos": 5, "x": -3.5, "y": 3 },
+        { "pos": 7, "x": -0.5, "y": 3 },
+        { "pos": 6, "x": 2.5, "y": 3 },
+        { "pos": 10, "x": 5.5, "y": 3 },
+        { "pos": 11, "x": -4.5, "y": 2 },
+        { "pos": 9, "x": -1.5, "y": 2 },
+        { "pos": 4, "x": 1.5, "y": 2 },
+        { "pos": 2, "x": 4.5, "y": 2 },
+        { "pos": 12, "x": -5.5, "y": 1 },
+        { "pos": 1, "x": -2.5, "y": 1 },
+        { "pos": 3, "x": 0.5, "y": 1 },
+        { "pos": 8, "x": 3.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [4, 3, 6],
+      "lyrics": "みるみる彩る  私のキャンバスが",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [9, 7, 1],
+      "lyrics": "明日も同じ景色じゃ嫌なの",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [10, 8, 2],
+      "lyrics": "出会えた仲間に  別れ告げる勇気  それも強さなのかな",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ④",
+      "singers": [11, 12, 5],
+      "lyrics": "(進みましょう)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ",
+      "singers": [11, 12, 5],
+      "lyrics": "平穏の日々に終わりはない\nでもそれじゃ(ドキドキは)  満たされないよ(未知とMeets!)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "回る回る世界の真ん中  抱きしめてた  昨日にさよなら  行き先は明日\nもう手振る  バイバイ  ありがとう  思い出は連れて行くから\n共に分け合おう  四葉のクローバー",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [2, 8, 10],
+      "lyrics": "少し涼しい夜明けの風は",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [11, 12, 5],
+      "lyrics": "温もり求め  吹き抜け続ける",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [4, 3, 6],
+      "lyrics": "再会を誓い合って  別れ  進み  出会う\nまるでワルツみたいだ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ④",
+      "singers": [7, 1, 9],
+      "lyrics": "(踊りましょう)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [7, 1, 9],
+      "lyrics": "地に足つき  噛み締めるよ",
+      "formation": [
+        { "pos": 11, "x": -2, "y": 4 },
+        { "pos": 12, "x": 0, "y": 4 },
+        { "pos": 5, "x": 2, "y": 4 },
+        { "pos": 10, "x": -2, "y": 3 },
+        { "pos": 8, "x": 0, "y": 3 },
+        { "pos": 2, "x": 2, "y": 3 },
+        { "pos": 4, "x": -2, "y": 2 },
+        { "pos": 3, "x": 0, "y": 2 },
+        { "pos": 6, "x": 2, "y": 2 },
+        { "pos": 7, "x": -2, "y": 1 },
+        { "pos": 1, "x": 0, "y": 1 },
+        { "pos": 9, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [7, 1, 9],
+      "lyrics": "あらゆるものの暖かさを",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [4, 3, 6],
+      "lyrics": "情熱の赤と",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ④",
+      "singers": [7, 1, 9],
+      "lyrics": "海(あお)と",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ⑤",
+      "singers": [10, 8, 2],
+      "lyrics": "自然(みどり)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ⑥",
+      "singers": [11, 12, 5],
+      "lyrics": "調和して(ドキドキは)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ⑦",
+      "singers": [1, 8, 12, 3],
+      "lyrics": "未だ見ぬ色くれるよ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ前",
+      "singers": [],
+      "lyrics": null,
+      "formation": [
+        { "pos": 10, "x": -6, "y": 3 },
+        { "pos": 2, "x": -3, "y": 3 },
+        { "pos": 11, "x": 3, "y": 3 },
+        { "pos": 5, "x": 6, "y": 3 },
+        { "pos": 7, "x": -5, "y": 2 },
+        { "pos": 9, "x": -2, "y": 2 },
+        { "pos": 4, "x": 2, "y": 2 },
+        { "pos": 6, "x": 5, "y": 2 },
+        { "pos": 8, "x": -4, "y": 1 },
+        { "pos": 1, "x": -1, "y": 1 },
+        { "pos": 3, "x": 1, "y": 1 },
+        { "pos": 12, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "回る回る世界の真ん中  変わらないよ!  希望と絆が繋いでいる仲間!\nさぁ顔を上げて  涙はいらない  置いていくから\nおはよう  まだ知らない世界(はじめまして!新世界!)",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": null,
+      "lyrics": "一度きりのミラクルは  1/100より  そう小さな可能性の賜物\n1/4の幸運が今  道を拓いて進むよ  何も怖くないでしょう\n(Look up! Don't look back!!)\n分かち合ったクローバー  胸に抱いて",
+      "formation": null
+    }
+  ]
+}
