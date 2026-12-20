@@ -6735,11 +6735,10 @@ function renderMemberHistorySearch() {
       if (selectedMemberName !== memberName) return;
       const m = members.find(x => x.name === memberName);
       if (!m) return;
-      const roleLabel = m.role === 'kenkyuusei' ? '研究生'
-        : (m.role && m.role.startsWith('チーム')) ? m.role : '正規メンバー';
+      const generationLabel = /期$/.test(m.generation || '') ? `${m.generation}生` : (m.generation || '');
       const rows = [
         ['読み', m.kana],
-        ['グループ', `${DB_GROUP_NAME[m.groupId] || ''} ${m.generation || ''}・${roleLabel}`],
+        ['グループ', `${DB_GROUP_NAME[m.groupId] || ''} ${generationLabel}`.trim()],
         ['誕生日', m.birthday ? `${dbFormatDate(m.birthday)} (${dbCalcAge(m.birthday)}歳)` : null],
         ['加入日', m.joinDate ? `${dbFormatDate(m.joinDate)} (${dbDaysBetween(m.joinDate, m.graduationDate).toLocaleString()}日)` : null],
         ['卒業日', m.graduationDate ? dbFormatDate(m.graduationDate) : null]
