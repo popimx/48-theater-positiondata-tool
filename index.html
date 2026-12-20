@@ -7347,8 +7347,7 @@ function renderMemberHistorySearch() {
       { id: 'streak', label: '連続選抜回数' },
       { id: 'firstAge', label: '初選抜年齢' },
       { id: 'firstDays', label: '初選抜までの日数' },
-      { id: 'singles', label: 'シングル別' },
-      { id: 'member', label: 'メンバー別' }
+      { id: 'singles', label: 'シングル別' }
     ];
     function setDbSenbatsuGroup(g) { dbSenbatsuGroup = g; renderDbSenbatsu(); }
     function setDbSenbatsuMode(m) { dbSenbatsuMode = m; renderDbSenbatsu(); }
@@ -7405,36 +7404,6 @@ function renderMemberHistorySearch() {
         return;
       }
 
-      if (dbSenbatsuMode === 'member') {
-        if (!dbSenbatsuCache) dbSenbatsuCache = await dbFetchJson('senbatsu.json');
-        const data = dbSenbatsuCache?.[dbSenbatsuGroup];
-        if (!data) {
-          listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">データがありません</p>';
-          return;
-        }
-        const chips = data.members
-          .filter(m => !query || m.name.includes(query))
-          .map(m => `<button type="button" onclick="setDbSenbatsuMember('${escapeHtml(m.name)}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition border ${dbSenbatsuMember === m.name ? 'bg-pink-600 text-white border-pink-600 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-pink-50'}">${escapeHtml(m.name)}</button>`)
-          .join('');
-        const selected = data.members.find(m => m.name === dbSenbatsuMember);
-        let detail = '<p class="text-xs text-slate-400 text-center py-4">メンバーを選択して検索してください。</p>';
-        if (selected) {
-          const singles = data.singles.filter(s => selected.singles.includes(s.no));
-          detail = `
-            <div class="bg-slate-50 border border-slate-100 rounded p-2 text-xs text-slate-600">
-              <span class="text-slate-700 block mb-0.5">【${escapeHtml(selected.name)}の選抜曲】選抜${selected.count}回 ・ 連続${selected.streak}回</span>
-              ${singles.map(s => `<div class="flex gap-2 border-b border-slate-100 pb-1 pt-1">
-                <span class="font-bold text-pink-600 w-10 shrink-0 text-right tabular-nums">${escapeHtml(s.no)}th</span>
-                <span class="flex-1">${escapeHtml(s.title)}</span>
-                <span class="text-slate-400 tabular-nums">${s.releaseDate ? dbFormatDate(s.releaseDate) : ''}</span>
-              </div>`).join('')}
-            </div>`;
-        }
-        listEl.innerHTML = `
-          <div class="flex flex-wrap gap-1.5 p-2 border border-slate-200 rounded-lg bg-slate-50 max-h-48 overflow-y-auto">${chips}</div>
-          ${detail}`;
-        return;
-      }
       if (dbSenbatsuMode === 'singles') {
         if (!dbSenbatsuCache) dbSenbatsuCache = await dbFetchJson('senbatsu.json');
         const data = dbSenbatsuCache?.[dbSenbatsuGroup];
@@ -7443,7 +7412,7 @@ function renderMemberHistorySearch() {
           return;
         }
         const singles = [...data.singles].reverse();
-        if (!singles.some(s => s.no === dbSenbatsuSingle)) dbSenbatsuSingle = singles[0]?.no || '';
+        if (dbSenbatsuSingle && !singles.some(s => s.no === dbSenbatsuSingle)) dbSenbatsuSingle = '';
         const current = data.singles.find(s => s.no === dbSenbatsuSingle);
         const history = await loadDbHistory();
         const currentNames = new Set(history.filter(h => h.current).map(h => h.name));
@@ -7478,10 +7447,30 @@ function renderMemberHistorySearch() {
             const kb = rosterMap.get(b.name)?.kana || b.name;
             return ka.localeCompare(kb, 'ja');
           });
-        listEl.innerHTML = `
+        const selectHtml = `
           <select onchange="setDbSenbatsuSingle(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-lg text-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-pink-300">
+            <option value="" ${!dbSenbatsuSingle ? 'selected' : ''}>シングルを選択</option>
             ${singles.map(s => `<option value="${escapeHtml(s.no)}" ${s.no === dbSenbatsuSingle ? 'selected' : ''}>${escapeHtml(s.no)}th ${escapeHtml(s.title)}</option>`).join('')}
-          </select>
+          </select>`;
+        if (!dbSenbatsuSingle) {
+          const matched = query ? data.members.filter(m => m.name.includes(query)) : [];
+          const detail = matched.map(selected => {
+            const memberSingles = data.singles.filter(s => selected.singles.includes(s.no));
+            return `
+              <div class="bg-slate-50 border border-slate-100 rounded p-2 text-xs text-slate-600">
+                <span class="text-slate-700 block mb-0.5">【${escapeHtml(selected.name)}の選抜曲】選抜${selected.count}回 ・ 連続${selected.streak}回</span>
+                ${memberSingles.map(s => `<div class="flex gap-2 border-b border-slate-100 pb-1 pt-1">
+                  <span class="font-bold text-pink-600 w-10 shrink-0 text-right tabular-nums">${escapeHtml(s.no)}th</span>
+                  <span class="flex-1">${escapeHtml(s.title)}</span>
+                  <span class="text-slate-400 tabular-nums">${s.releaseDate ? dbFormatDate(s.releaseDate) : ''}</span>
+                </div>`).join('')}
+              </div>`;
+          }).join('');
+          listEl.innerHTML = selectHtml + (detail ||
+            '<p class="text-xs text-slate-400 text-center py-4">シングルを選択するか、メンバー名で検索してください。</p>');
+          return;
+        }
+        listEl.innerHTML = selectHtml + `
           <p class="text-xs text-slate-500 font-semibold">${escapeHtml(current?.no || '')}th「${escapeHtml(current?.title || '')}」選抜 ${members.length}人</p>
           <div class="bg-slate-50 border border-slate-100 rounded p-2 text-xs text-slate-600">
             <span class="text-slate-700 block mb-0.5">【選抜メンバー】</span>
