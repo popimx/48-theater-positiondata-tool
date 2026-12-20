@@ -6822,7 +6822,7 @@ function renderMemberHistorySearch() {
         };
         const groupHtml = (heading, list) => `
           <div class="space-y-2">
-            <div class="text-sm font-bold text-slate-800 border-b border-slate-200 pb-1.5">${heading}</div>
+            <div class="flex items-baseline justify-between gap-2 text-sm font-bold text-slate-800 border-b border-slate-200 pb-1.5">${heading}</div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${list.map(cardHtml).join('') || '<p class="text-xs text-slate-400 col-span-full text-center py-4">いません</p>'}</div>
           </div>`;
         if (sort === 'birthday') {
@@ -6831,7 +6831,7 @@ function renderMemberHistorySearch() {
           listEl.innerHTML = byMonth.map((list, i) => {
             list.sort((a, b) => a.birthday.slice(8).localeCompare(b.birthday.slice(8)) ||
               a.birthday.localeCompare(b.birthday));
-            return groupHtml(`${i + 1}月 <span class="text-xs text-slate-400 font-semibold">${list.length}人</span>`, list);
+            return groupHtml(`<span>${i + 1}月</span><span class="text-xs text-slate-400 font-semibold">${list.length}人</span>`, list);
           }).join('');
         } else {
           const rowsMap = new Map();
@@ -6843,7 +6843,7 @@ function renderMemberHistorySearch() {
           const rows = Array.from(rowsMap.values()).sort((a, b) => a.birthFY - b.birthFY);
           listEl.innerHTML = rows.map(row => {
             const list = row.members.sort((a, b) => a.birthday.localeCompare(b.birthday));
-            return groupHtml(`${row.label} <span class="text-xs text-slate-400 font-semibold">${row.birthFY}/04 - ${row.birthFY + 1}/03生 ・ ${row.age}歳 ・ ${list.length}人</span>`, list);
+            return groupHtml(`<span>${row.label}</span><span class="text-xs text-slate-400 font-semibold">${row.birthFY}/04 - ${row.birthFY + 1}/03生 ・ ${row.age}歳 ・ ${list.length}人</span>`, list);
           }).join('');
         }
         return;
