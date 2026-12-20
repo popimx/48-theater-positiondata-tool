@@ -7431,28 +7431,38 @@ function renderMemberHistorySearch() {
           'チームS', 'チームKII', 'チームE', 'チームN', 'チームM', 'チームBII',
           'チームH', 'チームKIV', 'チームTII'];
         const releaseDate = current?.releaseDate || '';
-        const teamRank = (name) => {
+        const historyMap = new Map(history.filter(h => h.groupId === dbSenbatsuGroup).map(h => [h.name, h]));
+        const clampedDate = (name) => {
+          const h = historyMap.get(name);
+          if (!h || !releaseDate) return releaseDate;
+          if (h.joinDate && releaseDate < h.joinDate) return h.joinDate;
+          if (h.endDate && releaseDate > h.endDate) return h.endDate;
+          return releaseDate;
+        };
+        const teamRank = (member) => {
+          const name = member.name;
+          const date = clampedDate(name);
+          const month = date.slice(0, 7);
           const entries = historyList.filter(e => e.name === name &&
-            (!releaseMonth || (e.from <= releaseMonth && releaseMonth <= e.to)));
+            (!month || (e.from <= month && month <= e.to)));
           const teamEntry = entries.find(e => e.team !== '研究生');
           if (teamEntry) {
             const idx = teamOrder.indexOf(teamEntry.team);
             return idx >= 0 ? idx : 50;
           }
+          if (member.promotionDate && date && date < member.promotionDate) return 99;
           if (entries.some(e => e.team === '研究生')) return 99;
           const roster = rosterMap.get(name);
-          if (roster?.role === 'kenkyuusei' && (!releaseDate || !roster.joinDate || roster.joinDate <= releaseDate)) return 99;
-          const role = roster?.role || '';
-          const idx = teamOrder.findIndex(team => role.includes(team));
-          return idx >= 0 && releaseMonth && historyList.some(e => e.team === role && e.from <= releaseMonth && releaseMonth <= e.to) ? idx : 50;
+          if (roster?.role === 'kenkyuusei' && !member.promotionDate) return 99;
+          return 50;
         };
         const members = data.members
           .filter(m => m.singles.includes(dbSenbatsuSingle))
           .sort((a, b) => {
-            const ra = teamRank(a.name); const rb = teamRank(b.name);
+            const ra = teamRank(a); const rb = teamRank(b);
             if (ra !== rb) return ra - rb;
-            const ka = rosterMap.get(a.name)?.kana || a.name;
-            const kb = rosterMap.get(b.name)?.kana || b.name;
+            const ka = a.kana || rosterMap.get(a.name)?.kana || a.name;
+            const kb = b.kana || rosterMap.get(b.name)?.kana || b.name;
             return ka.localeCompare(kb, 'ja');
           });
         const selectHtml = `
