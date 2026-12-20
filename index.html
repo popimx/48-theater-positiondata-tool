@@ -7166,7 +7166,7 @@ function renderMemberHistorySearch() {
         const list = row.members.sort((a, b) => a.birthday.localeCompare(b.birthday));
         const items = list.map(m => `
           <div class="flex gap-2 text-xs border-b border-slate-100 pb-1">
-            <span class="font-bold text-pink-600 w-20 shrink-0 text-left whitespace-nowrap tabular-nums">${Number(m.birthday.slice(5, 7)) < 10 ? '　' : ''}${Number(m.birthday.slice(5, 7))}月${Number(m.birthday.slice(8)) < 10 ? '　' : ''}${Number(m.birthday.slice(8))}日</span>
+            <span class="font-bold text-pink-600 shrink-0 whitespace-nowrap tabular-nums flex"><span class="w-9 text-right">${Number(m.birthday.slice(5, 7))}月</span><span class="w-9 text-right">${Number(m.birthday.slice(8))}日</span></span>
             <span class="flex-1">${dbNameLink(m.name)}</span>
             ${dbSchoolYearGroup === 'all' ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full shrink-0">${escapeHtml(DB_GROUP_NAME[m.groupId])}</span>` : ''}
           </div>`).join('');
