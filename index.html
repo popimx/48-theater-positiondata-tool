@@ -706,6 +706,7 @@
 
           <!-- 学年別 -->
           <div id="dbView-schoolyear" class="hidden space-y-4">
+            <div id="dbSchoolYearGroupPills" class="flex flex-wrap gap-1.5"></div>
             <div id="dbSchoolYearList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
 
@@ -7000,6 +7001,7 @@ function renderMemberHistorySearch() {
     ];
     let dbCollectionView = 'members';
     let dbBirthdayGroup = 'all';
+    let dbSchoolYearGroup = 'all';
     let dbJoinAgeGroup = 'all';
     let dbOldestGroup = 'all';
     let dbTenureGroup = 'all';
@@ -7050,6 +7052,7 @@ function renderMemberHistorySearch() {
     }
 
     function setDbBirthdayGroup(g) { dbBirthdayGroup = g; renderDbBirthday(); }
+    function setDbSchoolYearGroup(g) { dbSchoolYearGroup = g; renderDbSchoolYear(); }
     function setDbJoinAgeGroup(g) { dbJoinAgeGroup = g; renderDbJoinAge(); }
     function setDbOldestGroup(g) { dbOldestGroup = g; renderDbOldest(); }
 
@@ -7106,7 +7109,12 @@ function renderMemberHistorySearch() {
     async function renderDbSchoolYear() {
       const listEl = document.getElementById('dbSchoolYearList');
       if (!listEl) return;
-      const members = (await loadDbAllMembers()).filter(m => m.status === 'member' && m.birthday);
+      const pills = document.getElementById('dbSchoolYearGroupPills');
+      if (pills) pills.innerHTML = dbGroupPillsHtml(dbSchoolYearGroup, 'setDbSchoolYearGroup');
+      let members = dbSchoolYearGroup === 'all'
+        ? await loadDbAllMembers()
+        : await loadDbMembers(dbSchoolYearGroup);
+      members = members.filter(m => m.status === 'member' && m.birthday);
       const rowsMap = new Map();
       members.forEach(m => {
         const { birthFY, label, age } = dbSchoolYearLabel(m.birthday);
@@ -7118,9 +7126,9 @@ function renderMemberHistorySearch() {
         const list = row.members.sort((a, b) => a.birthday.localeCompare(b.birthday));
         const items = list.map(m => `
           <div class="flex gap-2 text-xs border-b border-slate-100 pb-1">
-            <span class="font-bold text-pink-600 w-12 shrink-0 text-right tabular-nums">${dbFormatDate(m.birthday).slice(2)}</span>
+            <span class="font-bold text-pink-600 w-28 shrink-0 text-right whitespace-nowrap tabular-nums">${Number(m.birthday.slice(0, 4))}年${Number(m.birthday.slice(5, 7))}月${Number(m.birthday.slice(8))}日</span>
             <span>${dbNameLink(m.name)}
-            <span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full">${escapeHtml(DB_GROUP_NAME[m.groupId])}</span></span>
+            ${dbSchoolYearGroup === 'all' ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full">${escapeHtml(DB_GROUP_NAME[m.groupId])}</span>` : ''}</span>
           </div>`).join('');
         return `
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
