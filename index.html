@@ -2332,7 +2332,10 @@
             ${currentScheduleFilter === 'ALL' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.theater || '')}</span>` : ''}
             ${item.subTitle ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.subTitle)}</span>` : ''}
           </div>` : ''}
-          <div class="text-[11px] text-slate-600 leading-relaxed mt-1 break-words">${(item.membersArray && item.membersArray.length > 0) ? item.membersArray.map(m => escapeHtml(m)).join('・') : '出演メンバー未発表'}</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 mt-1.5">
+            <p class="text-sm font-bold text-slate-800 mb-1">【出演メンバー】</p>
+            <p class="text-sm text-slate-600 leading-relaxed break-words">${(item.membersArray && item.membersArray.length > 0) ? item.membersArray.map(m => escapeHtml(m)).join(' ・ ') : '出演メンバー未発表'}</p>
+          </div>
         `;
         monthList.appendChild(row);
       });
