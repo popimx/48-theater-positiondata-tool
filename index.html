@@ -2332,9 +2332,9 @@
             ${currentScheduleFilter === 'ALL' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.theater || '')}</span>` : ''}
             ${item.subTitle ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-100 text-pink-700">${escapeHtml(item.subTitle)}</span>` : ''}
           </div>` : ''}
-          <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 mt-1.5">
-            <p class="text-sm font-bold text-slate-800 mb-1">【出演メンバー】</p>
-            <p class="text-sm text-slate-600 leading-relaxed break-words">${(item.membersArray && item.membersArray.length > 0) ? item.membersArray.map(m => escapeHtml(m)).join(' ・ ') : '出演メンバー未発表'}</p>
+          <div class="bg-slate-50 border border-slate-100 rounded p-2 text-xs text-slate-600 mt-1.5">
+            <span class="font-bold text-slate-700 block mb-0.5">【出演メンバー】</span>
+            <span class="break-words leading-relaxed">${(item.membersArray && item.membersArray.length > 0) ? item.membersArray.map(m => escapeHtml(m)).join('・') : '出演メンバー未発表'}</span>
           </div>
         `;
         monthList.appendChild(row);
@@ -7169,7 +7169,7 @@ function renderMemberHistorySearch() {
         const list = row.members.sort((a, b) => a.birthday.localeCompare(b.birthday));
         const items = list.map(m => `
           <div class="flex gap-2 text-xs border-b border-slate-100 pb-1">
-            <span class="font-bold text-pink-600 shrink-0 whitespace-nowrap tabular-nums flex"><span class="w-9 text-right">${Number(m.birthday.slice(5, 7))}月</span><span class="w-9 text-right">${Number(m.birthday.slice(8))}日</span></span>
+            <span class="font-bold text-pink-600 w-16 shrink-0 whitespace-nowrap tabular-nums">${Number(m.birthday.slice(5, 7))}月${Number(m.birthday.slice(8))}日</span>
             <span class="flex-1">${dbNameLink(m.name)}</span>
             ${dbSchoolYearGroup === 'all' ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full shrink-0">${escapeHtml(DB_GROUP_NAME[m.groupId])}</span>` : ''}
           </div>`).join('');
@@ -7395,9 +7395,9 @@ function renderMemberHistorySearch() {
             ${singles.map(s => `<option value="${escapeHtml(s.no)}" ${s.no === dbSenbatsuSingle ? 'selected' : ''}>${escapeHtml(s.no)}th ${escapeHtml(s.title)}</option>`).join('')}
           </select>
           <p class="text-xs text-slate-500 font-semibold">${escapeHtml(current?.no || '')}th「${escapeHtml(current?.title || '')}」選抜 ${members.length}人</p>
-          <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
-            <p class="text-sm font-bold text-slate-800 mb-1">【選抜メンバー】</p>
-            <p class="text-sm text-slate-600 leading-relaxed">${members.map(m => dbNameLink(m.name)).join(' ・ ')}</p>
+          <div class="bg-slate-50 border border-slate-100 rounded p-2 text-xs text-slate-600">
+            <span class="font-bold text-slate-700 block mb-0.5">【選抜メンバー】</span>
+            <span class="break-words leading-relaxed">${members.map(m => dbNameLink(m.name)).join('・')}</span>
           </div>`;
         return;
       }
