@@ -7456,9 +7456,25 @@ function renderMemberHistorySearch() {
           if (roster?.role === 'kenkyuusei' && !member.promotionDate) return 99;
           return 50;
         };
+        const groupOrder = ['akb48', 'ske48', 'nmb48', 'hkt48', 'ngt48', 'stu48'];
+        const memberGroup = (name) => {
+          const rows = history.filter(h => h.name === name);
+          const active = rows.find(h => (!h.joinDate || h.joinDate <= releaseDate) && (!h.endDate || releaseDate <= h.endDate));
+          return (active || rows[0])?.groupId || dbSenbatsuGroup;
+        };
+        const categoryRank = (member) => {
+          const h = historyMap.get(member.name) || history.find(x => x.name === member.name);
+          if (h?.endDate && releaseDate && h.endDate < releaseDate) return 2;
+          return teamRank(member) >= 99 ? 1 : 0;
+        };
         const members = data.members
           .filter(m => m.singles.includes(dbSenbatsuSingle))
           .sort((a, b) => {
+            const ca = categoryRank(a); const cb = categoryRank(b);
+            if (ca !== cb) return ca - cb;
+            const ga = groupOrder.indexOf(memberGroup(a.name));
+            const gb = groupOrder.indexOf(memberGroup(b.name));
+            if (ga !== gb) return ga - gb;
             const ra = teamRank(a); const rb = teamRank(b);
             if (ra !== rb) return ra - rb;
             const ka = a.kana || rosterMap.get(a.name)?.kana || a.name;
