@@ -212,6 +212,14 @@
             <i class="fa-solid fa-music w-4 text-center text-pink-500"></i>
             <span>歌割り</span>
           </button>
+          <button type="button" onclick="navigateFromMenu('members')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
+            <i class="fa-solid fa-address-book w-4 text-center text-pink-500"></i>
+            <span>メンバー一覧</span>
+          </button>
+          <button type="button" onclick="navigateFromMenu('timeline')" class="w-full text-left px-3.5 py-2.5 hover:bg-pink-50 hover:text-pink-600 font-bold flex items-center gap-2.5 transition">
+            <i class="fa-solid fa-chart-area w-4 text-center text-pink-500"></i>
+            <span>人数遷移</span>
+          </button>
         </div>
       </div>
     </div>
@@ -653,6 +661,49 @@
           </div>
         </div>
       </section>
+      <!-- Tab: メンバー一覧（データベースから統合） -->
+      <section id="tab-members" class="tab-content hidden space-y-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
+          <h2 class="text-base font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
+            <i class="fa-solid fa-address-book text-pink-500"></i> メンバー一覧
+          </h2>
+          <div id="dbMemberGroupPills" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-3 flex-1 focus-within:ring-2 focus-within:ring-pink-300">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs"></i>
+              <input type="text" id="dbMemberSearch" oninput="renderDbMembers()" placeholder="名前・かなで検索"
+                     class="w-full bg-transparent text-sm py-2 px-2 focus:outline-none">
+            </div>
+            <select id="dbMemberStatus" onchange="renderDbMembers()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-2 focus:outline-none">
+              <option value="member">現役メンバー</option>
+              <option value="all">卒業生を含む</option>
+            </select>
+            <select id="dbMemberSort" onchange="renderDbMembers()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-2 focus:outline-none">
+              <option value="default">デフォルト順</option>
+              <option value="kana">五十音順</option>
+              <option value="birthday">誕生日順</option>
+              <option value="nearestBirthday">誕生日が近い順</option>
+              <option value="age">年齢順</option>
+              <option value="days">在籍日数順</option>
+            </select>
+          </div>
+          <p id="dbMemberCount" class="text-xs text-slate-500 font-bold"></p>
+          <div id="dbMemberList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- Tab: 人数遷移（データベースから統合） -->
+      <section id="tab-timeline" class="tab-content hidden space-y-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-4">
+          <h2 class="text-base font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
+            <i class="fa-solid fa-chart-area text-pink-500"></i> 人数遷移
+          </h2>
+          <div id="dbTimelineGroupPills" class="flex flex-wrap gap-1.5"></div>
+          <div id="dbTimelineSummary"></div>
+          <div id="dbTimelineYearTabs" class="flex flex-wrap gap-1.5"></div>
+          <div id="dbTimelineList" class="space-y-3"></div>
+        </div>
+      </section>
     </div>
 
     <!-- メンバー詳細コンテンツ -->
@@ -674,6 +725,8 @@
           <i class="fa-solid fa-xmark mr-1"></i> 閉じる
         </button>
       </div>
+
+      <div id="dbMemberProfile" class="hidden bg-white rounded-xl p-4 shadow-sm border border-slate-200"></div>
 
       <!-- メンバー詳細: 統計ビュー -->
       <div id="memberSubView-stats" class="space-y-4">
@@ -1423,7 +1476,7 @@
         return;
       }
 
-      if (targetTab === 'stats' || targetTab === 'milestones' || targetTab === 'birthdays') {
+      if (targetTab === 'stats' || targetTab === 'milestones' || targetTab === 'birthdays' || targetTab === 'members' || targetTab === 'timeline') {
         selectedMemberName = null;
         currentStageKey = null;
         document.getElementById('mainTabsContainer').classList.remove('hidden');
@@ -2040,6 +2093,8 @@
       if (tabName === 'stats') renderStatsTab();
       if (tabName === 'milestones') renderMilestoneTabList();
       if (tabName === 'birthdays') renderBirthdayTabList();
+      if (tabName === 'members') renderDbMembersTab();
+      if (tabName === 'timeline') renderDbTimelineTab();
       if (!skipHash) updateUrlHash();
     }
 
@@ -4698,6 +4753,7 @@
       showAllCoappearanceRanking = false;
 
       renderMemberDetail();
+      renderDbMemberProfile(memberName);
       switchMemberSubTab(currentMemberSubTab || 'stats');
       if (!skipHash) updateUrlHash();
     }
@@ -6004,6 +6060,861 @@ function renderMemberHistorySearch() {
 
     function escapeHtml(str) {
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+  </script>
+  <script>
+    /* =========================
+       メンバー一覧・人数遷移（48グループ データベースから統合）
+       データは members_<group>.json / timeline_<group>.json /
+       member_state_<group>.json を開いたときだけ読み込む
+    ========================= */
+    const DB_GROUPS = [
+      { id: 'akb48', name: 'AKB48' },
+      { id: 'ske48', name: 'SKE48' },
+      { id: 'nmb48', name: 'NMB48' },
+      { id: 'hkt48', name: 'HKT48' },
+      { id: 'ngt48', name: 'NGT48' },
+      { id: 'stu48', name: 'STU48' }
+    ];
+    const DB_GROUP_NAME = Object.fromEntries(DB_GROUPS.map(g => [g.id, g.name]));
+    const dbMembersCache = {};
+    const dbTimelineCache = {};
+    const dbMemberStateCache = {};
+    let dbMemberGroup = 'all';
+    let dbTimelineGroup = 'akb48';
+    let dbTimelineYear = null;
+
+    const DB_GENERATION_ORDER = {
+      AKB48: [
+        "1期生", "1.5期生", "2期生", "3期生", "4期生", "5期生",
+        "6期生", "7期生", "8期生", "9期生", "10期生", "11期生",
+        "12期生", "12.5期生", "13期生", "兼任 / 移籍", "14期生", 
+        "15期生", "ドラフト1期生", "チーム8", "ドラフト2期生",
+        "台湾留学生", "16期生", "ドラフト3期生", "17期生", "18期生", 
+        "19期生", "20期生", "21期生", "22期生"
+      ],
+    
+      SKE48: [
+        "1期生", "2期生", "3期生", "4期生", "5期生", "兼任 / 移籍",
+        "6期生", "ドラフト1期生", "7期生", "ドラフト2期生", "8期生",
+        "ドラフト3期生", "9期生", "10期生", "11期生", "12期生",
+        "13期生", "14期生"
+      ],
+    
+      NMB48: [
+        "1期生", "2期生", "3期生", "兼任 / 移籍", "4期生", 
+        "4.5期生", "ドラフト1期生", "ポスト山田菜々", "ドラフト2期生",
+        "5期生", "ドラフト3期生", "6期生", "7期生", "7.5期生",
+        "8期生", "9期生", "10期生", "11期生"
+      ],
+    
+      HKT48: [
+        "1期生", "兼任 / 移籍", "2期生", "3期生", "ドラフト1期生", 
+        "ドラフト2期生", "4期生", "ドラフト3期生", "5期生", "6期生", 
+        "7期生"
+      ],
+      NGT48: [],
+      STU48: []
+    };
+
+    const DB_GENERATION_MEMBER_ORDER = {
+      AKB48: {
+        "1期生": [
+          "板野友美", "宇佐美友紀", "浦野一美", "大江朝美", "大島麻衣",
+          "折井あゆみ", "川崎希", "小嶋陽菜", "駒谷仁美", "佐藤由加理",
+          "高橋みなみ", "戸島花", "中西里菜", "成田梨紗", "平嶋夏海",
+          "星野みちる", "前田敦子", "増山加弥乃", "峯岸みなみ", "渡邊志穂"
+        ],
+    
+        "1.5期生": [
+          "篠田麻里子"
+        ],
+    
+        "2期生": [
+          "秋元才加", "今井優", "上村彩子", "梅田彩佳", "大島優子",
+          "大堀恵", "奥真奈美", "小野恵令奈", "河西智美", "小林香菜",
+          "佐藤夏希", "高田彩奈", "野呂佳代", "早野薫", "増田有華",
+          "松原夏海", "宮澤佐江"
+        ],
+    
+        "3期生": [
+          "磯怜奈", "井上奈瑠", "大塚亜季", "多田愛佳", "柏木由紀",
+          "片山陽加", "菊地彩香", "坂田涼", "早乙女美樹", "田名部生来",
+          "仲川遥香", "仲谷明香", "野口玲菜", "藤島マリアチカ", "堀江聖夏",
+          "松岡由紀", "米沢瑠美", "渡辺麻友"
+        ],
+    
+        "4期生": [
+          "飯沼友里奈", "瓜屋茜", "大家志津香", "金子智美", "倉持明日香",
+          "小塚里菜", "佐伯美香", "佐藤亜美菜", "鈴木菜絵", "出口陽",
+          "中田ちさと", "中西優香", "成瀬理沙", "藤江れいな", "藤本紗羅",
+          "村中聡美", "吉岡沙葵", "渡辺茉莉絵"
+        ],
+    
+        "5期生": [
+          "有馬優茄", "石田晴香", "内田眞由美", "北原里英", "小原春香",
+          "指原莉乃", "近野莉菜", "冨田麻友", "中塚智実", "仁藤萌乃",
+          "畑山亜梨紗", "宮崎美穂"
+        ],
+    
+        "6期生": [
+          "片野友里恵", "高城亜樹", "西澤沙羅", "野中美郷"
+        ],
+    
+        "7期生": [
+          "岩佐美咲", "上遠野瑞穂", "菊地あやか", "小森美果", "佐藤すみれ",
+          "鈴木紫帆里", "鈴木まりや", "林彩乃", "前田亜美", "松井咲子"
+        ],
+    
+        "8期生": [
+          "浅居円", "石井彩夏", "石部郁", "今井悠理枝", "植木あさ香",
+          "郭グレース", "小松瑞希", "小水七海", "坂本莉央", "佐野友里子",
+          "杉山未来", "冨手麻妙", "西川七海", "三木にこる", "村中聡美"
+        ],
+    
+        "9期生": [
+          "石黒貴己", "伊藤彩夏", "大場美奈", "絹本桃子", "島崎遥香",
+          "島田晴香", "高松恵理", "竹内美宥", "永尾まりや", "中村麻里子",
+          "藤本紗羅", "森杏奈", "山内鈴蘭", "横山由依"
+        ],
+    
+        "10期生": [
+          "阿部マリア", "伊豆田莉奈", "市川美織", "入山杏奈", "岩崎仁美",
+          "加藤玲奈", "金沢有希", "小林茉里奈", "仲俣汐里", "藤田奈那"
+        ],
+    
+        "11期生": [
+          "牛窪紗良", "岡﨑ちなみ", "川栄李奈", "川上麻里奈", "小嶋菜月",
+          "鈴木紫帆里", "豊田早姫", "名取稚菜", "森川彩香", "山口菜有"
+        ],
+    
+        "12期生": [
+          "岩田華怜", "大森美優", "サイード横田絵玲奈", "佐々木優佳里",
+          "鈴木里香", "高橋朱里", "田野優花", "平田梨奈", "武藤十夢"
+        ],
+    
+        "12.5期生": [
+          "江口愛実"
+        ],
+    
+        "13期生": [
+          "相笠萌", "雨宮舞夏", "岩立沙穂", "梅田綾乃", "大島涼花",
+          "岡田彩花", "北汐莉", "北澤早紀", "篠崎彩奈", "髙島祐利奈",
+          "長谷川晴奈", "光宗薫", "村山彩希", "茂木忍", "森山さくら",
+          "渡邊寧々"
+        ],
+    
+        "兼任 / 移籍": [
+          "松井珠理奈", "石田安奈", "木﨑ゆりあ", "古畑奈和", "北川綾巴",
+          "小笠原茉由", "小谷里歩", "白間美瑠", "山本彩", "渡辺美優紀",
+          "矢倉楓子", "渋谷凪咲", "兒玉遥", "中西智代梨", "宮脇咲良",
+          "朝長美桜", "矢吹奈子", "野澤玲奈", "生駒里奈"
+        ],
+    
+        "14期生": [
+          "内山奈月", "岡田奈々", "小嶋真子", "西野未姫", "橋本耀", "前田美月"
+        ],
+    
+        "15期生": [
+          "飯野雅", "市川愛美", "大川莉央", "大和田南那", "込山榛香",
+          "佐藤妃星", "達家真姫宝", "谷口めぐ", "土保瑞希", "福岡聖菜",
+          "向井地美音", "湯本亜美"
+        ],
+    
+        "ドラフト1期生": [
+          "田北香世子", "西山怜那", "後藤萌咲", "下口ひなな",
+          "川本紗矢", "横島亜衿"
+        ],
+    
+        "チーム8": [
+          "坂口渚沙", "横山結衣", "谷川聖", "布谷梨琉", "佐藤七海",
+          "井上美優", "早坂つむぎ", "御供茉白", "佐藤朱", "舞木香純",
+          "伊藤きらら", "長谷川百々花", "岡部麟", "本田仁美", "清水麻璃亜",
+          "髙橋彩音", "吉川七瀬", "小栗有以", "小田えりな", "佐藤栞",
+          "塩原香凜", "左伴彩佳", "藤村菜月", "歌田初夏", "横道侑里",
+          "鈴木優香", "奥洞千捺", "服部有菜", "山本亜依", "野田陽菜乃",
+          "松村美紅", "橋本陽菜", "北玲名", "平野ひかる", "長久玲奈",
+          "坂川陽香", "近藤萌恵里", "髙橋彩香", "永野芹佳", "太田奈緒",
+          "山田菜々美", "福留光帆", "山本瑠香", "大西桃香", "濵咲友菜",
+          "中野郁海", "徳永羚海", "阿部芽唯", "奥原妃奈子", "人見古都音",
+          "蒲地志奈", "谷優里", "奥本陽菜", "下尾みう", "濵松里緒菜",
+          "春本ゆき", "行天優莉奈", "高岡薫", "廣瀬なつき", "立仙愛理",
+          "森脇由衣", "吉田華恋", "福地礼奈", "川原美咲", "岩﨑萌花",
+          "寺田美咲", "尾上美月", "倉野尾成美", "吉野未優", "山田杏華",
+          "谷口もか", "上見天乃", "下青木香鈴", "藤園麗", "宮里莉羅"
+        ],
+    
+        "ドラフト2期生": [
+          "樋渡結依", "久保怜音", "野村奈央", "高橋希良",
+          "西川怜", "山邊歩夢", "千葉恵里"
+        ],
+    
+        "台湾留学生": [
+          "馬嘉伶"
+        ],
+    
+        "16期生": [
+          "浅井七海", "稲垣香織", "梅本和泉", "黒須遥香", "佐藤美波",
+          "庄司なぎさ", "鈴木くるみ", "田口愛佳", "田屋美咲", "長友彩海",
+          "野口菜々美", "播磨七海", "本間麻衣", "前田彩佳", "道枝咲",
+          "武藤小麟", "安田叶", "山内瑞葵", "山根涼羽"
+        ],
+    
+        "ドラフト3期生": [
+          "佐藤詩識", "古川夏凪", "本田そら", "岡田梨奈", "勝又彩央里",
+          "小林蘭", "末永祐月", "永野恵", "矢作萌夏", "大竹ひとみ",
+          "大盛真歩", "神山莉穂", "齋藤陽菜", "石綿星南", "蔵本美結",
+          "多田京加", "原澤音妃", "吉橋柚花"
+        ],
+    
+        "17期生": [
+          "太田有紀", "小濱心音", "佐藤綺星", "橋本恵理子", "長谷川新奈",
+          "畠山希美", "平田侑希", "布袋百椛", "正鋳真優", "水島美結",
+          "山﨑空"
+        ],
+    
+        "18期生": [
+          "秋山由奈", "新井彩永", "工藤華純", "久保姫菜乃",
+          "迫由芽実", "成田香姫乃", "八木愛月", "山口結愛"
+        ],
+    
+        "19期生": [
+          "伊藤百花", "奥本カイリ", "川村結衣", "白鳥沙怜", "花田藍衣"
+        ],
+    
+        "20期生": [
+          "大賀彩姫", "近藤沙樹", "丸山ひなた"
+        ],
+    
+        "21期生": [
+          "髙橋舞桜", "田中沙友利", "牧戸愛茉", "森川優", "渡邉葵心"
+        ],
+    
+        "22期生": [
+          "大西ゆな", "長谷川百々花", "前田衣澄", "山内利乃明"
+        ]
+      },
+    
+      SKE48: {
+        "1期生": [
+          "稲垣ほなみ", "大矢真那", "尾関きはる", "小野晴香", "桑原みずき",
+          "佐藤聖羅", "佐藤実絵子", "柴木愛子", "新海里奈", "鈴木きらら",
+          "高井つき奈", "高田志織", "出口陽", "中西優香", "平田璃香子", 
+          "平松可奈子", "前川愛佳", "松井珠理奈", "松井玲奈", "松下唯", 
+          "森紗雪", "矢神久美", "山下もえ"
+        ],
+    
+        "2期生": [
+          "赤枝里々奈", "阿比留李帆", "井口栞里", "石田安奈", "磯原杏華",
+          "市原佑梨", "内山命", "大島風薫", "加藤智子", "加藤るみ",
+          "鬼頭桃菜", "斉藤真木子", "高柳明音", "橋本あゆみ", "林星香",
+          "古川愛李", "前田栄子", "松本梨奈", "間野春香", "向田茉夏",
+          "山田澪花", "若林倫香"
+        ],
+    
+        "3期生": [
+          "今出舞", "上野圭澄", "小木曽汐莉", "木﨑ゆりあ", "木下有希子",
+          "後藤理沙子", "須田亜香里", "秦佐和子", "半田礼音", "松村香織",
+          "矢方美紀", "柳瀬愛子", "山田恵里伽"
+        ],
+    
+        "4期生": [
+          "犬塚あさな", "梅本まどか", "金子栞", "木本花音", "小林亜実",
+          "小林絵未梨", "酒井萌衣", "柴田阿弥", "高木由麻奈", "竹内舞",
+          "都築里佳", "中村優花", "野々山茉琳", "原望奈美", "水埜帆乃香",
+          "山下ゆかり"
+        ],
+    
+        "5期生": [
+          "市野成美", "岩永亞美", "江籠裕奈", "大脇有紗", "荻野利沙",
+          "菅なな子", "新土居沙也加", "日置実希", "藤本美月", "二村春香",
+          "古畑奈和", "宮前杏実", "山田みずほ"
+        ],
+        
+       "兼任 / 移籍": [
+          "宮澤佐江", "北原里英", "佐藤すみれ", "大場美奈", "山内鈴蘭",
+          "山田菜々", "渡辺美優紀", "田中菜津美", "谷真理佳"
+        ],
+        
+        "6期生": [
+          "青木詩織", "東李苑", "井田玲音名", "伊藤茜", "折戸愛彩",
+          "鎌田菜月", "北川綾巴", "北野瑠華", "北原侑奈", "熊崎晴香",
+          "後藤真由子", "佐々木柚香", "空美夕日", "竹内彩姫", "野口由芽",
+          "日高優月", "宮脇理子", "矢野杏月", "山田樹奈", "山本由香"
+        ],
+    
+        "ドラフト1期生": [
+          "松本慈子", "荒井優希", "神門沙樹", "惣田紗莉渚",
+          "髙塚夏生", "小石公美子", "髙寺沙菜", "福士奈央"
+        ],
+    
+        "7期生": [
+          "相川暖花", "浅井裕華", "太田彩夏", "小畑優奈", "片岡成美",
+          "川崎成美", "後藤楽々", "末永桜花", "杉山愛佳", "髙畑結希",
+          "辻のぞみ", "野島樺乃", "町音葉", "村井純奈", "和田愛菜"
+        ],
+    
+        "ドラフト2期生": [
+          "一色嶺奈", "上村亜柚香", "白井琴望", "水野愛理", "菅原茉椰"
+        ],
+    
+        "8期生": [
+          "渥美彩羽", "石川咲姫", "石黒友月", "井上瑠夏", "大芝りんか",
+          "岡田美紅", "川合杏奈", "北川愛乃", "倉島杏実", "小林佳乃",
+          "坂本真凛", "佐藤佳穂", "白雪希明", "仲村和泉", "野々垣美希",
+          "野村実代", "深井ねがい", "森平莉子", "矢作有紀奈"
+        ],
+    
+        "ドラフト3期生": [
+          "大谷悠妃", "上妻ほの香", "中野愛理", "西満里奈", "平田詩奈"
+        ],
+    
+        "9期生": [
+          "青海ひな乃", "赤堀君江", "安達玲奈", "荒野姫楓", "池田楓",
+          "石川花音", "入内嶋涼", "大橋真子", "大場紗也加", "岡本彩夏",
+          "川嶋美晴", "白井友紀乃", "杉山菜田里", "鈴木愛菜", "鈴木恋奈",
+          "竹内ななみ", "田辺美月", "中坂美祐", "平野百菜", "藤本冬香"
+        ],
+    
+        "10期生": [
+          "青木莉樺", "五十嵐早香", "石塚美月", "伊藤実希", "加藤結",
+          "木内俐椛子", "鬼頭未来", "澤田奏音", "杉山歩南", "西井美桜",
+          "林美澪"
+        ],
+    
+        "11期生": [
+          "大村杏", "篠原京香", "杉本りいな", "原優寧", "森本くるみ",
+          "山村さくら", "脇田葵"
+        ],
+    
+        "12期生": [
+          "伊藤虹々美", "奥野心羽", "柿元礼愛", "加藤皐生", "河村優愛",
+          "倉本羽菜", "鈴木愛來", "高村紗弥", "長谷川雅", "松川みゆ",
+          "南澤恋々"
+        ],
+    
+        "13期生": [
+          "太田愛恵", "川村昇子", "久保田怜", "雲井紗菜", "桒原椿",
+          "近藤海琴", "桜井愛莉咲", "佐々木希美", "立花菖", "田村真悠",
+          "聖遥花", "福原心春", "宮本倫花", "横井志穂"
+        ],
+    
+        "14期生": [
+          "飯田ゆら", "池田有沙", "竹下茉莉花", "中尾楓華", "矢島凪"
+        ]
+      },
+      
+      NMB48: {
+        "1期生": [
+          "太田里織菜", "小笠原茉由", "沖田彩華", "門脇佳奈子", "川上礼奈",
+          "岸野里香", "木下春奈", "木下百花", "小谷里歩", "小柳有沙",
+          "近藤里奈", "篠原栞那", "上西恵", "白間美瑠", "原みづき",
+          "肥川彩愛", "福本愛菜", "松田栞", "森彩華", "山内彩花",
+          "山岸奈津美", "山口夕輝", "山田菜々", "山本彩", "吉田朱里",
+          "渡辺美優紀"
+        ],
+        "2期生": [
+          "東由樹", "石田優美", "鵜野みずき", "大谷莉子", "岡田梨紗子",
+          "古賀成美", "小鷹狩佑香", "佐藤天彩", "島田玲奈", "城恵理子",
+          "高野祐衣", "瀧山あかね", "谷川愛梨", "中川紘美", "西澤瑠莉奈",
+          "林萌々香", "藤田留奈", "三田麻央", "村上文香", "村瀬紗英",
+          "矢倉楓子", "山本ひとみ", "與儀ケイラ"
+        ],
+        "3期生": [
+          "赤澤萌乃", "石川こころ", "石塚朱莉", "井尻晏菜", "植田碧麗",
+          "梅原真子", "太田夢莉", "加藤夕夏", "上枝恵美加", "日下このみ",
+          "久代梨奈", "黒川葉月", "河野早紀", "小林莉加子", "佐々木七海",
+          "杉本香乃", "高山梨子", "東郷青空", "久田莉子", "三浦亜莉沙",
+          "室加奈子", "薮下柊", "山内つばさ"
+        ],
+        "兼任 / 移籍": [
+          "梅田彩佳", "柏木由紀", "藤江れいな", "横山由依", "市川美織",
+          "高柳明音", "村重杏奈"
+        ],
+        "4期生": [
+          "明石奈津子", "石原雅子", "大段舞依", "小川乃愛", "川上千尋",
+          "渋谷凪咲", "嶋崎百萌香", "杉野莉沙", "照井穂乃佳", "中野麗来",
+          "西村愛華", "廣瀬聖七", "松岡知穂", "松村芽久未", "森田彩花",
+          "山尾梨奈"
+        ],
+        "4.5期生": [
+          "城恵理子"
+        ],
+        "ドラフト1期生": [
+          "須藤凜々花", "武井紗良", "磯佳奈江", "内木志"
+        ],
+        "ポスト山田菜々": [
+          "植村梓"
+        ],
+        "ドラフト2期生": [
+          "西仲七海", "本郷柚巴", "柴田優衣", "堀詩音", "安藤愛璃菜",
+          "村中有基", "安田桃寧"
+        ],
+        "5期生": [
+          "岩田桃夏", "梅山恋和", "小嶋花梨", "清水里香", "上西怜",
+          "中川美音", "水田詩織", "溝川実来", "山田寿々", "山本彩加"
+        ],
+        "ドラフト3期生": [
+          "安部若菜", "泉綾乃", "河野奈々帆", "前田令子", "溝渕麻莉亜",
+          "大澤藍", "坂本夏海", "佐藤亜海", "杉浦琴音", "中野美来",
+          "山崎亜美瑠", "大田莉央奈", "塩月希依音", "南羽諒", "山本望叶"
+        ],
+        "6期生": [
+          "大段結愛", "岡本怜奈", "小川結夏", "北村真菜", "小林莉奈",
+          "貞野遥香", "菖蒲まりん", "新澤菜央", "出口結菜", "南波陽向",
+          "原かれん", "堀ノ内百香", "三宅ゆりあ", "横野すみれ"
+        ],
+        "7期生": [
+          "浅尾桃香", "折坂心春", "瓶野神音", "黒田楓和", "佐月愛果",
+          "隅野和奏", "早川夢菜", "平山真衣", "眞鍋杏樹", "芳野心咲",
+          "和田海佑"
+        ],
+        "7.5期生": [
+          "李始燕"
+        ],
+        "8期生": [
+          "池帆乃香", "黒島咲花", "坂下真心", "坂田心咲", "坂本理紗",
+          "桜田彩叶", "高橋紗恵", "龍本弥生", "田中雪乃", "福野杏実",
+          "松岡さくら", "松野美桜", "松本海日菜", "山本光"
+        ],
+        "9期生": [
+          "青原優花", "青原和花", "池田典愛", "板垣心和", "衣笠彩実",
+          "阪本玲央", "渋谷紗雪", "田中美空", "西由真", "西島梨央",
+          "西田帆花", "二瓶愛美", "芳賀礼", "舟橋礼菜", "古川雪乃",
+          "宮本杏海", "吉見純音"
+        ],
+        "10期生": [
+          "石山千尋", "岩波柚花", "内田愛彩", "木根彩呂花", "澁谷愛紗南",
+          "高橋ことね", "竹田京加", "田中ミリア", "中川朋香", "永田楓花",
+          "三鴨くるみ", "宮崎紗衣", "宮原心音", "村井悠莉", "山口美桜"
+        ],
+        "11期生": [
+          "赤松昊", "岡腰星来", "桜井ひまり", "善家侑莉花", "高橋樹奈",
+          "田中れい", "谷口詩乃", "西住美咲妃", "福原琴美", "藪内陽花",
+          "和田承子"
+        ]
+      },
+      
+      "HKT48": {
+        "1期生": [
+          "穴井千尋", "安陪恭加", "今田美奈", "植木南央", "江藤彩也香",
+          "熊沢世莉奈", "兒玉遥", "古森結衣", "下野由貴", "菅本裕子",
+          "田中菜津美", "谷口愛理", "仲西彩佳", "中西智代梨", "深川舞子",
+          "松岡菜摘", "宮脇咲良", "村重杏奈", "本村碧唯", "森保まどか",
+          "若田部遥"
+        ],
+    
+        "兼任 / 移籍": [
+          "多田愛佳", "指原莉乃", "木本花音"
+        ],
+    
+        "2期生": [
+          "秋吉優花", "伊藤来笑", "井上由莉耶", "岩花詩乃", "宇井真白",
+          "上野遥", "梅本泉", "岡田栞奈", "岡本尚子", "草場愛",
+          "神志那結衣", "後藤泉", "駒田京伽", "坂口理子", "田島芽瑠",
+          "田中優香", "谷真理佳", "冨吉明日香", "朝長美桜", "渕上舞",
+          "山田麻莉奈"
+        ],
+    
+        "3期生": [
+          "荒巻美咲", "栗原紗英", "坂本愛玲菜", "田中美久", "筒井莉子",
+          "外薗葉月", "矢吹奈子", "山内祐奈", "山下エミリー"
+        ],
+    
+        "ドラフト1期生": [
+          "山本茉央"
+        ],
+    
+        "ドラフト2期生": [
+          "松岡はな", "村川緋杏", "今村麻莉愛"
+        ],
+    
+        "4期生": [
+          "運上弘菜", "小田彩加", "音嶋莉沙", "堺萌香", "清水梨央",
+          "武田智加", "地頭江音々", "月足天音", "豊永阿紀", "松本日向",
+          "宮﨑想乃"
+        ],
+    
+        "ドラフト3期生": [
+          "伊藤優絵瑠", "渡部愛加里", "馬場彩華", "石安伊", "松田祐実"
+        ],
+    
+        "5期生": [
+          "石橋颯", "市村愛里", "小川紗奈", "上島楓", "川平聖",
+          "工藤陽香", "栗山梨奈", "後藤陽菜乃", "坂本りの", "竹本くるみ",
+          "田中伊桜莉", "長野雅", "水上凜巳花", "村上和叶"
+        ],
+    
+        "6期生": [
+          "生野莉奈", "井澤美優", "石松結菜", "猪原絆愛", "江口心々華",
+          "大内梨果", "大庭凜咲", "川島夕奈", "北川陽彩", "渋井美奈",
+          "立花心良", "福井可憐", "藤野心葉", "松本羽麗", "最上奈那華",
+          "森﨑冴彩", "安井妃奈", "梁瀬鈴雅"
+        ],
+    
+        "7期生": [
+          "青木日菜子", "石井彩音", "石川歩実優", "猪島莉玲亜", "江浦優香",
+          "片平紗麗", "呉優菜", "堤楓夏", "靏川那智", "中野南実",
+          "長野らら", "松永悠良", "松本苺花", "山川万里愛", "吉田めい",
+          "龍頭綺音"
+        ]
+      }
+    };
+
+    async function dbFetchJson(file) {
+      try {
+        const res = await fetch(file);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function loadDbMembers(groupId) {
+      if (!(groupId in dbMembersCache)) {
+        dbMembersCache[groupId] = (await dbFetchJson(`members_${groupId}.json`)) || [];
+      }
+      return dbMembersCache[groupId];
+    }
+
+    async function loadDbAllMembers() {
+      const lists = await Promise.all(DB_GROUPS.map(g => loadDbMembers(g.id)));
+      return lists.flat();
+    }
+
+    function dbPillHtml(label, active, onclick) {
+      const cls = active
+        ? 'bg-pink-600 text-white border border-pink-600'
+        : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-pink-50 hover:text-pink-600';
+      return `<button type="button" onclick="${onclick}" class="${cls} text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap transition">${escapeHtml(label)}</button>`;
+    }
+
+    function dbMemberLabel(m) {
+      if (m.status === 'graduated') return '卒業';
+      if (dbMemberGroup === 'all') return DB_GROUP_NAME[m.groupId] || '';
+      if (m.role && m.role.startsWith('チーム')) return m.role;
+      if (m.role === 'kenkyuusei') return `${m.generation}研究生`;
+      return m.generation || '';
+    }
+
+    function dbCalcAge(birthday) {
+      if (!birthday) return null;
+      const today = new Date();
+      const birth = new Date(birthday + 'T00:00:00');
+      let age = today.getFullYear() - birth.getFullYear();
+      const md = (today.getMonth() - birth.getMonth()) || (today.getDate() - birth.getDate());
+      if (md < 0) age--;
+      return age;
+    }
+
+    function dbDaysBetween(startStr, endStr) {
+      const start = new Date(startStr + 'T00:00:00');
+      const end = endStr ? new Date(endStr + 'T00:00:00') : new Date();
+      end.setHours(0, 0, 0, 0);
+      return Math.floor((end - start) / 86400000) + 1;
+    }
+
+    function dbNextBirthday(birthday) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const birth = new Date(birthday + 'T00:00:00');
+      let next = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
+      if (next < today) next.setFullYear(today.getFullYear() + 1);
+      return next;
+    }
+
+    function dbFormatDate(dateStr) {
+      if (!dateStr) return '-';
+      const [y, m, d] = dateStr.split('-');
+      return `${y}/${m}/${d}`;
+    }
+
+    async function renderDbMembersTab() {
+      const pills = document.getElementById('dbMemberGroupPills');
+      if (pills && !pills.dataset.ready) {
+        pills.dataset.ready = '1';
+      }
+      if (pills) {
+        pills.innerHTML =
+          dbPillHtml('全グループ', dbMemberGroup === 'all', "setDbMemberGroup('all')") +
+          DB_GROUPS.map(g => dbPillHtml(g.name, dbMemberGroup === g.id, `setDbMemberGroup('${g.id}')`)).join('');
+      }
+      await renderDbMembers();
+    }
+
+    function setDbMemberGroup(groupId) {
+      dbMemberGroup = groupId;
+      renderDbMembersTab();
+    }
+
+    async function renderDbMembers() {
+      const listEl = document.getElementById('dbMemberList');
+      if (!listEl) return;
+      const status = document.getElementById('dbMemberStatus')?.value || 'member';
+      const sort = document.getElementById('dbMemberSort')?.value || 'default';
+      const query = (document.getElementById('dbMemberSearch')?.value || '').trim();
+
+      let members = dbMemberGroup === 'all'
+        ? await loadDbAllMembers()
+        : await loadDbMembers(dbMemberGroup);
+
+      if (status === 'member') members = members.filter(m => m.status === 'member');
+      if (query) {
+        members = members.filter(m =>
+          (m.name || '').includes(query) || (m.kana || '').replace(/\s/g, '').includes(query.replace(/\s/g, '')));
+      }
+
+      const groupOrder = DB_GROUPS.map(g => g.id);
+      const masterIndex = (m) => {
+        const groupName = DB_GROUP_NAME[m.groupId];
+        const master = (typeof MASTER_MEMBER_ORDER_BY_GROUP !== 'undefined' && MASTER_MEMBER_ORDER_BY_GROUP[groupName]) || [];
+        const grad = (typeof GRADUATED_MEMBER_ORDER_BY_GROUP !== 'undefined' && GRADUATED_MEMBER_ORDER_BY_GROUP[groupName]) || [];
+        const i = master.indexOf(m.name);
+        if (i !== -1) return i;
+        const j = grad.indexOf(m.name);
+        return j !== -1 ? 1000 + j : 2000;
+      };
+
+      members = [...members];
+      if (sort === 'kana') {
+        members.sort((a, b) => (a.kana || '').localeCompare(b.kana || '', 'ja'));
+      } else if (sort === 'birthday') {
+        members.sort((a, b) => (a.birthday || '').slice(5).localeCompare((b.birthday || '').slice(5)));
+      } else if (sort === 'nearestBirthday') {
+        members.sort((a, b) => dbNextBirthday(a.birthday) - dbNextBirthday(b.birthday));
+      } else if (sort === 'age') {
+        members.sort((a, b) => (a.birthday || '').localeCompare(b.birthday || ''));
+      } else if (sort === 'days') {
+        members.sort((a, b) => dbDaysBetween(b.joinDate, b.graduationDate) - dbDaysBetween(a.joinDate, a.graduationDate));
+      } else {
+        members.sort((a, b) => {
+          const g = groupOrder.indexOf(a.groupId) - groupOrder.indexOf(b.groupId);
+          if (g !== 0) return g;
+          const r = masterIndex(a) - masterIndex(b);
+          if (r !== 0) return r;
+          return (a.kana || '').localeCompare(b.kana || '', 'ja');
+        });
+      }
+
+      const countEl = document.getElementById('dbMemberCount');
+      if (countEl) countEl.textContent = `${members.length}人`;
+
+      listEl.innerHTML = members.map(m => {
+        let sub = m.kana || '';
+        if (sort === 'birthday' || sort === 'age') {
+          sub = m.birthday ? `${dbFormatDate(m.birthday)} (${dbCalcAge(m.birthday)}歳)` : '-';
+        } else if (sort === 'nearestBirthday' && m.birthday) {
+          const days = Math.round((dbNextBirthday(m.birthday) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+          sub = `${m.birthday.slice(5).replace('-', '/')} (あと${days}日)`;
+        } else if (sort === 'days' && m.joinDate) {
+          sub = `${dbDaysBetween(m.joinDate, m.graduationDate).toLocaleString()}日 (${dbFormatDate(m.joinDate)} 〜${m.graduationDate ? ' ' + dbFormatDate(m.graduationDate) : ''})`;
+        }
+        const badgeCls = m.status === 'graduated'
+          ? 'bg-slate-200 text-slate-500'
+          : 'bg-pink-100 text-pink-700';
+        return `
+          <button type="button" onclick="openMemberDetail('${escapeHtml(m.name)}')"
+                  class="text-left bg-slate-50 hover:bg-pink-50 border border-slate-200 hover:border-pink-300 rounded-lg px-3 py-2.5 transition">
+            <span class="flex items-center justify-between gap-1.5">
+              <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(m.name)}</span>
+              <span class="${badgeCls} text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">${escapeHtml(dbMemberLabel(m))}</span>
+            </span>
+            <span class="block text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(sub)}</span>
+          </button>`;
+      }).join('') || '<p class="text-xs text-slate-400 col-span-full text-center py-6">該当するメンバーがいません</p>';
+    }
+
+    /* メンバー詳細にプロフィール（誕生日・期・加入日など）を出す */
+    async function renderDbMemberProfile(memberName) {
+      const el = document.getElementById('dbMemberProfile');
+      if (!el) return;
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      const members = await loadDbAllMembers();
+      if (selectedMemberName !== memberName) return;
+      const m = members.find(x => x.name === memberName);
+      if (!m) return;
+      const roleLabel = m.role === 'kenkyuusei' ? '研究生'
+        : (m.role && m.role.startsWith('チーム')) ? m.role : '正規メンバー';
+      const rows = [
+        ['読み', m.kana],
+        ['グループ', `${DB_GROUP_NAME[m.groupId] || ''} ${m.generation || ''}・${roleLabel}`],
+        ['誕生日', m.birthday ? `${dbFormatDate(m.birthday)} (${dbCalcAge(m.birthday)}歳)` : null],
+        ['加入日', m.joinDate ? `${dbFormatDate(m.joinDate)} (${dbDaysBetween(m.joinDate, m.graduationDate).toLocaleString()}日)` : null],
+        ['卒業日', m.graduationDate ? dbFormatDate(m.graduationDate) : null]
+      ].filter(([, v]) => v);
+      el.innerHTML = `
+        <h3 class="text-sm font-bold text-slate-800 border-b pb-2 mb-2 flex items-center gap-2">
+          <i class="fa-solid fa-address-card text-pink-500"></i> プロフィール
+        </h3>
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
+          ${rows.map(([k, v]) => `<dt class="font-bold text-slate-500">${k}</dt><dd class="text-slate-800 font-semibold">${escapeHtml(v)}</dd>`).join('')}
+        </dl>`;
+      el.classList.remove('hidden');
+    }
+
+    /* =========================
+       人数遷移
+    ========================= */
+    async function renderDbTimelineTab() {
+      const pills = document.getElementById('dbTimelineGroupPills');
+      if (pills) {
+        pills.innerHTML = DB_GROUPS.map(g =>
+          dbPillHtml(g.name, dbTimelineGroup === g.id, `setDbTimelineGroup('${g.id}')`)).join('');
+      }
+      await renderDbTimeline();
+    }
+
+    function setDbTimelineGroup(groupId) {
+      dbTimelineGroup = groupId;
+      dbTimelineYear = null;
+      renderDbTimelineTab();
+    }
+
+    function setDbTimelineYear(year) {
+      dbTimelineYear = year;
+      renderDbTimeline();
+    }
+
+    async function renderDbTimeline() {
+      const summaryEl = document.getElementById('dbTimelineSummary');
+      const yearEl = document.getElementById('dbTimelineYearTabs');
+      const listEl = document.getElementById('dbTimelineList');
+      if (!listEl) return;
+      const groupId = dbTimelineGroup;
+      const groupName = DB_GROUP_NAME[groupId];
+
+      if (!(groupId in dbTimelineCache)) {
+        dbTimelineCache[groupId] = await dbFetchJson(`timeline_${groupId}.json`);
+      }
+      if (!(groupId in dbMemberStateCache)) {
+        dbMemberStateCache[groupId] = await dbFetchJson(`member_state_${groupId}.json`);
+      }
+      if (dbTimelineGroup !== groupId) return;
+      const timelineRaw = dbTimelineCache[groupId];
+      const memberState = dbMemberStateCache[groupId];
+
+      if (!timelineRaw || !timelineRaw.length) {
+        if (summaryEl) summaryEl.innerHTML = '';
+        if (yearEl) yearEl.innerHTML = '';
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${escapeHtml(groupName)}の人数遷移データはまだありません</p>`;
+        return;
+      }
+
+      let current = 0;
+      const timeline = timelineRaw.map(card => ({
+        ...card,
+        events: card.events.map(event => {
+          current += Number(event.delta || 0);
+          return { ...event, currentValue: current };
+        })
+      }));
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const currentCount = timeline
+        .filter(c => c.date <= todayStr)
+        .reduce((sum, c) => sum + c.events.reduce((s, e) => s + Number(e.delta || 0), 0), 0);
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">${escapeHtml(groupName)} 人数推移</div>
+            <div class="text-3xl font-bold text-pink-600 leading-tight">${currentCount}人</div>
+            <div class="text-[11px] text-slate-400">現在</div>
+          </div>`;
+      }
+
+      const years = [...new Set(timeline.map(t => t.date.slice(0, 4)))].sort();
+      if (!dbTimelineYear || (dbTimelineYear !== 'all' && !years.includes(dbTimelineYear))) {
+        dbTimelineYear = years[years.length - 1];
+      }
+      if (yearEl) {
+        yearEl.innerHTML =
+          dbPillHtml('全て', dbTimelineYear === 'all', "setDbTimelineYear('all')") +
+          years.map(y => dbPillHtml(y, dbTimelineYear === y, `setDbTimelineYear('${y}')`)).join('');
+      }
+
+      const grouped = dbGroupedGenerations(groupName, memberState);
+      const cards = dbTimelineYear === 'all'
+        ? timeline
+        : timeline.filter(t => t.date.startsWith(dbTimelineYear));
+
+      listEl.innerHTML = cards.map(card => {
+        const eventsHtml = card.events.map(event => `
+          <div class="flex justify-between gap-3 text-xs border-b border-slate-100 pb-1.5">
+            <span class="font-semibold text-slate-700">${escapeHtml(event.text)}</span>
+            <span class="whitespace-nowrap">
+              <span class="font-bold text-pink-600">${event.currentValue}人</span>
+              ${event.delta ? `<span class="text-slate-400 ml-1.5">${event.delta > 0 ? '+' : ''}${event.delta}</span>` : ''}
+            </span>
+          </div>`).join('');
+        const active = dbActiveMembersByDate(card.date, memberState, grouped);
+        const membersHtml = active.map(g => `
+          <div>
+            <div class="text-[11px] font-bold text-pink-600">${escapeHtml(g.generation)}</div>
+            <div class="text-[11px] leading-relaxed text-slate-600">${g.members.map(escapeHtml).join('・')}</div>
+          </div>`).join('');
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+            <div class="text-sm font-bold text-slate-800 border-b border-slate-200 pb-1.5">${dbFormatDate(card.date)}</div>
+            <div class="space-y-1.5">${eventsHtml}</div>
+            ${membersHtml ? `<div class="space-y-2 pt-1">${membersHtml}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function dbGroupedGenerations(groupName, memberState) {
+      const groupedMap = new Map();
+      Object.entries(memberState || {}).forEach(([name, periods]) => {
+        if (!Array.isArray(periods)) return;
+        periods.forEach(p => {
+          if (!p || !p.generation) return;
+          const gen = String(p.generation).trim();
+          if (!groupedMap.has(gen)) groupedMap.set(gen, new Set());
+          groupedMap.get(gen).add(name);
+        });
+      });
+      const orderList = (typeof DB_GENERATION_ORDER !== 'undefined' && DB_GENERATION_ORDER[groupName]) || [];
+      return Array.from(groupedMap.entries())
+        .sort((a, b) => {
+          const oa = orderList.indexOf(a[0]);
+          const ob = orderList.indexOf(b[0]);
+          return (oa === -1 ? 9999 : oa) - (ob === -1 ? 9999 : ob);
+        })
+        .map(([gen, names]) => {
+          const order = (typeof DB_GENERATION_MEMBER_ORDER !== 'undefined' &&
+            DB_GENERATION_MEMBER_ORDER[groupName] && DB_GENERATION_MEMBER_ORDER[groupName][gen]) || [];
+          return {
+            generation: gen,
+            members: Array.from(names).sort((a, b) => {
+              const ai = order.indexOf(a);
+              const bi = order.indexOf(b);
+              if (ai === -1 && bi === -1) return 0;
+              if (ai === -1) return 1;
+              if (bi === -1) return -1;
+              return ai - bi;
+            })
+          };
+        });
+    }
+
+    function dbActiveMembersByDate(date, memberState, grouped) {
+      const target = new Date(date + 'T00:00:00').getTime();
+      const result = [];
+      grouped.forEach(group => {
+        const active = group.members.filter(name => {
+          const periods = (memberState || {})[name];
+          if (!Array.isArray(periods)) return false;
+          return periods.some(p => {
+            if (p.generation !== group.generation) return false;
+            const start = new Date(p.start + 'T00:00:00').getTime();
+            const end = p.end ? new Date(p.end + 'T00:00:00').getTime() : Infinity;
+            return start <= target && target < end;
+          });
+        });
+        if (active.length) result.push({ generation: group.generation, members: active });
+      });
+      return result;
     }
   </script>
 </body>
