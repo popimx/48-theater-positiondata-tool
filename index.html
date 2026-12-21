@@ -6886,12 +6886,17 @@ function renderMemberHistorySearch() {
       if (selectedMemberName !== memberName) return;
       const m = members.find(x => x.name === memberName);
       if (!m) return;
+      const hist = (await loadDbHistory()).find(x => x.name === memberName && x.groupId === m.groupId);
+      const periods = (hist?.periods || []).slice().sort((a, b) => a.joinDate.localeCompare(b.joinDate));
+      const joinLabel = periods.length > 1
+        ? `${periods.map(p => `${dbFormatDate(p.joinDate)}〜${p.current ? '' : dbFormatDate(p.endDate)}`).join('、')} (${hist.tenureDays.toLocaleString()}日)`
+        : (m.joinDate ? `${dbFormatDate(m.joinDate)} (${dbDaysBetween(m.joinDate, m.graduationDate).toLocaleString()}日)` : null);
       const generationLabel = /期$/.test(m.generation || '') ? `${m.generation}生` : (m.generation || '');
       const rows = [
         ['読み', m.kana],
         ['グループ', `${DB_GROUP_NAME[m.groupId] || ''} ${generationLabel}`.trim()],
         ['誕生日', m.birthday ? `${dbFormatDate(m.birthday)} (${dbCalcAge(m.birthday)}歳)` : null],
-        ['加入日', m.joinDate ? `${dbFormatDate(m.joinDate)} (${dbDaysBetween(m.joinDate, m.graduationDate).toLocaleString()}日)` : null],
+        ['加入日', joinLabel],
         ['卒業日', m.graduationDate ? dbFormatDate(m.graduationDate) : null]
       ].filter(([, v]) => v);
       el.innerHTML = `
