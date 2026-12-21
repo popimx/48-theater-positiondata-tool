@@ -49,7 +49,8 @@
     { "title": "Four Leaf Clover", "file": "songparts_ske48_zuttokimi_fourleafclover.json" },
     { "title": "とびっきりのありがとうをキミに", "file": "songparts_ske48_zuttokimi_tobikkirinoarigatowokimini.json" },
     { "title": "光を集めて", "file": "songparts_ske48_zuttokimi_hikariwoatsumete.json" },
-    { "title": "Jump! Jump! jamboree☆S!!!", "file": "songparts_ske48_zuttokimi_jumpjumpjamborees.json" }
+    { "title": "Jump! Jump! jamboree☆S!!!", "file": "songparts_ske48_zuttokimi_jumpjumpjamborees.json" },
+    { "title": "楽園じゃない世界で", "file": "songparts_ske48_zuttokimi_rakuenjanaiseikaide.json" }
   ],
   "AKB48「M.T.に捧ぐ」公演": [
     { "title": "始まる。", "file": "songparts_akb48_mtnisasagu_hajimaru.json" },
