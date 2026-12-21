@@ -65,6 +65,7 @@
   ],
   "NMB48「無限大ノック」公演": [
     {"title": "がっつきガールズ", "file": "songparts_nmb48_mugendaiknock_gattsukigirls.json"},
-    {"title": "春一番が吹く頃", "file": "songparts_nmb48_mugendaiknock_haruichibangafukukoro.json"}
+    {"title": "春一番が吹く頃", "file": "songparts_nmb48_mugendaiknock_haruichibangafukukoro.json"},
+    {"title": "スワンボート", "file": "songparts_nmb48_mugendaiknock_swanboat.json"}
   ]
 }
