@@ -7128,7 +7128,24 @@ function renderMemberHistorySearch() {
 
     async function loadDbHistory() {
       if (!dbHistoryCache) {
-        dbHistoryCache = (await dbFetchJson('members_history.json')) || [];
+        const rows = (await dbFetchJson('members_history.json')) || [];
+        const merged = new Map();
+        for (const h of rows) {
+          const key = `${h.groupId}:${h.name}`;
+          const days = h.joinDate ? dbDaysBetween(h.joinDate, h.current ? '' : h.endDate) : 0;
+          if (!merged.has(key)) {
+            merged.set(key, { ...h, tenureDays: days });
+          } else {
+            const m = merged.get(key);
+            m.tenureDays += days;
+            if (h.joinDate && (!m.joinDate || h.joinDate < m.joinDate)) m.joinDate = h.joinDate;
+            if (h.current) { m.current = true; m.endDate = null; }
+            else if (!m.current && h.endDate && (!m.endDate || h.endDate > m.endDate)) m.endDate = h.endDate;
+            if (h.graduationAnnounceDate && (!m.graduationAnnounceDate || h.graduationAnnounceDate > m.graduationAnnounceDate)) m.graduationAnnounceDate = h.graduationAnnounceDate;
+            if (h.firstSenbatsuDate && (!m.firstSenbatsuDate || h.firstSenbatsuDate < m.firstSenbatsuDate)) m.firstSenbatsuDate = h.firstSenbatsuDate;
+          }
+        }
+        dbHistoryCache = [...merged.values()];
       }
       return dbHistoryCache;
     }
@@ -7313,7 +7330,7 @@ function renderMemberHistorySearch() {
         .filter(h => dbTenureGroup === 'all' || h.groupId === dbTenureGroup)
         .map(h => {
           const date = h.current ? today : h.endDate;
-          const days = dbDaysBetween(h.joinDate, h.current ? '' : h.endDate);
+          const days = h.tenureDays ?? dbDaysBetween(h.joinDate, h.current ? '' : h.endDate);
           return { ...h, date, days, age: { totalDays: days } };
         })
         .sort((a, b) => b.days - a.days);
