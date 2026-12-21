@@ -47,7 +47,8 @@
     { "title": "我儘", "file": "songparts_ske48_zuttokimi_wagamama.json" },
     { "title": "私の青春", "file": "songparts_ske48_zuttokimi_watashinoseishun.json" },
     { "title": "Four Leaf Clover", "file": "songparts_ske48_zuttokimi_fourleafclover.json" },
-    { "title": "とびっきりのありがとうをキミに", "file": "songparts_ske48_zuttokimi_tobikkirinoarigatowokimini.json" }
+    { "title": "とびっきりのありがとうをキミに", "file": "songparts_ske48_zuttokimi_tobikkirinoarigatowokimini.json" },
+    { "title": "光を集めて", "file": "songparts_ske48_zuttokimi_hikariwoatsumete.json" }
   ],
   "AKB48「M.T.に捧ぐ」公演": [
     { "title": "始まる。", "file": "songparts_akb48_mtnisasagu_hajimaru.json" },

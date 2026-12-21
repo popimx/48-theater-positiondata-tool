@@ -1,0 +1,334 @@
+{
+  "stage": "チームS「ずっと君を探している」公演",
+  "title": "光を集めて",
+  "posCount": 12,
+  "sections": [
+    {
+      "partTitle": "イントロサビ",
+      "singers": null,
+      "lyrics": "偶然が絡み合って  一人一人出会って\n重なり合うこのメロディー",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 8, "x": -6, "y": 3 },
+        { "pos": 2, "x": -3, "y": 3 },
+        { "pos": 11, "x": 3, "y": 3 },
+        { "pos": 12, "x": 6, "y": 3 },
+        { "pos": 6, "x": -5, "y": 2 },
+        { "pos": 4, "x": -2, "y": 2 },
+        { "pos": 9, "x": 2, "y": 2 },
+        { "pos": 7, "x": 5, "y": 2 },
+        { "pos": 1, "x": -4, "y": 1 },
+        { "pos": 10, "x": -1, "y": 1 },
+        { "pos": 5, "x": 1, "y": 1 },
+        { "pos": 3, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [1, 10, 5, 3],
+      "lyrics": "精一杯踏み込んだペダルは",
+      "formation": [
+        { "pos": 8, "x": -5, "y": 3 },
+        { "pos": 4, "x": -2, "y": 3 },
+        { "pos": 9, "x": 2, "y": 3 },
+        { "pos": 12, "x": 5, "y": 3 },
+        { "pos": 2, "x": -6, "y": 2 },
+        { "pos": 6, "x": -3, "y": 2 },
+        { "pos": 7, "x": 3, "y": 2 },
+        { "pos": 11, "x": 6, "y": 2 },
+        { "pos": 1, "x": -4, "y": 1 },
+        { "pos": 10, "x": -1, "y": 1 },
+        { "pos": 5, "x": 1, "y": 1 },
+        { "pos": 3, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [2, 6, 7, 11],
+      "lyrics": "(ペダルは)",
+      "formation": [
+        { "pos": 8, "x": -5, "y": 3 },
+        { "pos": 4, "x": -2, "y": 3 },
+        { "pos": 9, "x": 2, "y": 3 },
+        { "pos": 12, "x": 5, "y": 3 },
+        { "pos": 2, "x": -6, "y": 2 },
+        { "pos": 6, "x": -3, "y": 2 },
+        { "pos": 7, "x": 3, "y": 2 },
+        { "pos": 11, "x": 6, "y": 2 },
+        { "pos": 5, "x": -4, "y": 1 },
+        { "pos": 3, "x": -1, "y": 1 },
+        { "pos": 1, "x": 1, "y": 1 },
+        { "pos": 10, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [5, 3, 1, 10],
+      "lyrics": "明日に導いてくれると思えたあの頃",
+      "formation": [
+        { "pos": 8, "x": -5, "y": 3 },
+        { "pos": 4, "x": -2, "y": 3 },
+        { "pos": 9, "x": 2, "y": 3 },
+        { "pos": 12, "x": 5, "y": 3 },
+        { "pos": 2, "x": -6, "y": 2 },
+        { "pos": 6, "x": -3, "y": 2 },
+        { "pos": 7, "x": 3, "y": 2 },
+        { "pos": 11, "x": 6, "y": 2 },
+        { "pos": 5, "x": -4, "y": 1 },
+        { "pos": 3, "x": -1, "y": 1 },
+        { "pos": 1, "x": 1, "y": 1 },
+        { "pos": 10, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ④",
+      "singers": [2, 6, 7, 11],
+      "lyrics": "後悔と無力さを知って  臆病になった",
+      "formation": [
+        { "pos": 8, "x": -4, "y": 3 },
+        { "pos": 4, "x": -2, "y": 3 },
+        { "pos": 9, "x": 2, "y": 3 },
+        { "pos": 12, "x": 4, "y": 3 },
+        { "pos": 3, "x": -7, "y": 2 },
+        { "pos": 2, "x": -3, "y": 2 },
+        { "pos": 6, "x": -1, "y": 2 },
+        { "pos": 7, "x": 1, "y": 2 },
+        { "pos": 11, "x": 3, "y": 2 },
+        { "pos": 1, "x": 7, "y": 2 },
+        { "pos": 5, "x": -6, "y": 1 },
+        { "pos": 10, "x": 6, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ⑤",
+      "singers": [8, 4, 9, 12],
+      "lyrics": "(不安になった)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ⑥",
+      "singers": [2, 6, 7, 11],
+      "lyrics": "私たちも",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [8, 4, 9, 12],
+      "lyrics": "もう1回信じることが出来るのならば",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [2, 4, 9, 12],
+      "lyrics": "昨日よりも",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [3, 5, 10, 1],
+      "lyrics": "(今日1歩)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ④",
+      "singers": [2, 4, 9, 12],
+      "lyrics": "進みたい",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": null,
+      "lyrics": "光を集めてこの空へ  私たちが色を付ける真っ白なキャンバス\n恐れず羽を広げ空へ  物語を描いて行こう  一緒なら出来るよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": [8, 12],
+      "lyrics": "出会いは希望だから",
+      "formation": [
+        { "pos": 4, "x": -4, "y": 4 },
+        { "pos": 9, "x": 4, "y": 4 },
+        { "pos": 2, "x": -5, "y": 3 },
+        { "pos": 6, "x": -2, "y": 3 },
+        { "pos": 7, "x": 2, "y": 3 },
+        { "pos": 11, "x": 5, "y": 3 },
+        { "pos": 8, "x": -6, "y": 2 },
+        { "pos": 3, "x": -3, "y": 2 },
+        { "pos": 1, "x": 3, "y": 2 },
+        { "pos": 12, "x": 6, "y": 2 },
+        { "pos": 5, "x": -1, "y": 1 },
+        { "pos": 10, "x": 1, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ後",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 2, "x": -5, "y": 4 },
+        { "pos": 6, "x": -2, "y": 4 },
+        { "pos": 7, "x": 2, "y": 4 },
+        { "pos": 11, "x": 5, "y": 4 },
+        { "pos": 8, "x": -6, "y": 3 },
+        { "pos": 4, "x": -3, "y": 3 },
+        { "pos": 9, "x": 3, "y": 3 },
+        { "pos": 12, "x": 6, "y": 3 },
+        { "pos": 5, "x": -1, "y": 2 },
+        { "pos": 10, "x": 1, "y": 2 },
+        { "pos": 3, "x": -4, "y": 1 },
+        { "pos": 1, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [3, 5, 10, 1],
+      "lyrics": "挑戦する度に失敗して",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [2, 6, 7, 11],
+      "lyrics": "(失敗して)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [3, 5, 10, 1],
+      "lyrics": "挑むことに疲れてしまうような日もあった",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ④",
+      "singers": [2, 6, 7, 11],
+      "lyrics": "でもきっと叶えられるんだと  信じていられたのは(願えたのは)\nキミがいたから",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [9, 12, 8, 4],
+      "lyrics": "ずっと探していた答えに気付けた",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [12, 9, 4, 8],
+      "lyrics": "出会えたのは",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [5, 3, 10],
+      "lyrics": "(ここにいるのは)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ④",
+      "singers": [12, 4, 9, 8],
+      "lyrics": "きっと偶然なんかじゃなかった",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ①",
+      "singers": [1, 7],
+      "lyrics": "人生なんて",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ②",
+      "singers": [2, 11],
+      "lyrics": "(一瞬だって)",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ③",
+      "singers": [1, 7],
+      "lyrics": "大人は言うけど  振り返るまではそれはきっと分からない",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ④",
+      "singers": [11, 2],
+      "lyrics": "大地を",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ⑤",
+      "singers": [1, 7],
+      "lyrics": "(蹴飛ばして)",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ⑥",
+      "singers": [11, 2],
+      "lyrics": "両手を",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ⑦",
+      "singers": [1, 7],
+      "lyrics": "(伸ばしたら)",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ⑧",
+      "singers": [11, 2],
+      "lyrics": "いつかきっと届くはずでしょ？",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": [6, 3],
+      "lyrics": "見えないままではいたくない\n見たい景色  その先には何が待つのだろう？",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": null,
+      "lyrics": "恐れず羽を広げ空へ  物語を描いて行こう  一緒なら出来るよ",
+      "formation": [
+        { "pos": 9, "x": -3, "y": 4 },
+        { "pos": 2, "x": 0, "y": 4 },
+        { "pos": 4, "x": 3, "y": 4 },
+        { "pos": 12, "x": -4.5, "y": 3 },
+        { "pos": 11, "x": -1.5, "y": 3 },
+        { "pos": 7, "x": 1.5, "y": 3 },
+        { "pos": 8, "x": 4.5, "y": 3 },
+        { "pos": 10, "x": 0, "y": 2 },
+        { "pos": 6, "x": -4, "y": 1 },
+        { "pos": 1, "x": -1, "y": 1 },
+        { "pos": 5, "x": 1, "y": 1 },
+        { "pos": 3, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ③",
+      "singers": [10, 5],
+      "lyrics": "出会いは希望だから",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 12, "x": -6, "y": 3 },
+        { "pos": 11, "x": -3, "y": 3 },
+        { "pos": 2, "x": 3, "y": 3 },
+        { "pos": 8, "x": 6, "y": 3 },
+        { "pos": 9, "x": -5, "y": 2 },
+        { "pos": 1, "x": -2, "y": 2 },
+        { "pos": 3, "x": 2, "y": 2 },
+        { "pos": 4, "x": 5, "y": 2 },
+        { "pos": 6, "x": -4, "y": 1 },
+        { "pos": 10, "x": -1, "y": 1 },
+        { "pos": 5, "x": 1, "y": 1 },
+        { "pos": 7, "x": 4, "y": 1 }
+      ]
+    }
+  ]
+}
