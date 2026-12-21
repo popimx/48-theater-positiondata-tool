@@ -6662,17 +6662,22 @@ function renderMemberHistorySearch() {
     async function loadDbMembers(groupId) {
       if (!(groupId in dbMembersCache)) {
         const roster = (await dbFetchJson(`members_${groupId}.json`)) || [];
-        const history = (await dbFetchJson('members_history.json')) || [];
+        const history = await loadDbHistory();
         const state = (await dbFetchJson(`member_state_${groupId}.json`)) || {};
         const names = new Set(roster.map(m => m.name));
+        const histByName = new Map(history.filter(h => h.groupId === groupId).map(h => [h.name, h]));
+        const withTenure = (m) => {
+          const h = histByName.get(m.name);
+          return h ? { ...m, tenureDays: h.tenureDays, periods: h.periods } : m;
+        };
         const graduates = history
           .filter(h => h.groupId === groupId && !h.current && !names.has(h.name))
-          .map(h => ({
+          .map(h => withTenure({
             name: h.name, kana: '', groupId, generation: state[h.name]?.[0]?.generation || '', role: '',
             status: 'graduated', birthday: h.birthday,
             joinDate: h.joinDate, graduationDate: h.endDate
           }));
-        dbMembersCache[groupId] = [...roster, ...graduates];
+        dbMembersCache[groupId] = [...roster.map(withTenure), ...graduates];
       }
       return dbMembersCache[groupId];
     }
@@ -6787,7 +6792,7 @@ function renderMemberHistorySearch() {
       } else if (sort === 'age') {
         members.sort((a, b) => (a.birthday || '').localeCompare(b.birthday || ''));
       } else if (sort === 'days') {
-        members.sort((a, b) => dbDaysBetween(b.joinDate, b.graduationDate) - dbDaysBetween(a.joinDate, a.graduationDate));
+        members.sort((a, b) => (b.tenureDays ?? dbDaysBetween(b.joinDate, b.graduationDate)) - (a.tenureDays ?? dbDaysBetween(a.joinDate, a.graduationDate)));
       } else {
         members.sort((a, b) => {
           const g = groupOrder.indexOf(a.groupId) - groupOrder.indexOf(b.groupId);
@@ -6859,7 +6864,7 @@ function renderMemberHistorySearch() {
           const days = Math.round((dbNextBirthday(m.birthday) - new Date().setHours(0, 0, 0, 0)) / 86400000);
           sub = `${m.birthday.slice(5).replace('-', '/')} (あと${days}日)`;
         } else if (sort === 'days' && m.joinDate) {
-          sub = `${dbDaysBetween(m.joinDate, m.graduationDate).toLocaleString()}日 (${dbFormatDate(m.joinDate)} 〜${m.graduationDate ? ' ' + dbFormatDate(m.graduationDate) : ''})`;
+          sub = `${(m.tenureDays ?? dbDaysBetween(m.joinDate, m.graduationDate)).toLocaleString()}日 (${(m.periods || [{ joinDate: m.joinDate, endDate: m.graduationDate, current: !m.graduationDate }]).slice().sort((a, b) => a.joinDate.localeCompare(b.joinDate)).map(p => `${dbFormatDate(p.joinDate)}〜${p.current ? '' : dbFormatDate(p.endDate)}`).join('、')})`;
         }
         const badgeCls = m.status === 'graduated'
           ? 'bg-slate-200 text-slate-500'
