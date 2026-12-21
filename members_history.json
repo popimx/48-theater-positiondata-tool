@@ -4441,6 +4441,7 @@
   "joinDate": "2016-11-19",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-10-09",
   "firstSenbatsuDate": "2019-07-24"
  },
  {
@@ -4504,6 +4505,7 @@
   "joinDate": "2016-11-19",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-10-21",
   "firstSenbatsuDate": "2022-03-09"
  },
  {
@@ -4954,7 +4956,8 @@
   "birthday": "2006-09-20",
   "joinDate": "2022-04-05",
   "endDate": "",
-  "current": true
+  "current": true,
+  "graduationAnnounceDate": "2026-11-19"
  },
  {
   "name": "脇田葵",
@@ -6757,6 +6760,7 @@
   "joinDate": "2022-12-19",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-09-11",
   "firstSenbatsuDate": "2025-11-12"
  },
  {
@@ -7097,7 +7101,8 @@
   "birthday": "2008-09-29",
   "joinDate": "2025-11-08",
   "endDate": "",
-  "current": true
+  "current": true,
+  "graduationAnnounceDate": "2026-10-06"
  },
  {
   "name": "穴井千尋",
@@ -7517,6 +7522,7 @@
   "joinDate": "2013-11-02",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-10-31",
   "firstSenbatsuDate": "2014-09-24"
  },
  {
@@ -9347,6 +9353,7 @@
   "joinDate": "2019-12-21",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-12-19",
   "firstSenbatsuDate": "2020-09-02"
  },
  {
@@ -9528,6 +9535,7 @@
   "joinDate": "2022-05-03",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-12-11",
   "firstSenbatsuDate": "2025-01-15"
  },
  {
@@ -9572,7 +9580,8 @@
   "birthday": "2004-08-07",
   "joinDate": "2023-04-09",
   "endDate": "",
-  "current": true
+  "current": true,
+  "firstSenbatsuDate": "2027-03-10"
  },
  {
   "name": "井出叶",
