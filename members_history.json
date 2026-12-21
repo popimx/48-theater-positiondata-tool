@@ -794,6 +794,14 @@
   "name": "菊地あやか",
   "groupId": "akb48",
   "birthday": "1993-06-30",
+  "joinDate": "2006-12-03",
+  "endDate": "2008-08-14",
+  "current": false
+ },
+ {
+  "name": "菊地あやか",
+  "groupId": "akb48",
+  "birthday": "1993-06-30",
   "joinDate": "2009-01-18",
   "endDate": "2014-04-21",
   "current": false,
@@ -2114,6 +2122,14 @@
   "groupId": "akb48",
   "birthday": "1999-03-14",
   "joinDate": "2014-04-03",
+  "endDate": "2024-05-31",
+  "current": false
+ },
+ {
+  "name": "行天優莉奈",
+  "groupId": "akb48",
+  "birthday": "1999-03-14",
+  "joinDate": "2026-03-01",
   "endDate": "",
   "current": true
  },
@@ -2388,6 +2404,14 @@
   "groupId": "akb48",
   "birthday": "2001-02-28",
   "joinDate": "2016-12-08",
+  "endDate": "2024-05-31",
+  "current": false
+ },
+ {
+  "name": "黒須遥香",
+  "groupId": "akb48",
+  "birthday": "2001-02-28",
+  "joinDate": "2026-03-01",
   "endDate": "",
   "current": true
  },
@@ -2522,6 +2546,14 @@
   "groupId": "akb48",
   "birthday": "2000-08-11",
   "joinDate": "2016-12-08",
+  "endDate": "2024-05-31",
+  "current": false
+ },
+ {
+  "name": "山根涼羽",
+  "groupId": "akb48",
+  "birthday": "2000-08-11",
+  "joinDate": "2026-03-01",
   "endDate": "",
   "current": true
  },
@@ -9038,6 +9070,14 @@
   "groupId": "stu48",
   "birthday": "2003-11-28",
   "joinDate": "2017-03-31",
+  "endDate": "2024-05-31",
+  "current": false
+ },
+ {
+  "name": "甲斐心愛",
+  "groupId": "stu48",
+  "birthday": "2003-11-28",
+  "joinDate": "2026-03-01",
   "endDate": "",
   "current": true,
   "firstSenbatsuDate": "2019-02-13"
