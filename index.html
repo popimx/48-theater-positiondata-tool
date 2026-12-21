@@ -4,10 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>劇場公演 データサイト</title>
-  <meta name="theme-color" content="#db2777">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon.svg">
   <!-- Tailwind CSS & Font Awesome -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -7138,10 +7134,11 @@ function renderMemberHistorySearch() {
           const key = `${h.groupId}:${h.name}`;
           const days = h.joinDate ? dbDaysBetween(h.joinDate, h.current ? '' : h.endDate) : 0;
           if (!merged.has(key)) {
-            merged.set(key, { ...h, tenureDays: days });
+            merged.set(key, { ...h, tenureDays: days, periods: [{ joinDate: h.joinDate, endDate: h.endDate, current: h.current }] });
           } else {
             const m = merged.get(key);
             m.tenureDays += days;
+            m.periods.push({ joinDate: h.joinDate, endDate: h.endDate, current: h.current });
             if (h.joinDate && (!m.joinDate || h.joinDate < m.joinDate)) m.joinDate = h.joinDate;
             if (h.current) { m.current = true; m.endDate = null; }
             else if (!m.current && h.endDate && (!m.endDate || h.endDate > m.endDate)) m.endDate = h.endDate;
@@ -7352,7 +7349,7 @@ function renderMemberHistorySearch() {
               ${dbNameLink(r.name)}
               <span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full ml-1">${escapeHtml(DB_GROUP_NAME[r.groupId] || '')}</span>
               ${r.current ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full ml-1">現役</span>' : ''}
-              <span class="block text-[11px] text-slate-500 mt-0.5">${dbFormatDate(r.joinDate)} 〜 ${r.current ? '' : dbFormatDate(r.endDate)}</span>
+              <span class="block text-[11px] text-slate-500 mt-0.5">${(r.periods || [{ joinDate: r.joinDate, endDate: r.endDate, current: r.current }]).sort((a, b) => a.joinDate.localeCompare(b.joinDate)).map(p => `${dbFormatDate(p.joinDate)}〜${p.current ? '' : dbFormatDate(p.endDate)}`).join('、')}</span>
             </span>
             <span class="text-right whitespace-nowrap">
               <span class="font-bold text-slate-800 tabular-nums">${r.days.toLocaleString()}日</span>
