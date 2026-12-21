@@ -7,5 +7,86 @@
     "event": null,
     "members": ["青原優花", "石山千尋", "泉綾乃", "板垣心和", "内田愛彩", "岡腰星来", "衣笠彩実", "木根彩呂花", "黒島咲花", "坂下真心", "坂田心咲", "桜田彩叶", "塩月希依音", "澁谷愛紗南", "新澤菜央", "竹田京加", "龍本弥生", "田中美空", "田中ミリア", "中川朋香", "西島梨央", "西田帆花", "平山真衣", "福野杏実", "松岡さくら", "松本海日菜", "三鴨くるみ", "宮崎紗衣", "宮原心音", "宮本杏海", "村井悠莉", "山口美桜", "赤松昊", "桜井ひまり", "善家侑莉花", "高橋樹奈", "田中れい", "谷口詩乃", "西住美咲妃", "福原琴美", "藪内陽花"],
     "positions": []
+  },
+  {
+    "id": "nmb_270104",
+    "date": "2027-01-04 18:30",
+    "theater": "NMB48劇場",
+    "title": "NMB48「ここにだって天使はいる」公演",
+    "event": null,
+    "members": [],
+    "positions": []
+  },
+  {
+    "id": "nmb_270105",
+    "date": "2027-01-05 18:30",
+    "theater": "NMB48劇場",
+    "title": "NMB48「情熱！めっちゃ楽舞友」公演",
+    "event": null,
+    "members": [],
+    "positions": []
+  },
+  {
+    "id": "nmb_270106",
+    "date": "2027-01-06 18:30",
+    "theater": "NMB48劇場",
+    "title": "NMB48「青春！恋のDestination」公演",
+    "event": null,
+    "members": [],
+    "positions": []
+  },
+  {
+    "id": "nmb_270107",
+    "date": "2027-01-07 18:45",
+    "theater": "NMB48劇場",
+    "title": "NMB48「無限大ノック」公演",
+    "event": null,
+    "members": [],
+    "positions": []
+  },
+  {
+    "id": "nmb_270108",
+    "date": "2027-01-08 18:30",
+    "theater": "NMB48劇場",
+    "title": "NMB48「ここにだって天使はいる」公演",
+    "event": null,
+    "members": [],
+    "positions": []
+  },
+  {
+    "id": "nmb_270109_1400",
+    "date": "2027-01-09 14:00",
+    "theater": "NMB48劇場",
+    "title": "NMB48「無限大ノック」公演",
+    "event": null,
+    "members": [],
+    "positions": []
+  },
+  {
+    "id": "nmb_270109_1800",
+    "date": "2027-01-09 18:00",
+    "theater": "NMB48劇場",
+    "title": "NMB48「無限大ノック」公演",
+    "event": null,
+    "members": [],
+    "positions": []
+  },
+  {
+    "id": "nmb_270110_1400",
+    "date": "2027-01-10 14:00",
+    "theater": "NMB48劇場",
+    "title": "NMB48「情熱！めっちゃ楽舞友」公演",
+    "event": null,
+    "members": [],
+    "positions": []
+  },
+  {
+    "id": "nmb_270110_1800",
+    "date": "2027-01-10 18:00",
+    "theater": "NMB48劇場",
+    "title": "NMB48「情熱！めっちゃ楽舞友」公演",
+    "event": null,
+    "members": [],
+    "positions": []
   }
 ]
