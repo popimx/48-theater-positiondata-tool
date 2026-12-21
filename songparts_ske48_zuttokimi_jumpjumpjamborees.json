@@ -1,0 +1,439 @@
+{
+  "stage": "チームS「ずっと君を探している」公演",
+  "title": "Jump! Jump! jamboree☆S!!!",
+  "posCount": 12,
+  "sections": [
+    {
+      "partTitle": "イントロ①",
+      "singers": null,
+      "lyrics": "Jump Jump Jump Jump Jump Team S!!!",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ②",
+      "singers": [6],
+      "lyrics": "Are you ready?",
+      "formation": [
+        { "pos": 10, "x": -4, "y": 3 },
+        { "pos": 2, "x": -2, "y": 3 },
+        { "pos": 3, "x": 0, "y": 3 },
+        { "pos": 7, "x": 2, "y": 3 },
+        { "pos": 9, "x": 4, "y": 3 },
+        { "pos": 1, "x": -3, "y": 2 },
+        { "pos": 8, "x": -1, "y": 2 },
+        { "pos": 12, "x": 1, "y": 2 },
+        { "pos": 4, "x": 3, "y": 2 },
+        { "pos": 11, "x": -2, "y": 1 },
+        { "pos": 6, "x": 0, "y": 1 },
+        { "pos": 5, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": null,
+      "lyrics": "夢中になって  あっちゅ一間",
+      "formation": [
+        { "pos": 10, "x": -4, "y": 3 },
+        { "pos": 2, "x": -2, "y": 3 },
+        { "pos": 3, "x": 0, "y": 3 },
+        { "pos": 7, "x": 2, "y": 3 },
+        { "pos": 9, "x": 4, "y": 3 },
+        { "pos": 1, "x": -3, "y": 2 },
+        { "pos": 8, "x": -1, "y": 2 },
+        { "pos": 12, "x": 1, "y": 2 },
+        { "pos": 4, "x": 3, "y": 2 },
+        { "pos": 11, "x": -2, "y": 1 },
+        { "pos": 6, "x": 0, "y": 1 },
+        { "pos": 5, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": null,
+      "lyrics": "ここがきっとオアシス  No リスク No リターン\n踊り明かそうぜ Boys&Girls  眩しいSUNSHINE 浴びて",
+      "formation": [
+        { "pos": 10, "x": -6, "y": 4 },
+        { "pos": 2, "x": -4, "y": 4 },
+        { "pos": 3, "x": 4, "y": 4 },
+        { "pos": 9, "x": 6, "y": 4 },
+        { "pos": 1, "x": -5, "y": 3 },
+        { "pos": 12, "x": 0, "y": 3 },
+        { "pos": 7, "x": 5, "y": 3 },
+        { "pos": 8, "x": -1, "y": 2 },
+        { "pos": 4, "x": 1, "y": 2 },
+        { "pos": 11, "x": -2, "y": 1 },
+        { "pos": 6, "x": 0, "y": 1 },
+        { "pos": 5, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": null,
+      "lyrics": "荒れる波だって Bring it on! Yeah  強くなっただろう？",
+      "formation": [
+        { "pos": 12, "x": 0, "y": 5 },
+        { "pos": 8, "x": -1, "y": 4 },
+        { "pos": 4, "x": 1, "y": 4 },
+        { "pos": 11, "x": -2, "y": 3 },
+        { "pos": 6, "x": 0, "y": 3 },
+        { "pos": 5, "x": 2, "y": 3 },
+        { "pos": 10, "x": -6, "y": 2 },
+        { "pos": 2, "x": -4, "y": 2 },
+        { "pos": 3, "x": 4, "y": 2 },
+        { "pos": 9, "x": 6, "y": 2 },
+        { "pos": 1, "x": -5, "y": 1 },
+        { "pos": 7, "x": 5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ④",
+      "singers": null,
+      "lyrics": "100回泣いたの  忘れちゃって",
+      "formation": [
+        { "pos": 12, "x": 0, "y": 5 },
+        { "pos": 8, "x": -1, "y": 4 },
+        { "pos": 4, "x": 1, "y": 4 },
+        { "pos": 11, "x": -2, "y": 3 },
+        { "pos": 6, "x": 0, "y": 3 },
+        { "pos": 5, "x": 2, "y": 3 },
+        { "pos": 3, "x": -6, "y": 2 },
+        { "pos": 9, "x": -4, "y": 2 },
+        { "pos": 10, "x": 4, "y": 2 },
+        { "pos": 2, "x": 6, "y": 2 },
+        { "pos": 7, "x": -5, "y": 1 },
+        { "pos": 1, "x": 5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ⑤",
+      "singers": null,
+      "lyrics": "笑い飛ばそう (We are Team S!!!)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": null,
+      "lyrics": "堀川から海へと  海から宇宙(そら)へと  アドベンチャー",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": null,
+      "lyrics": "君と辿り着いた  そう夢みたいだ  最高の歓声を",
+      "formation": [
+        { "pos": 10, "x": -4, "y": 3 },
+        { "pos": 2, "x": -2, "y": 3 },
+        { "pos": 1, "x": 0, "y": 3 },
+        { "pos": 3, "x": 2, "y": 3 },
+        { "pos": 9, "x": 4, "y": 3 },
+        { "pos": 11, "x": -3, "y": 2 },
+        { "pos": 6, "x": -1, "y": 2 },
+        { "pos": 5, "x": 1, "y": 2 },
+        { "pos": 7, "x": 3, "y": 2 },
+        { "pos": 8, "x": -2, "y": 1 },
+        { "pos": 12, "x": 0, "y": 1 },
+        { "pos": 4, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": null,
+      "lyrics": "Wow Wow",
+      "formation": [
+        { "pos": 10, "x": -4, "y": 3 },
+        { "pos": 2, "x": -2, "y": 3 },
+        { "pos": 3, "x": 0, "y": 3 },
+        { "pos": 7, "x": 2, "y": 3 },
+        { "pos": 9, "x": 4, "y": 3 },
+        { "pos": 1, "x": -3, "y": 2 },
+        { "pos": 8, "x": -1, "y": 2 },
+        { "pos": 12, "x": 1, "y": 2 },
+        { "pos": 4, "x": 3, "y": 2 },
+        { "pos": 11, "x": -2, "y": 1 },
+        { "pos": 6, "x": 0, "y": 1 },
+        { "pos": 5, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": null,
+      "lyrics": "めっちゃ  めっちゃ Jump jamboree!!",
+      "formation": [
+        { "pos": 10, "x": -7, "y": 3 },
+        { "pos": 2, "x": -5, "y": 3 },
+        { "pos": 3, "x": -3, "y": 3 },
+        { "pos": 7, "x": -1, "y": 3 },
+        { "pos": 9, "x": 1, "y": 3 },
+        { "pos": 1, "x": -6, "y": 2 },
+        { "pos": 8, "x": -4, "y": 2 },
+        { "pos": 12, "x": -2, "y": 2 },
+        { "pos": 4, "x": 0, "y": 2 },
+        { "pos": 11, "x": -5, "y": 1 },
+        { "pos": 6, "x": -3, "y": 1 },
+        { "pos": 5, "x": -1, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": null,
+      "lyrics": "めっちゃ  めっちゃ 弾けてこう!!\n西も東も  空も地球も  全部が It's my Stage",
+      "formation": [
+        { "pos": 10, "x": -1, "y": 3 },
+        { "pos": 2, "x": 1, "y": 3 },
+        { "pos": 3, "x": 3, "y": 3 },
+        { "pos": 7, "x": 5, "y": 3 },
+        { "pos": 9, "x": 7, "y": 3 },
+        { "pos": 1, "x": 0, "y": 2 },
+        { "pos": 8, "x": 2, "y": 2 },
+        { "pos": 12, "x": 4, "y": 2 },
+        { "pos": 4, "x": 6, "y": 2 },
+        { "pos": 11, "x": 1, "y": 1 },
+        { "pos": 6, "x": 3, "y": 1 },
+        { "pos": 5, "x": 5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ③",
+      "singers": null,
+      "lyrics": "めっちゃ  めっちゃ 声あげよう!!\nもっと  もっと Jump jamboree!!  一緒に探そう  ずっと",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ④",
+      "singers": null,
+      "lyrics": "僕らの Brand New World  1, 2, 3, Go!!",
+      "formation": [
+        { "pos": 10, "x": -4, "y": 3 },
+        { "pos": 2, "x": -2, "y": 3 },
+        { "pos": 3, "x": 0, "y": 3 },
+        { "pos": 7, "x": 2, "y": 3 },
+        { "pos": 9, "x": 4, "y": 3 },
+        { "pos": 1, "x": -3, "y": 2 },
+        { "pos": 8, "x": -1, "y": 2 },
+        { "pos": 12, "x": 1, "y": 2 },
+        { "pos": 4, "x": 3, "y": 2 },
+        { "pos": 11, "x": -2, "y": 1 },
+        { "pos": 6, "x": 0, "y": 1 },
+        { "pos": 5, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ後①",
+      "singers": null,
+      "lyrics": "Jump Jump Jump Jump Jump Team S!!!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ後②",
+      "singers": [11],
+      "lyrics": "Are you ready?",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": null,
+      "lyrics": "余所見しちゃって  どーすんの?!",
+      "formation": [
+        { "pos": 4, "x": -4, "y": 3 },
+        { "pos": 12, "x": -2, "y": 3 },
+        { "pos": 3, "x": 0, "y": 3 },
+        { "pos": 8, "x": 2, "y": 3 },
+        { "pos": 11, "x": 4, "y": 3 },
+        { "pos": 5, "x": -3, "y": 2 },
+        { "pos": 2, "x": -1, "y": 2 },
+        { "pos": 7, "x": 1, "y": 2 },
+        { "pos": 6, "x": 3, "y": 2 },
+        { "pos": 10, "x": -2, "y": 1 },
+        { "pos": 1, "x": 0, "y": 1 },
+        { "pos": 9, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": null,
+      "lyrics": "一緒に楽しもうよ  No ファン No ライフ\n宴は続くぜ Boys&Girls  星より光る MIRAI",
+      "formation": [
+        { "pos": 4, "x": -6, "y": 4 },
+        { "pos": 12, "x": -4, "y": 4 },
+        { "pos": 8, "x": 4, "y": 4 },
+        { "pos": 11, "x": 6, "y": 4 },
+        { "pos": 5, "x": -5, "y": 3 },
+        { "pos": 3, "x": 0, "y": 3 },
+        { "pos": 6, "x": 5, "y": 3 },
+        { "pos": 2, "x": -1, "y": 2 },
+        { "pos": 7, "x": 1, "y": 2 },
+        { "pos": 10, "x": -2, "y": 1 },
+        { "pos": 1, "x": 0, "y": 1 },
+        { "pos": 9, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": null,
+      "lyrics": "倒れ込むまで Shake your body! Yeah  ビートの波に乗れ",
+      "formation": [
+        { "pos": 3, "x": 0, "y": 5 },
+        { "pos": 2, "x": -1, "y": 4 },
+        { "pos": 7, "x": 1, "y": 4 },
+        { "pos": 10, "x": -2, "y": 3 },
+        { "pos": 1, "x": 0, "y": 3 },
+        { "pos": 9, "x": 2, "y": 3 },
+        { "pos": 4, "x": -6, "y": 2 },
+        { "pos": 12, "x": -4, "y": 2 },
+        { "pos": 8, "x": 4, "y": 2 },
+        { "pos": 11, "x": 6, "y": 2 },
+        { "pos": 5, "x": -5, "y": 1 },
+        { "pos": 6, "x": 5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ④",
+      "singers": null,
+      "lyrics": "100回カンパイ!  まだ足りない!",
+      "formation": [
+        { "pos": 3, "x": 0, "y": 5 },
+        { "pos": 2, "x": -1, "y": 4 },
+        { "pos": 7, "x": 1, "y": 4 },
+        { "pos": 10, "x": -2, "y": 3 },
+        { "pos": 1, "x": 0, "y": 3 },
+        { "pos": 9, "x": 2, "y": 3 },
+        { "pos": 8, "x": -6, "y": 2 },
+        { "pos": 11, "x": -4, "y": 2 },
+        { "pos": 4, "x": 4, "y": 2 },
+        { "pos": 12, "x": 6, "y": 2 },
+        { "pos": 6, "x": -5, "y": 1 },
+        { "pos": 5, "x": 5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ⑤",
+      "singers": null,
+      "lyrics": "笑い尽くそう (We are Team S!!!)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": null,
+      "lyrics": "大津通を抜けて  輝くステージは  ユートピア\n君と分け合うんだ  いま手に入れた  最高の宝物",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": null,
+      "lyrics": "Wow Wow",
+      "formation": [
+        { "pos": 5, "x": -2, "y": 3 },
+        { "pos": 6, "x": 0, "y": 3 },
+        { "pos": 11, "x": 2, "y": 3 },
+        { "pos": 12, "x": -3, "y": 2 },
+        { "pos": 4, "x": -1, "y": 2 },
+        { "pos": 1, "x": 1, "y": 2 },
+        { "pos": 8, "x": 3, "y": 2 },
+        { "pos": 9, "x": -4, "y": 1 },
+        { "pos": 7, "x": -2, "y": 1 },
+        { "pos": 3, "x": 0, "y": 1 },
+        { "pos": 2, "x": 2, "y": 1 },
+        { "pos": 10, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": null,
+      "lyrics": "めっちゃ  めっちゃ Jump jamboree !!",
+      "formation": [
+        { "pos": 5, "x": 1, "y": 3 },
+        { "pos": 6, "x": 3, "y": 3 },
+        { "pos": 11, "x": 5, "y": 3 },
+        { "pos": 12, "x": 0, "y": 2 },
+        { "pos": 4, "x": 2, "y": 2 },
+        { "pos": 1, "x": 4, "y": 2 },
+        { "pos": 8, "x": 6, "y": 2 },
+        { "pos": 9, "x": -1, "y": 1 },
+        { "pos": 7, "x": 1, "y": 1 },
+        { "pos": 3, "x": 3, "y": 1 },
+        { "pos": 2, "x": 5, "y": 1 },
+        { "pos": 10, "x": 7, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": null,
+      "lyrics": "めっちゃ  めっちゃ 弾けてこう!!\nキタもミナミも  空も地球も  全部が It's my Stage",
+      "formation": [
+        { "pos": 5, "x": 5, "y": 3 },
+        { "pos": 6, "x": 3, "y": 3 },
+        { "pos": 11, "x": 1, "y": 3 },
+        { "pos": 12, "x": 6, "y": 2 },
+        { "pos": 4, "x": 4, "y": 2 },
+        { "pos": 1, "x": 2, "y": 2 },
+        { "pos": 8, "x": 0, "y": 2 },
+        { "pos": 9, "x": 7, "y": 1 },
+        { "pos": 7, "x": 5, "y": 1 },
+        { "pos": 3, "x": 3, "y": 1 },
+        { "pos": 2, "x": 1, "y": 1 },
+        { "pos": 10, "x": -1, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ③",
+      "singers": null,
+      "lyrics": "まだ  まだ 終わらない!!\nもっと  もっと Jump jamboree !!  一緒に夢見よう  ずっと",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ④",
+      "singers": null,
+      "lyrics": "僕らの Brand New World",
+      "formation": [
+        { "pos": 5, "x": -2, "y": 3 },
+        { "pos": 6, "x": 0, "y": 3 },
+        { "pos": 11, "x": 2, "y": 3 },
+        { "pos": 12, "x": -3, "y": 2 },
+        { "pos": 4, "x": -1, "y": 2 },
+        { "pos": 1, "x": 1, "y": 2 },
+        { "pos": 8, "x": 3, "y": 2 },
+        { "pos": 9, "x": -4, "y": 1 },
+        { "pos": 7, "x": -2, "y": 1 },
+        { "pos": 3, "x": 0, "y": 1 },
+        { "pos": 2, "x": 2, "y": 1 },
+        { "pos": 10, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ後",
+      "singers": null,
+      "lyrics": "Jump Jump Jump Jump Jump Team S!!!",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ",
+      "singers": null,
+      "lyrics": "未来に架かる橋を渡って\nJump Jump Jump Jump jamboreeS!!!\nJump Jump Jump Jump jamboreeS!!!\nみんなでみんなで踊り明かそうYeah!!  Wow Wow",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "めっちゃ  めっちゃ Jump jamboree !!\nめっちゃ  めっちゃ 弾けてこう!!\n西も東も  空も地球も  全部が It's my Stage\nめっちゃ  めっちゃ 声あげよう!!\nもっと  もっと Jump jamboree!!\n一緒に探そう  ずっと  僕らの Brand New World  1, 2, 3, Go!!",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ①",
+      "singers": null,
+      "lyrics": "Jump Jump Jump Jump Jump Team S!!!",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ②",
+      "singers": [6],
+      "lyrics": "「もう一回！」",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ③",
+      "singers": null,
+      "lyrics": "Jump Jump Jump Jump Jump Team S!!!\nJump Jump Jump Jump Jump jamboreeS!!!",
+      "formation": null
+    }
+  ]
+}
