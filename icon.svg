@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#db2777"/>
+  <rect x="36" y="36" width="440" height="440" rx="92" fill="#ec4899"/>
+  <!-- calendar -->
+  <g>
+    <rect x="116" y="128" width="280" height="272" rx="28" fill="#ffffff"/>
+    <path d="M116 156 a28 28 0 0 1 28-28 h224 a28 28 0 0 1 28 28 v44 h-280 Z" fill="#f9a8d4"/>
+    <rect x="164" y="100" width="28" height="64" rx="14" fill="#ffffff"/>
+    <rect x="320" y="100" width="28" height="64" rx="14" fill="#ffffff"/>
+    <g fill="#ec4899">
+      <circle cx="176" cy="252" r="17"/>
+      <circle cx="256" cy="252" r="17"/>
+      <circle cx="336" cy="252" r="17"/>
+      <circle cx="176" cy="324" r="17"/>
+      <circle cx="336" cy="324" r="17"/>
+    </g>
+    <circle cx="256" cy="324" r="24" fill="#db2777"/>
+    <path d="M243 324 l10 10 l18-20" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
