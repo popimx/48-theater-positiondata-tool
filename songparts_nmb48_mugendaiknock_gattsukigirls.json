@@ -1,0 +1,120 @@
+{
+  "stage": "NMB48「無限大ノック」公演",
+  "title": "がっつきガールズ",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "イントロサビ",
+      "singers": null,
+      "lyrics": "(Go!Go!NMB!)\nがっついてなんぼ  目の前の運  手を伸ばすんだ\n遠慮なんかしていたら  運は逃げて行くよ\n(Go!Go!NMB!)\nがっつかなきゃダメ  自分の道  自分で拓(ひら)け!\n誰かに先  越されちゃうぞ!  視線は無視しろ!  がっつきガールズ!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [2, 1, 3],
+      "lyrics": "協調性  大事なんて  時代は終わった",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [6, 4, 5],
+      "lyrics": "やりたいようにやらなくちゃ  もったいないじゃない?",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [7, 8, 9, 10, 11],
+      "lyrics": "12人も集まってたら  12の色があるってこと",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [16, 15, 14, 13, 12],
+      "lyrics": "赤か青か黄色か黒なのか  自分の色を出そうよ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "(Go!Go!NMB!)\nがっついてなんぼ  欲しいものなら  誰より先に\n前へ前へ行かなきゃ  獲られちゃうだろう?\n(Go!Go!NMB!)\nがっついて行こうぜ!  恥ずかしいことなんか何もない\n欲望は正直なんだ  本音  さらけ出せ!  がっつきガールズ!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [15, 7, 3, 6, 13],
+      "lyrics": "向上心なんて  もう  カッコ悪いって",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [14, 10, 1, 8, 11],
+      "lyrics": "ほとんどの連中が  白けているけど…",
+      "formation": [
+        { "pos": 5, "x": -2, "y": 4 },
+        { "pos": 16, "x": 2, "y": 4 },
+        { "pos": 9, "x": -4, "y": 3 },
+        { "pos": 2, "x": -2, "y": 3 },
+        { "pos": 12, "x": 2, "y": 3 },
+        { "pos": 4, "x": 4, "y": 3 },
+        { "pos": 14, "x": -4, "y": 2 },
+        { "pos": 10, "x": -2, "y": 2 },
+        { "pos": 1, "x": 0, "y": 2 },
+        { "pos": 8, "x": 2, "y": 2 },
+        { "pos": 11, "x": 4, "y": 2 },
+        { "pos": 15, "x": -4, "y": 1 },
+        { "pos": 7, "x": -2, "y": 1 },
+        { "pos": 3, "x": 0, "y": 1 },
+        { "pos": 6, "x": 2, "y": 1 },
+        { "pos": 13, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [9, 2, 12],
+      "lyrics": "横並びに生きていたって  何も面白くないじゃない?",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [5, 4, 16],
+      "lyrics": "手を繋いでゴールするなんて  リアリティーがなさすぎる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "(Go!Go!NMB!)\nがっついてごめん  競い合って成長するんだ\n泥を跳ねちゃっても  気を遣わなくていい\n(Go!Go!NMB!)\nがっついて突っ走れ!  一等賞は気持ちいいぞ\n評判なんか関係ない  後悔しないように  がっつきDAYS",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ①",
+      "singers": [3, 1, 2],
+      "lyrics": "譲り合いだって大切だけど",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ②",
+      "singers": [5, 4, 6],
+      "lyrics": "前に出なくちゃ始まらない",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ③",
+      "singers": [11, 9, 7, 8, 10],
+      "lyrics": "自分の夢  叶えるためなら",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ④",
+      "singers": [15, 13, 12, 14, 16],
+      "lyrics": "誰にも邪魔をさせない",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "(Go!Go!NMB!)  (Go!Go!NMB!)\nがっついてなんぼ  欲しいものなら  誰より先に\n前へ前へ行かなきゃ  獲られちゃうだろう?\n(Go!Go!NMB!)\nがっついて行こうぜ!  恥ずかしいことなんか何もない\n欲望は正直なんだ  本音  さらけ出せ!  がっつきガールズ!",
+      "formation": null
+    }
+  ]
+}
