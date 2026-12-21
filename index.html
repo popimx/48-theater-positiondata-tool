@@ -6673,7 +6673,7 @@ function renderMemberHistorySearch() {
         const graduates = history
           .filter(h => h.groupId === groupId && !h.current && !names.has(h.name))
           .map(h => withTenure({
-            name: h.name, kana: '', groupId, generation: state[h.name]?.[0]?.generation || '', role: '',
+            name: h.name, kana: h.kana || '', groupId, generation: state[h.name]?.[0]?.generation || '', role: '',
             status: 'graduated', birthday: h.birthday,
             joinDate: h.joinDate, graduationDate: h.endDate
           }));
@@ -6898,7 +6898,7 @@ function renderMemberHistorySearch() {
         : (m.joinDate ? `${dbFormatDate(m.joinDate)} (${dbDaysBetween(m.joinDate, m.graduationDate).toLocaleString()}日)` : null);
       const generationLabel = /期$/.test(m.generation || '') ? `${m.generation}生` : (m.generation || '');
       const rows = [
-        ['読み', m.kana],
+        ['読み', m.kana || hist?.kana],
         ['グループ', `${DB_GROUP_NAME[m.groupId] || ''} ${generationLabel}`.trim()],
         ['誕生日', m.birthday ? `${dbFormatDate(m.birthday)} (${dbCalcAge(m.birthday)}歳)` : null],
         ['加入日', joinLabel],
