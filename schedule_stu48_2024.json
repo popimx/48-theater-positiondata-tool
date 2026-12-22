@@ -495,15 +495,6 @@
     "positions": []
   },
   {
-    "id": "stu_240815",
-    "date": "2024-08-15 18:30",
-    "theater": "STU48劇場",
-    "title": "STU48「僕の太陽」公演 (8人)",
-    "event": null,
-    "members": [],
-    "positions": []
-  },
-  {
     "id": "stu_240816",
     "date": "2024-08-16 18:30",
     "theater": "STU48劇場",
@@ -663,15 +654,6 @@
     "title": "STU48「僕の太陽」公演 (8人)",
     "event": null,
     "members": ["新井梨杏", "岡村梨央", "久留島優果", "諸葛望愛", "石原侑奈", "奥田唯菜", "北澤苺", "濵田響"],
-    "positions": []
-  },
-  {
-    "id": "stu_241014",
-    "date": "2024-10-14 18:30",
-    "theater": "STU48劇場",
-    "title": "STU48「僕の太陽」公演 (8人)",
-    "event": "岡村梨央生誕祭",
-    "members": [],
     "positions": []
   },
   {
