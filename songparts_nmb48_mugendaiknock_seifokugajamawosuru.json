@@ -1,0 +1,331 @@
+{
+  "stage": "NMB48「無限大ノック」公演",
+  "title": "制服が邪魔をする",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "イントロ①",
+      "singers": [1],
+      "lyrics": "AH～!",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ②",
+      "singers": [2],
+      "lyrics": "AH～!",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ③",
+      "singers": [3],
+      "lyrics": "AH～!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [1],
+      "lyrics": "なんで 渋谷は 夜になるのが こんなに早いの?",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [2],
+      "lyrics": "ちょっと 会っただけ  2人 普通に学校帰り",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [3, 4],
+      "lyrics": "あっという間に 門限近くのゲーセン",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ④",
+      "singers": [3],
+      "lyrics": "だって 恋の初めは いろいろあるから",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [1],
+      "lyrics": "あなたは「帰ろうよ」って",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [4],
+      "lyrics": "いい人ぶって言うけど",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [3, 2],
+      "lyrics": "本音は違うでしょう?  ねえ どうするの?",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": [7, 3, 6, 2, 1, 5, 4, 8],
+      "lyrics": "制服が邪魔をする  もっと 自由に愛されたいの\nどこかへ 連れて行って 知らない世界の向こう\n制服が邪魔をする  もっと 自由に愛したいの\nそういう目で見ないで  たかが 女子高生よ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": [3],
+      "lyrics": "誰か (誰か)",
+      "formation": [
+        { "pos": 7, "x": -4, "y": 2 },
+        { "pos": 6, "x": -2, "y": 2 },
+        { "pos": 5, "x": 2, "y": 2 },
+        { "pos": 8, "x": 4, "y": 2 },
+        { "pos": 3, "x": -3, "y": 1 },
+        { "pos": 2, "x": -1, "y": 1 },
+        { "pos": 4, "x": 1, "y": 1 },
+        { "pos": 1, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ③",
+      "singers": [1],
+      "lyrics": "見てても",
+      "formation": [
+        { "pos": 7, "x": -4, "y": 2 },
+        { "pos": 6, "x": -2, "y": 2 },
+        { "pos": 5, "x": 2, "y": 2 },
+        { "pos": 8, "x": 4, "y": 2 },
+        { "pos": 3, "x": -3, "y": 1 },
+        { "pos": 2, "x": -1, "y": 1 },
+        { "pos": 4, "x": 1, "y": 1 },
+        { "pos": 1, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ④",
+      "singers": [2, 4],
+      "lyrics": "関係ないわよ",
+      "formation": [
+        { "pos": 7, "x": -4, "y": 2 },
+        { "pos": 6, "x": -2, "y": 2 },
+        { "pos": 5, "x": 2, "y": 2 },
+        { "pos": 8, "x": 4, "y": 2 },
+        { "pos": 3, "x": -3, "y": 1 },
+        { "pos": 2, "x": -1, "y": 1 },
+        { "pos": 4, "x": 1, "y": 1 },
+        { "pos": 1, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ⑤",
+      "singers": [7, 3, 6, 2, 4, 5, 1, 8],
+      "lyrics": "キスしなさい",
+      "formation": [
+        { "pos": 7, "x": -4, "y": 2 },
+        { "pos": 6, "x": -2, "y": 2 },
+        { "pos": 5, "x": 2, "y": 2 },
+        { "pos": 8, "x": 4, "y": 2 },
+        { "pos": 3, "x": -3, "y": 1 },
+        { "pos": 2, "x": -1, "y": 1 },
+        { "pos": 4, "x": 1, "y": 1 },
+        { "pos": 1, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ後①",
+      "singers": [4],
+      "lyrics": "AH～!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ後②",
+      "singers": [8],
+      "lyrics": "AH～!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ後③",
+      "singers": [7],
+      "lyrics": "AH～!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ後④",
+      "singers": [6],
+      "lyrics": "AH～!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [6, 5],
+      "lyrics": "通り過ぎてく人は何かを言いたげだけど",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [8, 7],
+      "lyrics": "どんな視線も 愛の本能 止められない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [6, 5],
+      "lyrics": "肩を抱いても 腰に手を回しても",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ④",
+      "singers": [8, 5, 6, 7],
+      "lyrics": "2人 悪いことなんて 何もしてない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [2],
+      "lyrics": "私はしがみついて",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [1],
+      "lyrics": "あなたを受け入れるの",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [3, 4],
+      "lyrics": "気持ちが高ぶれば そこは 成り行きね",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": [8, 5, 3, 1, 2, 4, 6, 7],
+      "lyrics": "制服を脱ぎ捨てて  もっと 不埒な遊びをしたいの\n何をされてもいいわ  大人の愉しみ 知りたい\n制服を脱ぎ捨てて もっと 不埒な夢でもいいから\nスリルを味わいたい  されど 女子高生よ",
+      "formation": [
+        { "pos": 8, "x": -6, "y": 3 },
+        { "pos": 5, "x": -4, "y": 3 },
+        { "pos": 6, "x": 4, "y": 3 },
+        { "pos": 7, "x": 6, "y": 3 },
+        { "pos": 1, "x": -1, "y": 2 },
+        { "pos": 2, "x": 1, "y": 2 },
+        { "pos": 3, "x": -3, "y": 1 },
+        { "pos": 4, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": [4],
+      "lyrics": "何か (何か)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ③",
+      "singers": [3],
+      "lyrics": "あっても",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ④",
+      "singers": [1, 2],
+      "lyrics": "どうにかなるわよ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑤",
+      "singers": [8, 4, 5, 1, 2, 6, 3, 7],
+      "lyrics": "ハグしなさい",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ後",
+      "singers": [5],
+      "lyrics": "AH～!",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": [4, 1],
+      "lyrics": "制服が邪魔をする",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": [2, 3],
+      "lyrics": "もっと 自由に愛されたいの",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ③",
+      "singers": [5, 6],
+      "lyrics": "どこかへ 連れて行って",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ④",
+      "singers": [8, 7],
+      "lyrics": "知らない世界の向こう",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑤",
+      "singers": [5, 2, 4, 8, 1, 7, 3, 6],
+      "lyrics": "制服が邪魔をする  もっと 自由に愛したいの\nそういう目で見ないで  たかが 女子高生よ",
+      "formation": [
+        { "pos": 5, "x": -4, "y": 3 },
+        { "pos": 8, "x": -1, "y": 3 },
+        { "pos": 6, "x": 4, "y": 3 },
+        { "pos": 4, "x": -2, "y": 2 },
+        { "pos": 7, "x": 2, "y": 2 },
+        { "pos": 2, "x": -3, "y": 1 },
+        { "pos": 1, "x": 0, "y": 1 },
+        { "pos": 3, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ⑥",
+      "singers": [3],
+      "lyrics": "誰か (誰か)",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑦",
+      "singers": [1],
+      "lyrics": "見てても",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑧",
+      "singers": [3],
+      "lyrics": "関係ないわよ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑨",
+      "singers": [1],
+      "lyrics": "関係ないわよ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑩",
+      "singers": [4, 2],
+      "lyrics": "関係ないわよ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑪",
+      "singers": [5, 1, 4, 8, 3, 7, 2, 6],
+      "lyrics": "キスしなさい",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ①",
+      "singers": [5, 1, 4, 8, 3, 7, 2, 6],
+      "lyrics": "AH～!  AH～!  AH～!  AH～!",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ②",
+      "singers": [1],
+      "lyrics": "AH～!",
+      "formation": null
+    }
+  ]
+}
