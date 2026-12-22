@@ -1,0 +1,228 @@
+{
+  "stage": "NMB48「無限大ノック」公演",
+  "title": "プロムの恋人",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "イントロ①",
+      "singers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "lyrics": "プロム… プロム… プロム… プロム…",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ②",
+      "singers": [2, 6, 5, 3, 9, 1],
+      "lyrics": "本当は彼女と…",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [2],
+      "lyrics": "タキシードのタイを緩め 敗北感 味わってる僕さ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [3, 5, 6],
+      "lyrics": "誘おうと思って 狙ってたのに",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [9, 1],
+      "lyrics": "その勇気がなかったんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [12, 7, 8],
+      "lyrics": "あまりに美しいクイーンを ため息ついて見つめていたら",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [11, 10, 4],
+      "lyrics": "そう今夜のパートナーが",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [2],
+      "lyrics": "「ごめんね」って",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ④",
+      "singers": [3, 5, 6, 9, 1],
+      "lyrics": "つぶやいた",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": [3, 11, 10, 6, 5, 4, 2, 7, 9, 12, 8, 1],
+      "lyrics": "僕は最低の男かもしれない\nそばの誰かを傷つけて 自分だけが恋をしてる\n僕は愛し合う資格なんてない\n誰もしあわせにできない  僕はエゴイストだ\n自己嫌悪に陥る  許してくれ",
+      "formation": [
+        { "pos": 10, "x": -4, "y": 3 },
+        { "pos": 4, "x": -1, "y": 3 },
+        { "pos": 12, "x": 4, "y": 3 },
+        { "pos": 11, "x": -5, "y": 2 },
+        { "pos": 5, "x": -2, "y": 2 },
+        { "pos": 7, "x": 2, "y": 2 },
+        { "pos": 8, "x": 5, "y": 2 },
+        { "pos": 3, "x": -6, "y": 1 },
+        { "pos": 6, "x": -3, "y": 1 },
+        { "pos": 2, "x": 0, "y": 1 },
+        { "pos": 9, "x": 3, "y": 1 },
+        { "pos": 1, "x": 6, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "間奏",
+      "singers": [11, 10, 12, 4, 7, 8],
+      "lyrics": "本当は彼女と…",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [3, 6, 2],
+      "lyrics": "寂しそうに君は俯(うつむ)いて",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [5, 1, 9],
+      "lyrics": "そんなこと 初めからわかってた",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [12, 7, 8],
+      "lyrics": "彼女のこと 好きだってこと",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ④",
+      "singers": [11, 10, 4],
+      "lyrics": "誘ってくれて嬉しかった",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [3, 6, 2],
+      "lyrics": "あんなに美しくはないけど これでもおしゃれをして来たのよ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [5, 1, 9],
+      "lyrics": "そう今夜　誘ってもらえて",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [12, 7, 8],
+      "lyrics": "「ありがとう」って",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ④",
+      "singers": [11, 10, 4],
+      "lyrics": "君は泣いた",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": [11, 3, 10, 4, 5, 6, 2, 9, 12, 7, 1, 8],
+      "lyrics": "僕は最低の男かもしれない そばの誰かを傷つけて\n自分だけが恋をしてる\n僕は愛し合う資格なんてない",
+      "formation": [
+        { "pos": 3, "x": -5, "y": 3 },
+        { "pos": 5, "x": -2, "y": 3 },
+        { "pos": 9, "x": 2, "y": 3 },
+        { "pos": 1, "x": 5, "y": 3 },
+        { "pos": 11, "x": -6, "y": 2 },
+        { "pos": 4, "x": -3, "y": 2 },
+        { "pos": 12, "x": 3, "y": 2 },
+        { "pos": 8, "x": 6, "y": 2 },
+        { "pos": 10, "x": -4, "y": 1 },
+        { "pos": 6, "x": -1, "y": 1 },
+        { "pos": 2, "x": 1, "y": 1 },
+        { "pos": 7, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": [11, 3, 10, 4, 5, 2, 6, 9, 12, 7, 1, 8],
+      "lyrics": "僕は愛し合う資格なんてない\n誰もしあわせにできない  僕はエゴイストだ\n自己嫌悪に陥る  許してくれ",
+      "formation": [
+        { "pos": 3, "x": -5, "y": 3 },
+        { "pos": 5, "x": -2, "y": 3 },
+        { "pos": 9, "x": 2, "y": 3 },
+        { "pos": 1, "x": 5, "y": 3 },
+        { "pos": 11, "x": -6, "y": 2 },
+        { "pos": 4, "x": -3, "y": 2 },
+        { "pos": 12, "x": 3, "y": 2 },
+        { "pos": 8, "x": 6, "y": 2 },
+        { "pos": 10, "x": -4, "y": 1 },
+        { "pos": 2, "x": -1, "y": 1 },
+        { "pos": 6, "x": 1, "y": 1 },
+        { "pos": 7, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ後",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 10, "x": -6, "y": 3 },
+        { "pos": 12, "x": -4, "y": 3 },
+        { "pos": 8, "x": -2, "y": 3 },
+        { "pos": 11, "x": 2, "y": 3 },
+        { "pos": 4, "x": 4, "y": 3 },
+        { "pos": 7, "x": 6, "y": 3 },
+        { "pos": 5, "x": -5, "y": 2 },
+        { "pos": 9, "x": -3, "y": 2 },
+        { "pos": 3, "x": 3, "y": 2 },
+        { "pos": 1, "x": 5, "y": 2 },
+        { "pos": 2, "x": -4, "y": 1 },
+        { "pos": 6, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": [5, 3, 2, 6],
+      "lyrics": "僕は今さら何かに気づいた",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": [12, 9, 1, 7],
+      "lyrics": "僕の本当のクイーン",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ③",
+      "singers": [10, 11, 4, 8],
+      "lyrics": "彼女より近い本当のパートナー",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ④",
+      "singers": [12, 10, 4, 11, 5, 2, 6, 3, 9, 8, 1, 7],
+      "lyrics": "こんな僕を愛してくれる人がいた\nやさしさに包んでくれた  愛は組み合わせだ\n君に教えられた  さあ踊ろう",
+      "formation": [
+        { "pos": 10, "x": -5, "y": 3 },
+        { "pos": 5, "x": -2, "y": 3 },
+        { "pos": 3, "x": 2, "y": 3 },
+        { "pos": 1, "x": 5, "y": 3 },
+        { "pos": 12, "x": -6, "y": 2 },
+        { "pos": 11, "x": -3, "y": 2 },
+        { "pos": 9, "x": 3, "y": 2 },
+        { "pos": 7, "x": 6, "y": 2 },
+        { "pos": 4, "x": -4, "y": 1 },
+        { "pos": 2, "x": -1, "y": 1 },
+        { "pos": 6, "x": 1, "y": 1 },
+        { "pos": 8, "x": 4, "y": 1 }
+      ]
+    }
+  ]
+}

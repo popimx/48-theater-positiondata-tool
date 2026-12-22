@@ -68,6 +68,7 @@
     {"title": "春一番が吹く頃", "file": "songparts_nmb48_mugendaiknock_haruichibangafukukoro.json"},
     {"title": "スワンボート", "file": "songparts_nmb48_mugendaiknock_swanboat.json"},
     {"title": "高嶺の林檎", "file": "songparts_nmb48_mugendaiknock_takanenoringo.json"},
-    {"title": "制服が邪魔をする", "file": "songparts_nmb48_mugendaiknock_seifokugajamawosuru.json"}
+    {"title": "制服が邪魔をする", "file": "songparts_nmb48_mugendaiknock_seifokugajamawosuru.json"},
+    {"title": "プロムの恋人", "file": "songparts_nmb48_mugendaiknock_promnokoibito.json"}
   ]
 }
