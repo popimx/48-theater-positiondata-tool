@@ -292,7 +292,7 @@
     "date": "2025-04-22 18:30",
     "theater": "STU48劇場",
     "title": "STU48「Charming Trip」公演",
-    "event": null,
+    "event": "吉田彩良生誕祭",
     "members": ["新井梨杏", "久留島優果", "高雄さやか", "原田清花", "吉田彩良", "渡辺菜月"],
     "positions": []
   },
@@ -541,7 +541,7 @@
   },
   {
     "id": "stu_250813_1400",
-    "date": "2025-08-13 14:00",
+    "date": "2025-08-13 12:30",
     "theater": "STU48劇場",
     "title": "STU48「STUDIO」公演",
     "event": null,
@@ -577,7 +577,7 @@
   },
   {
     "id": "stu_250815_1400",
-    "date": "2025-08-15 14:00",
+    "date": "2025-08-15 12:30",
     "theater": "STU48劇場",
     "title": "STU48「Charming Trip」公演",
     "event": null,
@@ -586,7 +586,7 @@
   },
   {
     "id": "stu_250815_1830_1",
-    "date": "2025-08-15 18:30",
+    "date": "2025-08-15 17:00",
     "theater": "STU48劇場",
     "title": "STU48「Charming Trip」公演",
     "event": null,
@@ -595,7 +595,7 @@
   },
   {
     "id": "stu_250815_1830_2",
-    "date": "2025-08-15 18:30",
+    "date": "2025-08-15 17:00",
     "theater": "STU48劇場",
     "title": "STU48「勝手に！四国観光大使」公演",
     "event": null,
