@@ -75,6 +75,7 @@
     {"title": "NMB48", "file": "songparts_nmb48_mugendaiknock_nmb48.json"},
     {"title": "風車", "file": "songparts_nmb48_mugendaiknock_kazaguruma.json"},
     {"title": "青春のデッドライン", "file": "songparts_nmb48_mugendaiknock_seishunnodeadline.json"},
-    {"title": "初めてのオール", "file": "songparts_nmb48_mugendaiknock_hajimetenoall.json"}
+    {"title": "初めてのオール", "file": "songparts_nmb48_mugendaiknock_hajimetenoall.json"},
+    {"title": "人生 味変や！", "file": "songparts_nmb48_mugendaiknock_jinseiajihenya.json"}
   ]
 }

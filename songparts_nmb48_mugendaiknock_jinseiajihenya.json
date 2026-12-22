@@ -1,0 +1,439 @@
+{
+  "stage": "NMB48「無限大ノック」公演",
+  "title": "人生 味変や！",
+  "posCount": 16,
+  "sections": [
+    {
+      "partTitle": "イントロ①",
+      "singers": [1],
+      "lyrics": "「みなさーん!  ほんまにこのまんまでええんですか?」\n「変わるんやったら今しかないでー」\n「ほな  いくでー!」",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ②",
+      "singers": [11, 2, 1, 7, 10],
+      "lyrics": "そう  さりげなく",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ③",
+      "singers": [13, 9, 5, 3, 8, 12],
+      "lyrics": "流れを変えて!",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ④",
+      "singers": [16, 4, 14, 6, 15],
+      "lyrics": "\"さっき\"を過去にしろ",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ⑤",
+      "singers": null,
+      "lyrics": "ワン.ツー.スリー.ヘイ!",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ①",
+      "singers": null,
+      "lyrics": "味変!  味変!",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ②",
+      "singers": [11, 2, 1, 7, 10],
+      "lyrics": "ここらで変えなあかんで!  昨日と全部  同じやったら飽きるやろ?\n今日しかできない  今日にしよう! (ヘイ!)",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ③",
+      "singers": null,
+      "lyrics": "味変!  味変!",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ④",
+      "singers": [13, 9, 5, 3, 8, 12],
+      "lyrics": "ほんのちょっとでかまへんで!",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ⑤",
+      "singers": [16, 4, 14, 6, 15],
+      "lyrics": "なんか  加えようか  調味料",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロサビ⑥",
+      "singers": null,
+      "lyrics": "そうや  味変人生!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [1],
+      "lyrics": "自分から見ても  オモロない (オモロない)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [2, 7],
+      "lyrics": "淡々と過ぎてる青春よ (青春よ)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ③",
+      "singers": [11, 10],
+      "lyrics": "あの頃見ていた  でっかい夢",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ④",
+      "singers": [9, 5, 3],
+      "lyrics": "道頓堀は知っている",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ⑤",
+      "singers": [13, 8, 12],
+      "lyrics": "電車で  押し合いへし合い  運ばれて  いつの間にか",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ⑥",
+      "singers": [4, 14],
+      "lyrics": "どこかに落としたチケットを",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ⑦",
+      "singers": [16, 6, 15],
+      "lyrics": "探せなんて言わんけど",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [1],
+      "lyrics": "雨に降られたって  傘を差せばええやん",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [2, 7],
+      "lyrics": "思い通りにならんけど",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [11, 10],
+      "lyrics": "それでもぼちぼち (ヘイ!)",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": null,
+      "lyrics": "味変!  味変!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": [13, 9, 5, 3, 8, 12],
+      "lyrics": "100%  変わらんでも  何か入れりゃ  初めての今日になる\n酢や  コショウや  にんにくや",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ③",
+      "singers": null,
+      "lyrics": "味変!  味変!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ④",
+      "singers": [16, 4, 14, 6, 15],
+      "lyrics": "生まれ変わるのは  しんどいけど",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ⑤",
+      "singers": [11, 2, 1, 7, 10],
+      "lyrics": "ここでほんのちょっとだけ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ⑥",
+      "singers": null,
+      "lyrics": "さっきとは違う  気持ち",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ⑦",
+      "singers": [13, 9, 5, 3, 8, 12],
+      "lyrics": "小さな何かが",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ⑧",
+      "singers": [16, 4, 14, 6, 15],
+      "lyrics": "きっかけになって",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ⑨",
+      "singers": [11, 2, 1, 7, 10],
+      "lyrics": "大きく変わるよ (ヘイ!)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [9, 5, 3],
+      "lyrics": "家出る前に  わかってしまう",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [13, 8, 12],
+      "lyrics": "大体どんな一日かは",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [4, 14],
+      "lyrics": "学校もバイトも  そこそこで",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ④",
+      "singers": [16, 6, 15],
+      "lyrics": "マンネリ  ルーチン  どう違う?",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ⑤",
+      "singers": [1],
+      "lyrics": "どこかで何かが  あったらいいけど  何もない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ⑥",
+      "singers": [2, 7],
+      "lyrics": "ターニングポイント  きっかけは",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ⑦",
+      "singers": [11, 10],
+      "lyrics": "目の前にある  冒険心",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [5, 3],
+      "lyrics": "このままでええと  何もせんかったら",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [9, 8],
+      "lyrics": "希望の光  見えへんで",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [13, 12],
+      "lyrics": "一歩を踏み出そう (ヘイ!)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": null,
+      "lyrics": "マシマシ!  マシマシ!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": [16, 4, 14, 6, 15],
+      "lyrics": "こうと決めたら  最後まで!  誰に反対されたってええやん\n自分の好きな味にせえ! (タラッタ  タラッタ)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ③",
+      "singers": null,
+      "lyrics": "マシマシ!  マシマシ!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ④",
+      "singers": [11, 2, 1, 7, 10],
+      "lyrics": "呆れられたって  関係ない!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑤",
+      "singers": [13, 9, 5, 3, 8, 12],
+      "lyrics": "行こうか  真っ直ぐ  己の道",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑥",
+      "singers": null,
+      "lyrics": "見つけた奴が  優勝や!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑦",
+      "singers": [1],
+      "lyrics": "「盛り上がってますか?」",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑧",
+      "singers": null,
+      "lyrics": "(そこそこでんな!)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑨",
+      "singers": [2, 7],
+      "lyrics": "「幸せになれそうですか?」",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑩",
+      "singers": null,
+      "lyrics": "(がんばりまーす!)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑪",
+      "singers": [11, 10],
+      "lyrics": "「無理せんときやー?」",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑫",
+      "singers": null,
+      "lyrics": "(はーい!)",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑬",
+      "singers": [16, 4, 14, 6, 15],
+      "lyrics": "そう  なんとなく",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑭",
+      "singers": [11, 2, 1, 7, 10],
+      "lyrics": "変わればいい",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑮",
+      "singers": [13, 9, 5, 3, 8, 12],
+      "lyrics": "イメージが少しだけ (ヘイ!)",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ①",
+      "singers": [11, 2, 1, 7, 10],
+      "lyrics": "今の自分には  何ができるんやろう?",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ②",
+      "singers": [13, 9, 5, 3, 8, 12],
+      "lyrics": "難しく考えへんと",
+      "formation": null
+    },
+    {
+      "partTitle": "Cメロ③",
+      "singers": [16, 4, 14, 6, 15],
+      "lyrics": "できることから",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "味変!  味変!",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": [13, 9, 5, 3, 8, 12],
+      "lyrics": "ここらで変えなあかんで!  昨日と全部  同じやったら飽きるやろ?\n今日しかできない  今日にしよう! (タラッタ  タラッタ) (ヘイ!)",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ③",
+      "singers": null,
+      "lyrics": "マシマシ!  マシマシ!",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ④",
+      "singers": [16, 4, 14, 6, 15],
+      "lyrics": "呆れられたって  関係ない!",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑤",
+      "singers": [11, 2, 1, 7, 10],
+      "lyrics": "行こうか  真っ直ぐ  己の道",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑥",
+      "singers": null,
+      "lyrics": "見つけた奴が  優勝や!",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑦",
+      "singers": null,
+      "lyrics": "味変!  味変!",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑧",
+      "singers": [13, 9, 5, 3, 8, 12],
+      "lyrics": "生まれ変わるのは  しんどいけど",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑨",
+      "singers": [16, 4, 14, 6, 15],
+      "lyrics": "ここでほんの  ちょっとだけ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑩",
+      "singers": null,
+      "lyrics": "さっきと違う  気持ち",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ①",
+      "singers": null,
+      "lyrics": "ララララララ  ラララ  ララララララ  ラララ (ヘイ!)\nララララララ  ラララ  (せーの) 味変!  味変!",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ②",
+      "singers": [1],
+      "lyrics": "これも美味しいなあ",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ③",
+      "singers": null,
+      "lyrics": "味変!",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ④",
+      "singers": [1],
+      "lyrics": "「ほな  おかわりや!」",
+      "formation": null
+    }
+  ]
+}
