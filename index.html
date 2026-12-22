@@ -3089,12 +3089,13 @@
       if (presetSel) {
         presetSel.innerHTML = '<option value="">公演を選択</option>';
         (stage.schedules || [])
-          .filter(s => isScheduledShow(s) && Array.isArray(s.membersArray) && s.membersArray.length > 0)
+          .filter(s => !s.hasValidPositions && Array.isArray(s.membersArray) && s.membersArray.length > 0)
           .sort((a, b) => `${b.date} ${b.time || ""}`.localeCompare(`${a.date} ${a.time || ""}`))
           .forEach(show => {
             const subTrim = (show.subTitle || "").trim();
             const basePart = `${show.date} ${show.time || ""}`.trim();
-            const label = subTrim ? `${basePart}\u00A0\u00A0${subTrim}（予定）` : `${basePart}（予定）`;
+            const schedSuffix = isScheduledShow(show) ? "（予定）" : "";
+            const label = subTrim ? `${basePart}\u00A0\u00A0${subTrim}${schedSuffix}` : `${basePart}${schedSuffix}`;
             presetSel.appendChild(new Option(label, show.id));
           });
       }
@@ -4468,12 +4469,13 @@
       const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
       if (stageObj && Array.isArray(stageObj.schedules)) {
         stageObj.schedules
-          .filter(s => isScheduledShow(s) && Array.isArray(s.membersArray) && s.membersArray.length > 0)
+          .filter(s => !s.hasValidPositions && Array.isArray(s.membersArray) && s.membersArray.length > 0)
           .sort((a, b) => `${b.date} ${b.time || ""}`.localeCompare(`${a.date} ${a.time || ""}`))
           .forEach(show => {
             const subTrim = (show.subTitle || "").trim();
             const basePart = `${show.date} ${show.time || ""}`.trim();
-            const label = subTrim ? `${basePart}\u00A0\u00A0${subTrim}（予定）` : `${basePart}（予定）`;
+            const schedSuffix = isScheduledShow(show) ? "（予定）" : "";
+            const label = subTrim ? `${basePart}\u00A0\u00A0${subTrim}${schedSuffix}` : `${basePart}${schedSuffix}`;
             presetSelect.appendChild(new Option(label, show.id));
           });
         stageObj.schedules
