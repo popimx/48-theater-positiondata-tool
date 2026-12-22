@@ -73,6 +73,7 @@
     {"title": "ダンシングハイ", "file": "songparts_nmb48_mugendaiknock_dancinghigh.json"},
     {"title": "無限大ノック", "file": "songparts_nmb48_mugendaiknock_mugendaiknock.json"},
     {"title": "NMB48", "file": "songparts_nmb48_mugendaiknock_nmb48.json"},
-    {"title": "風車", "file": "songparts_nmb48_mugendaiknock_kazaguruma.json"}
+    {"title": "風車", "file": "songparts_nmb48_mugendaiknock_kazaguruma.json"},
+    {"title": "青春のデッドライン", "file": "songparts_nmb48_mugendaiknock_seishunnodeadline.json"}
   ]
 }
