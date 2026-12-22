@@ -4,13 +4,7 @@
   "posCount": 16,
   "sections": [
     {
-      "partTitle": "イントロ①",
-      "singers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "lyrics": "プロム… プロム… プロム… プロム…",
-      "formation": null
-    },
-    {
-      "partTitle": "イントロ②",
+      "partTitle": "イントロ",
       "singers": [2, 6, 5, 3, 9, 1],
       "lyrics": "本当は彼女と…",
       "formation": null
