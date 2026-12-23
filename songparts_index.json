@@ -79,5 +79,8 @@
     {"title": "人生 味変や！", "file": "songparts_nmb48_mugendaiknock_jinseiajihenya.json"},
     {"title": "オーマイガー！", "file": "songparts_nmb48_mugendaiknock_ohmygosh.json"},
     {"title": "ドリアン少年", "file": "songparts_nmb48_mugendaiknock_durianshonen.json"}
+  ],
+  "AKB48「手をつなぎながら」公演": [
+    {"title": "僕らの風", "file": "songparts_akb48_tewotsunaginagara_bokuranokaze.json"}
   ]
 }

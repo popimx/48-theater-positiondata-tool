@@ -1,0 +1,169 @@
+{
+  "stage": "AKB48「手をつなぎながら」公演",
+  "title": "僕らの風",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "イントロ①",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 2, "x": -3.5, "y": 2 },
+        { "pos": 7, "x": -1.5, "y": 2 },
+        { "pos": 3, "x": 0.5, "y": 2 },
+        { "pos": 6, "x": 2.5, "y": 2 },
+        { "pos": 8, "x": -2.5, "y": 1 },
+        { "pos": 5, "x": -0.5, "y": 1 },
+        { "pos": 4, "x": 1.5, "y": 1 },
+        { "pos": 1, "x": 3.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "イントロ②",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 3, "x": -1, "y": 3 },
+        { "pos": 7, "x": 1, "y": 3 },
+        { "pos": 2, "x": -3, "y": 2 },
+        { "pos": 6, "x": 3, "y": 2 },
+        { "pos": 4, "x": -4, "y": 1 },
+        { "pos": 5, "x": -2, "y": 1 },
+        { "pos": 1, "x": 2, "y": 1 },
+        { "pos": 8, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [4, 5, 1, 8],
+      "lyrics": "大空のキャンバスを 青く塗りつぶして \n雲が流れるように 夢を描いてみよう",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [2, 3, 7, 6],
+      "lyrics": "果てしない地平線  鳥は自由に飛び\nいつか海の向こうまで 辿り着くんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [5, 1],
+      "lyrics": "掌は",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [4, 8],
+      "lyrics": "いつだって",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [2, 3, 7, 6],
+      "lyrics": "何か掴んでるのさ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "今 僕らは風になる  思うままに どこへも行ける\n太陽 燃えてる限り  次の朝が願い叶える チャンス",
+      "formation": [
+        { "pos": 2, "x": -3.75, "y": 3 },
+        { "pos": 3, "x": 0, "y": 3 },
+        { "pos": 6, "x": 3.75, "y": 3 },
+        { "pos": 4, "x": -1.25, "y": 2 },
+        { "pos": 7, "x": 1.25, "y": 2 },
+        { "pos": 1, "x": -2.5, "y": 1 },
+        { "pos": 5, "x": 0, "y": 1 },
+        { "pos": 8, "x": 2.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [7, 2, 6, 3],
+      "lyrics": "目の前に続いてる 長い一本道\n揺れる木漏れ日の中 花を見つけようか?",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [5, 1],
+      "lyrics": "喜びも悲しみも 夢のその途中さ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ③",
+      "singers": [4, 8],
+      "lyrics": "振り向くのは まだ早い  夕陽 沈むまで",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [2, 6],
+      "lyrics": "思い出は",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [7, 3],
+      "lyrics": "どんな時も",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [1, 5, 4, 8],
+      "lyrics": "愛のそばにあるのさ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "今 僕らは風になる  遮るもの 何もないんだ\n両手に抱えきれない 笑顔の種 運べるはずさ きっと",
+      "formation": [
+        { "pos": 2, "x": -3.75, "y": 3 },
+        { "pos": 3, "x": 0, "y": 3 },
+        { "pos": 6, "x": 3.75, "y": 3 },
+        { "pos": 7, "x": -1.25, "y": 2 },
+        { "pos": 4, "x": 1.25, "y": 2 },
+        { "pos": 1, "x": -2.5, "y": 1 },
+        { "pos": 5, "x": 0, "y": 1 },
+        { "pos": 8, "x": 2.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "今 僕らは風になる  思うままに どこへも行ける\n太陽 燃えてる限り  次の朝が願い叶える チャンス",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": null,
+      "lyrics": "今 僕らは風になる  遮るもの 何もないんだ\n両手に抱えきれない 笑顔の種 運べるはずさ きっと",
+      "formation": [
+        { "pos": 3, "x": -3.75, "y": 3 },
+        { "pos": 6, "x": 0, "y": 3 },
+        { "pos": 7, "x": 3.75, "y": 3 },
+        { "pos": 8, "x": -1.25, "y": 2 },
+        { "pos": 2, "x": 1.25, "y": 2 },
+        { "pos": 4, "x": -2.5, "y": 1 },
+        { "pos": 1, "x": 0, "y": 1 },
+        { "pos": 5, "x": 2.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ後",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 3, "x": -3.75, "y": 3 },
+        { "pos": 6, "x": 0, "y": 3 },
+        { "pos": 7, "x": 3.75, "y": 3 },
+        { "pos": 8, "x": -1.25, "y": 2 },
+        { "pos": 2, "x": 1.25, "y": 2 },
+        { "pos": 4, "x": -2.5, "y": 1 },
+        { "pos": 1, "x": 0, "y": 1 },
+        { "pos": 5, "x": 2.5, "y": 1 }
+      ]
+    }
+  ]
+}
