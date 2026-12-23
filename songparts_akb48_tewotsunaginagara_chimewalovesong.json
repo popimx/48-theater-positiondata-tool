@@ -180,14 +180,23 @@
     {
       "partTitle": "2番Bメロ④",
       "singers": null,
-      "lyrics": "ワン! ツー! スリー!",
+      "lyrics": "ワン!ツー!スリー!",
       "formation": null
     },
     {
       "partTitle": "2番サビ",
       "singers": null,
       "lyrics": "チャイムが鳴り始め 席へと戻るよ\n恋するシルエット はっとする\nあなたは前向いて 知らん振りしている\n陽射しのような 5秒の片思い",
-      "formation": null
+      "formation": [
+        { "pos": 8, "x": -4, "y": 3 },
+        { "pos": 4, "x": 4, "y": 3 },
+        { "pos": 6, "x": -5.5, "y": 2 },
+        { "pos": 5, "x": -1, "y": 2 },
+        { "pos": 1, "x": 1, "y": 2 },
+        { "pos": 3, "x": 5.5, "y": 2 },
+        { "pos": 2, "x": -2.5, "y": 1 },
+        { "pos": 7, "x": 2.5, "y": 1 }
+      ]
     },
     {
       "partTitle": "ラストサビ",
