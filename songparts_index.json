@@ -81,6 +81,7 @@
     {"title": "ドリアン少年", "file": "songparts_nmb48_mugendaiknock_durianshonen.json"}
   ],
   "AKB48「手をつなぎながら」公演": [
-    {"title": "僕らの風", "file": "songparts_akb48_tewotsunaginagara_bokuranokaze.json"}
+    {"title": "僕らの風", "file": "songparts_akb48_tewotsunaginagara_bokuranokaze.json"},
+    {"title": "マンゴーNo.2", "file": "songparts_akb48_tewotsunaginagara_mangono2.json"}
   ]
 }
