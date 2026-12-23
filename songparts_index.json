@@ -83,6 +83,7 @@
   "AKB48「手をつなぎながら」公演": [
     {"title": "僕らの風", "file": "songparts_akb48_tewotsunaginagara_bokuranokaze.json"},
     {"title": "マンゴーNo.2", "file": "songparts_akb48_tewotsunaginagara_mangono2.json"},
-    {"title": "手をつなぎながら", "file": "songparts_akb48_tewotsunaginagara_tewotsunaginagara.json"}
+    {"title": "手をつなぎながら", "file": "songparts_akb48_tewotsunaginagara_tewotsunaginagara.json"},
+    {"title": "チャイムはLOVE SONG", "file": "songparts_akb48_tewotsunaginagara_chimewalovesong.json"}
   ]
 }

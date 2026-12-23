@@ -1,0 +1,214 @@
+{
+  "stage": "AKB48「手をつなぎながら」公演",
+  "title": "チャイムはLOVE SONG",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "イントロ①",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 1, "x": -2.5, "y": 2 },
+        { "pos": 7, "x": -0.5, "y": 2 },
+        { "pos": 4, "x": 1.5, "y": 2 },
+        { "pos": 3, "x": 3.5, "y": 2 },
+        { "pos": 6, "x": -3.5, "y": 1 },
+        { "pos": 8, "x": -1.5, "y": 1 },
+        { "pos": 2, "x": 0.5, "y": 1 },
+        { "pos": 5, "x": 2.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "イントロ②",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 1, "x": -3.5, "y": 2 },
+        { "pos": 7, "x": -1.5, "y": 2 },
+        { "pos": 4, "x": 0.5, "y": 2 },
+        { "pos": 3, "x": 2.5, "y": 2 },
+        { "pos": 6, "x": -2.5, "y": 1 },
+        { "pos": 8, "x": -0.5, "y": 1 },
+        { "pos": 2, "x": 1.5, "y": 1 },
+        { "pos": 5, "x": 3.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "イントロ③",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 1, "x": -2.5, "y": 2 },
+        { "pos": 7, "x": -0.5, "y": 2 },
+        { "pos": 4, "x": 1.5, "y": 2 },
+        { "pos": 3, "x": 3.5, "y": 2 },
+        { "pos": 6, "x": -3.5, "y": 1 },
+        { "pos": 8, "x": -1.5, "y": 1 },
+        { "pos": 2, "x": 0.5, "y": 1 },
+        { "pos": 5, "x": 2.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "イントロ④",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 6, "x": -4, "y": 3 },
+        { "pos": 1, "x": -2, "y": 3 },
+        { "pos": 3, "x": 2, "y": 3 },
+        { "pos": 5, "x": 4, "y": 3 },
+        { "pos": 8, "x": -3, "y": 2 },
+        { "pos": 4, "x": 3, "y": 2 },
+        { "pos": 2, "x": -1, "y": 1 },
+        { "pos": 7, "x": 1, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [2, 7],
+      "lyrics": "向かいの校舎の2F  左端の教室",
+      "formation": [
+        { "pos": 6, "x": -4, "y": 3 },
+        { "pos": 1, "x": -2, "y": 3 },
+        { "pos": 3, "x": 2, "y": 3 },
+        { "pos": 5, "x": 4, "y": 3 },
+        { "pos": 8, "x": -3, "y": 2 },
+        { "pos": 4, "x": 3, "y": 2 },
+        { "pos": 2, "x": -1, "y": 1 },
+        { "pos": 7, "x": 1, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [2, 7],
+      "lyrics": "カーテン膨らむ度に 窓際の席 あなたが見える",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [8, 4],
+      "lyrics": "授業中でも 気になってしまう  ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [6, 5],
+      "lyrics": "カッコよすぎる その横顔",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [1, 3],
+      "lyrics": "立てた教科書  先生の視線 盗んでチラリ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ④",
+      "singers": [2, 7],
+      "lyrics": "遠く切ない",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ⑤",
+      "singers": null,
+      "lyrics": "ワン! ツー! スリー!",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "チャイムは LOVE SONG  愛しきメロディー\n流れた瞬間に キュンとする\nあなたが無意識に  窓の外 見た時\n目と目が合うの  5秒のデート中",
+      "formation": [
+        { "pos": 8, "x": -3.75, "y": 3 },
+        { "pos": 4, "x": 3.75, "y": 3 },
+        { "pos": 6, "x": -5.25, "y": 2 },
+        { "pos": 5, "x": -0.75, "y": 2 },
+        { "pos": 1, "x": 0.75, "y": 2 },
+        { "pos": 3, "x": 5.25, "y": 2 },
+        { "pos": 2, "x": -2.25, "y": 1 },
+        { "pos": 7, "x": 2.25, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [1, 3],
+      "lyrics": "中庭挟んだ距離は 風で声が届かない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [6, 5],
+      "lyrics": "あなたは気づかなくても ここから いつも  私は見てる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [8, 4],
+      "lyrics": "休み時間に 窓に連なって 騒いでいるわ 男の子たち",
+      "formation": [
+        { "pos": 5, "x": -2, "y": 3 },
+        { "pos": 1, "x": 2, "y": 3 },
+        { "pos": 6, "x": -3.5, "y": 2 },
+        { "pos": 3, "x": 3.5, "y": 2 },
+        { "pos": 2, "x": -5, "y": 1 },
+        { "pos": 8, "x": -1, "y": 1 },
+        { "pos": 4, "x": 1, "y": 1 },
+        { "pos": 7, "x": 5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [2, 7],
+      "lyrics": "あなたはいない どこにいるのかな",
+      "formation": [
+        { "pos": 8, "x": -2, "y": 3 },
+        { "pos": 4, "x": 2, "y": 3 },
+        { "pos": 6, "x": -4, "y": 2 },
+        { "pos": 1, "x": -1, "y": 2 },
+        { "pos": 5, "x": 1, "y": 2 },
+        { "pos": 3, "x": 4, "y": 2 },
+        { "pos": 2, "x": -3, "y": 1 },
+        { "pos": 7, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [2, 7],
+      "lyrics": "春の秘密に 右手翳した",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ④",
+      "singers": null,
+      "lyrics": "ワン!ツー!スリー!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "チャイムが鳴り始め 席へと戻るよ\n恋するシルエット はっとする\nあなたは前向いて 知らん振りしている\n陽射しのような 5秒の片思い",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "チャイムは LOVE SONG  愛しきメロディー\n流れた瞬間に キュンとする\nあなたが無意識に 窓の外 見た時\n目と目が合うの  5秒のデート中",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ後",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 1, "x": -2.5, "y": 3 },
+        { "pos": 5, "x": 0, "y": 3 },
+        { "pos": 3, "x": 2.5, "y": 3 },
+        { "pos": 6, "x": -1.5, "y": 2 },
+        { "pos": 4, "x": 1.5, "y": 2 },
+        { "pos": 8, "x": -3, "y": 1 },
+        { "pos": 2, "x": 0, "y": 1 },
+        { "pos": 7, "x": 3, "y": 1 }
+      ]
+    }
+  ]
+}
