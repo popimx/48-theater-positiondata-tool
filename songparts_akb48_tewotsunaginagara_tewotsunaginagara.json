@@ -1,0 +1,108 @@
+{
+  "stage": "AKB48「手をつなぎながら」公演",
+  "title": "手をつなぎながら",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "イントロ",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 8, "x": -3, "y": 1 },
+        { "pos": 6, "x": -1, "y": 1 },
+        { "pos": 1, "x": 1, "y": 1 },
+        { "pos": 2, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [1, 2],
+      "lyrics": "桜咲く門を緊張しながら  春風に押され 入学した日",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [8, 6],
+      "lyrics": "まわりのみんなが輝いて見えて  私一人だけ自信がなかった",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [5, 4],
+      "lyrics": "厳しい授業の後で 泣いた  何度もここから逃げたくなった",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [7, 3],
+      "lyrics": "やっぱり無理かもしれない  すべてをあきらめかけた時",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "ぎゅっと手をつなぎながら  にこっと微笑んでくれた\n名前覚えたばかりの  同じ制服の友よ\n「きっと 廊下の先に 夢が待ってると思う  だから 一緒に行こうよ」\nそっと 小さな声で 分け合ったその勇気",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [7, 3],
+      "lyrics": "ひまわりの花が風に揺れる頃  クラスメイトたちとひとつになれた",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [4, 5],
+      "lyrics": "不安だったのは私だけじゃない  沈む太陽をみんなで眺めた",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [8, 6],
+      "lyrics": "テストに落ちこぼれそうで 凹み  何回も 学校辞めたくなった",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [1, 2],
+      "lyrics": "心のロッカー片付け  今すぐ 帰りたくなったけど",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "ぎゅっと手をつなぎながら  道に迷わないように\n前へリードしてくれた  同じ夢を持つ友よ\nいつか 汗や涙も  光る思い出に変わる\nだから 頑張って行こう  共に声掛け合って  卒業をする日まで",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ後①",
+      "singers": null,
+      "lyrics": "Hey! Hey! Hey! Hey!　Hey! Hey! Hey! Hey!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ後②",
+      "singers": [8, 1, 2, 6],
+      "lyrics": "みんなで目指すんだ あのステージへ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ後③",
+      "singers": null,
+      "lyrics": "Hey! Hey! Hey! Hey!　Hey! Hey! Hey! Hey!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ後④",
+      "singers": [5, 4, 3, 7],
+      "lyrics": "どんなにつらくても 負けずにピース",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "ぎゅっと手をつなぎながら  にこっと微笑んでくれた\n名前覚えたばかりの  同じ制服の友よ\n「きっと 廊下の先に  夢が待ってると思う  だから 一緒に行こうよ」\nそっと 小さな声で  分け合ったその勇気",
+      "formation": null
+    }
+  ]
+}
