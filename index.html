@@ -1312,7 +1312,7 @@
     let songPartsShouldDisplay = false;
     let isSongDatePresetSelected = false;
     let songEditMode = false;
-    let songEditCheck = { showKey: '', answers: [], skipped: [], history: [], draftId: null, draftSel: [] };
+    let songEditCheck = { showKey: '', answers: [], skipped: [], history: [], draftId: null, draftSel: [], checked: [] };
     let songEditSections = [];
     let songEditSectionsStageKey = '';
     let songEditRegisterText = '';
@@ -4252,7 +4252,9 @@
     function applySongForecastPatternIndex(patIdx) {
       if (!Array.isArray(songForecastPatternsState) || songForecastPatternsState.length === 0) return;
       songForecastHasExplicitSelection = true;
+      const beforeAssignment = currentSongPosAssignment.slice();
       applySongPatternToAssignment(patIdx);
+      songEditCheck.checked = songEditCheck.checked.filter(i => beforeAssignment[i] === currentSongPosAssignment[i]);
       const activeCount = getActiveSongPosCount();
       renderSongForecastCandidateTable();
       renderSongHighlightChips(activeCount);
@@ -4448,6 +4450,7 @@
       const icon = document.getElementById('headerTheaterIcon');
       if (icon) icon.style.color = songEditMode ? '#fde68a' : '';
       renderSongEditMode();
+      if (songPartsShouldDisplay) renderSongParts();
     }
 
     function getSongEditContext() {
@@ -4482,7 +4485,8 @@
           assignment: songEditAssignment(ctx.frameCount),
           answers: songEditCheck.answers,
           skipped: songEditCheck.skipped,
-          history: songEditCheck.history
+          history: songEditCheck.history,
+          checked: songEditCheck.checked
         }));
       } catch (e) { /* 保存できなくても作業は続ける */ }
     }
@@ -4490,7 +4494,7 @@
     function restoreSongEditDraft(ctx) {
       const key = ctx.stageKey + '|' + ctx.presetId;
       if (songEditCheck.showKey === key) return;
-      songEditCheck = { showKey: key, answers: [], skipped: [], history: [], draftId: null, draftSel: [] };
+      songEditCheck = { showKey: key, answers: [], skipped: [], history: [], draftId: null, draftSel: [], checked: [] };
       songEditRegisterText = '';
       if (!ctx.presetId) return;
       try {
@@ -4499,6 +4503,7 @@
         songEditCheck.answers = Array.isArray(saved.answers) ? saved.answers : [];
         songEditCheck.skipped = Array.isArray(saved.skipped) ? saved.skipped : [];
         songEditCheck.history = Array.isArray(saved.history) ? saved.history : [];
+        songEditCheck.checked = Array.isArray(saved.checked) ? saved.checked.filter(n => Number.isInteger(n)) : [];
         if (Array.isArray(saved.assignment) && saved.assignment.length === ctx.frameCount) {
           saved.assignment.forEach((v, i) => { currentSongPosAssignment[i] = v; });
           renderSongHighlightChips(ctx.frameCount);
@@ -4689,6 +4694,11 @@
         html += '<p class="text-xs text-amber-800">演目と出演メンバーを選ぶと、全枠のセレクトが出るよ。</p>';
       }
 
+      if (ctx.frameCount > 0) {
+        const checkedCount = songEditCheck.checked.filter(i => i < ctx.frameCount).length;
+        html += '<p class="text-[11px] font-bold text-slate-600">枠の確認済み: ' + checkedCount + ' / ' + ctx.frameCount + '枠' + (checkedCount === ctx.frameCount ? '（全枠確認済み）' : '（歌割りのメンバー名の四角の✓で付け外しできるよ）') + '</p>';
+      }
+
       // 映像照合チェックリスト
       html += '<div class="bg-white border border-slate-200 rounded-lg p-3 space-y-2">';
       html += '<div class="flex items-center justify-between gap-2">';
@@ -4746,16 +4756,32 @@
       area.classList.remove('hidden');
     }
 
+    function songEditToggleChecked(frameIdx) {
+      const i = songEditCheck.checked.indexOf(frameIdx);
+      if (i >= 0) songEditCheck.checked.splice(i, 1);
+      else songEditCheck.checked.push(frameIdx);
+      const ctx = getSongEditContext();
+      saveSongEditDraft(ctx);
+      if (songPartsShouldDisplay) renderSongParts();
+      renderSongEditMode();
+      const checkedCount = songEditCheck.checked.filter(n => n < ctx.frameCount).length;
+      if (ctx.show && ctx.frameCount > 0 && checkedCount === ctx.frameCount) {
+        songEditRegister();
+      }
+    }
+
     function songEditSelectChange(frameIdx, value) {
       const ctx = getSongEditContext();
       const assignment = songEditAssignment(ctx.frameCount);
       const prev = assignment[frameIdx];
+      let other = -1;
       if (value !== '-') {
-        const other = assignment.indexOf(value);
+        other = assignment.indexOf(value);
         if (other >= 0 && other !== frameIdx) assignment[other] = prev;
       }
       assignment[frameIdx] = value;
       assignment.forEach((v, i) => { currentSongPosAssignment[i] = v; });
+      if (value !== prev) songEditCheck.checked = songEditCheck.checked.filter(i => i !== frameIdx && i !== other);
       songForecastHasExplicitSelection = true;
       saveSongEditDraft(ctx);
       renderSongHighlightChips(ctx.frameCount);
@@ -4833,6 +4859,7 @@
     }
 
     function songEditResetCheck() {
+      songEditCheck.checked = [];
       songEditCheck.answers = [];
       songEditCheck.skipped = [];
       songEditCheck.history = [];
@@ -4871,6 +4898,8 @@
       lines.push('公演: ' + ctx.show.date + ' ' + (ctx.show.time || '') + ' ' + (ctx.stageObj ? ctx.stageObj.name : ctx.stageKey) + (sub ? ' ' + sub : ''));
       lines.push('ID: ' + ctx.show.id);
       lines.push('照合: ' + status.label + '（' + songEditCheck.answers.length + 'セクション確認）');
+      const checkedFrames = songEditCheck.checked.filter(i => i < ctx.frameCount).sort((a, b) => a - b);
+      lines.push('枠の確認済み: ' + checkedFrames.length + ' / ' + ctx.frameCount + '枠' + (checkedFrames.length > 0 && checkedFrames.length < ctx.frameCount ? '（' + checkedFrames.map(i => getInitialPosMemberName(i + 1) || ('枠' + (i + 1))).join('・') + '）' : ''));
       const missing = ctx.members.filter(m => !assignment.includes(m));
       if (missing.length > 0) lines.push('※どの枠にも入ってない出演メンバー: ' + missing.join('・'));
       const outsiders = assignment.filter(m => m !== '-' && !ctx.members.includes(m));
@@ -5262,10 +5291,12 @@
                 ? 'text-slate-900 border-amber-400 shadow-sm'
                 : 'bg-pink-50 text-pink-700 border-pink-200';
               const chipStyle = isHit ? `style="background-color: ${HIGHLIGHT_YELLOW_BG};"` : '';
+              const frameChecked = songEditMode && songEditCheck.checked.includes(posNum - 1);
+              const checkBtn = songEditMode ? `<button type="button" onclick="songEditToggleChecked(${posNum - 1})" title="この枠を確認済みにする" class="absolute -top-2 -right-2 w-5 h-5 rounded-full border text-[11px] font-bold leading-none shadow-sm ${frameChecked ? 'bg-pink-600 text-white border-pink-600' : 'bg-white text-slate-300 border-slate-300'}">✓</button>` : '';
               return `
                 <div class="inline-flex flex-col items-center leading-tight transition ${itemDimClass}">
-                  <span ${chipStyle} class="px-2 py-1.5 rounded border text-xs font-bold text-center w-[5.5rem] ${chipClass}">
-                    ${escapeHtml(name)}
+                  <span ${chipStyle} class="relative px-2 py-1.5 rounded border text-xs font-bold text-center w-[5.5rem] ${chipClass} ${frameChecked ? 'ring-2 ring-pink-400' : ''}">
+                    ${escapeHtml(name)}${checkBtn}
                   </span>
                   ${initialMemberName ? `
                     <span class="text-[9px] text-slate-500 font-medium mt-0.5 text-center">
