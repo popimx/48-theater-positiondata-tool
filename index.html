@@ -1475,7 +1475,8 @@
       initYearMonthDropdowns();
       await Promise.all([
         loadAllYearsScheduleData(),
-        loadSongPartsIndex()
+        loadSongPartsIndex(),
+        loadCalendarOrderData()
       ]);
       populateCoappYearDropdown();
       autoResizeForecastTextarea();
@@ -1730,6 +1731,151 @@
         if (group === "akb48" && Number(year) === 2026) return FALLBACK_SCHEDULE_2026;
         return [];
       }
+    }
+
+
+    // カレンダーの【出演メンバー】は、現在の所属ではなく公演日時点の
+    // チーム在籍・研究生かどうかで並べる。その判定に使う根拠データ。
+    let CALENDAR_ORDER_DATA = null;
+    async function loadCalendarOrderData() {
+      const groups = ["akb48", "ske48", "nmb48", "hkt48", "ngt48", "stu48"];
+      const fetchJson = async (name) => {
+        try {
+          const res = await fetch(name);
+          return res.ok ? await res.json() : null;
+        } catch (e) { return null; }
+      };
+      const [teamHistory, history, senbatsu, ...rest] = await Promise.all([
+        fetchJson('team_history.json'),
+        fetchJson('members_history.json'),
+        fetchJson('senbatsu.json'),
+        ...groups.map(g => fetchJson(`members_${g}.json`)),
+        ...groups.map(g => fetchJson(`member_state_${g}.json`))
+      ]);
+      const data = { teamHistory: teamHistory || {}, kana: new Map(), generation: new Map(),
+                     joinDate: new Map(), currentRole: new Map(), promotionDate: new Map() };
+      (Array.isArray(history) ? history : []).forEach(h => {
+        if (!h || !h.name) return;
+        const key = `${h.groupId}:${h.name}`;
+        if (h.kana && !data.kana.has(key)) data.kana.set(key, h.kana);
+        if (h.joinDate && !data.joinDate.has(key)) data.joinDate.set(key, h.joinDate);
+      });
+      groups.forEach((g, i) => {
+        (Array.isArray(rest[i]) ? rest[i] : []).forEach(m => {
+          if (!m || !m.name) return;
+          const key = `${g}:${m.name}`;
+          if (m.kana) data.kana.set(key, m.kana);
+          if (m.generation) data.generation.set(key, m.generation);
+          if (m.joinDate) data.joinDate.set(key, m.joinDate);
+          if (m.role) data.currentRole.set(key, m.role);
+        });
+        const state = rest[groups.length + i] || {};
+        Object.entries(state).forEach(([name, rows]) => {
+          const key = `${g}:${name}`;
+          if (Array.isArray(rows) && rows[0] && rows[0].generation && !data.generation.has(key)) {
+            data.generation.set(key, rows[0].generation);
+          }
+        });
+        ((senbatsu && senbatsu[g] && senbatsu[g].members) || []).forEach(m => {
+          if (m && m.name && m.promotionDate) data.promotionDate.set(`${g}:${m.name}`, m.promotionDate);
+          if (m && m.name && m.kana && !data.kana.has(`${g}:${m.name}`)) data.kana.set(`${g}:${m.name}`, m.kana);
+        });
+      });
+      CALENDAR_ORDER_DATA = data;
+    }
+
+    function calendarGenerationRank(generation) {
+      const text = String(generation || '');
+      const num = text.match(/(\d+(?:\.\d+)?)/);
+      const n = num ? parseFloat(num[1]) : 99;
+      if (text.includes('ドラフト')) return 50 + n;
+      if (text.includes('チーム8')) return 40;
+      if (text.includes('移籍') || text.includes('兼任') || text.includes('留学生')) return 45;
+      return n;
+    }
+
+    // 公演日時点の所属を返す。判定できない場合は null（推測しない）。
+    function calendarAffiliationAt(groupId, name, dateStr) {
+      const data = CALENDAR_ORDER_DATA;
+      if (!data) return null;
+      const month = dateStr.slice(0, 7);
+      const key = `${groupId}:${name}`;
+      const promotion = data.promotionDate.get(key);
+      if (promotion && dateStr < promotion) return { kenkyuusei: true, teams: [] };
+      const entries = (data.teamHistory[groupId] || []).filter(e => e.name === name);
+      const at = entries.filter(e => e.from <= month && month <= e.to)
+        .sort((a, b) => a.from.localeCompare(b.from));
+      const teamsAt = at.map(e => e.team).filter(t => t !== '研究生');
+      // 昇格月は、昇格日が分かって公演日以前の場合だけ正規扱いにする。
+      if (teamsAt.length > 0 && at.some(e => e.team === '研究生') &&
+          !(promotion && dateStr >= promotion)) {
+        return { kenkyuusei: true, teams: [] };
+      }
+      if (teamsAt.length > 0) return { kenkyuusei: false, teams: teamsAt };
+      if (at.some(e => e.team === '研究生')) return { kenkyuusei: true, teams: [] };
+      if (promotion && dateStr >= promotion) return { kenkyuusei: false, teams: [] };
+      const future = entries.filter(e => e.from > month).sort((a, b) => a.from.localeCompare(b.from))[0];
+      if (future) {
+        if (future.team === '研究生') return { kenkyuusei: true, teams: [] };
+        const generation = data.generation.get(key) || '';
+        const join = data.joinDate.get(key) || '';
+        // チーム入りが加入より後なら、その前は研究生。ドラフト・チーム8等は加入時から正規扱い。
+        if (join && join.slice(0, 7) < future.from &&
+            !/ドラフト|チーム8|移籍|兼任|留学生/.test(generation)) {
+          return { kenkyuusei: true, teams: [] };
+        }
+        return null;
+      }
+      if (data.currentRole.get(key) === 'kenkyuusei') return { kenkyuusei: true, teams: [] };
+      return null;
+    }
+
+    function sortedCalendarMembers(item) {
+      const members = (item && item.membersArray) || [];
+      if (!CALENDAR_ORDER_DATA || members.length < 2) return members;
+      const groupId = String(item.sourceGroup || normalizeGroupName(item.theater) || '').toLowerCase();
+      const dateStr = String(item.date || '').replace(/\//g, '-');
+      if (!groupId || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return members;
+      const title = String(item.displayTitle || item.baseStageName || '');
+      const titleTeamMatch = title.match(/チーム(?:KII|KIV|BII|NIII|TII|A|K|B|4|8|S|E|N|M|G)/);
+      const titleTeam = titleTeamMatch ? titleTeamMatch[0] : '';
+      const teamOrders = {
+        akb48: ['チームA', 'チームK', 'チームB', 'チーム4', 'チーム8'],
+        ske48: ['チームS', 'チームKII', 'チームE'],
+        hkt48: ['チームH', 'チームKIV', 'チームTII'],
+        nmb48: ['チームN', 'チームM', 'チームBII'],
+        ngt48: ['チームNIII', 'チームG']
+      };
+      const rankOf = (name) => {
+        const aff = calendarAffiliationAt(groupId, name, dateStr);
+        const generation = CALENDAR_ORDER_DATA.generation.get(`${groupId}:${name}`) || '';
+        const genRank = calendarGenerationRank(generation);
+        if (!aff) return { rank: 5, genRank: 0 }; // 判定できない人は正規側に置く
+        if (aff.kenkyuusei) {
+          // AKB48の研究生は期の順、それ以外は研究生全体で五十音順
+          return { rank: 10, genRank: groupId === 'akb48' ? genRank : 0 };
+        }
+        if (groupId === 'akb48' && dateStr > '2023-10-16') {
+          if (titleTeam) return { rank: aff.teams.includes(titleTeam) ? 0 : 1, genRank: 0 };
+          return { rank: 0, genRank: 0 };
+        }
+        const order = teamOrders[groupId];
+        if (order) {
+          if (titleTeam && aff.teams.includes(titleTeam)) return { rank: order.indexOf(titleTeam), genRank: 0 };
+          // 移籍月は移籍前のチームで判定する（teamsは在籍開始順）。
+          const team = aff.teams.find(t => !(groupId === 'akb48' && t === 'チーム8' && aff.teams.length > 1));
+          const idx = order.indexOf(team);
+          return { rank: idx >= 0 ? idx : 5, genRank: 0 };
+        }
+        return { rank: 0, genRank: 0 }; // STU48は正規五十音順→研究生五十音順
+      };
+      // 1人でも公演日時点の所属が判定できない公演は、推測で並び替えない。
+      if (members.some(name => !calendarAffiliationAt(groupId, name, dateStr))) return members;
+      return members
+        .map((name, index) => ({ name, index, ...rankOf(name),
+          kana: CALENDAR_ORDER_DATA.kana.get(`${groupId}:${name}`) || name }))
+        .sort((a, b) => a.rank - b.rank || a.genRank - b.genRank || a.index - b.index)
+        .map(x => x.name);
     }
 
     async function loadAllYearsScheduleData() {
@@ -2319,7 +2465,7 @@
           </div>` : ''}
           <div class="bg-slate-50 border border-slate-100 rounded p-2 text-xs text-slate-600 mt-1.5">
             <span class="font-bold text-slate-700 block mb-0.5">【出演メンバー】</span>
-            <span class="break-words leading-relaxed">${(item.membersArray && item.membersArray.length > 0) ? item.membersArray.map(m => escapeHtml(m)).join('・') : '出演メンバー未発表'}</span>
+            <span class="break-words leading-relaxed">${(item.membersArray && item.membersArray.length > 0) ? sortedCalendarMembers(item).map(m => escapeHtml(m)).join('・') : '出演メンバー未発表'}</span>
           </div>
         `;
         monthList.appendChild(row);
@@ -2335,7 +2481,7 @@
       const dateParts = item.date.split('/');
       const monthDay = dateParts.length >= 3 ? `${dateParts[1]}/${dateParts[2]}` : item.date;
 
-      const performersHtml = (item.membersArray || []).map(m => escapeHtml(m)).join('・');
+      const performersHtml = sortedCalendarMembers(item).map(m => escapeHtml(m)).join('・');
 
       card.innerHTML = `
         <div class="flex flex-col gap-2">
@@ -2674,7 +2820,7 @@
         });
       } else if (item.membersArray && item.membersArray.length > 0) {
         posCountEl.innerText = `${item.membersArray.length}名出演`;
-        item.membersArray.forEach(m => {
+        sortedCalendarMembers(item).forEach(m => {
           const div = document.createElement('div');
           div.className = "p-1.5 rounded border flex items-center justify-between bg-white border-slate-200";
           div.innerHTML = `<span class="member-link text-xs" onclick="openMemberDetail('${escapeHtml(m)}'); closeScheduleModal();">${escapeHtml(m)}</span>`;
