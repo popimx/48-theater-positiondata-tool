@@ -4254,7 +4254,13 @@
       songForecastHasExplicitSelection = true;
       const beforeAssignment = currentSongPosAssignment.slice();
       applySongPatternToAssignment(patIdx);
-      songEditCheck.checked = songEditCheck.checked.filter(i => beforeAssignment[i] === currentSongPosAssignment[i]);
+      for (const i of songEditCheck.checked) {
+        if (currentSongPosAssignment[i] !== beforeAssignment[i]) {
+          const j = currentSongPosAssignment.indexOf(beforeAssignment[i]);
+          if (j >= 0) currentSongPosAssignment[j] = currentSongPosAssignment[i];
+          currentSongPosAssignment[i] = beforeAssignment[i];
+        }
+      }
       const activeCount = getActiveSongPosCount();
       renderSongForecastCandidateTable();
       renderSongHighlightChips(activeCount);
@@ -4679,11 +4685,14 @@
           const isNew = val !== '-' && experienced[i].size > 0 && !experienced[i].has(val);
           const options = ['-'].concat(ctx.members);
           if (!options.includes(val)) options.push(val);
+          const frameLocked = songEditCheck.checked.includes(i);
+          const lockedMembers = songEditCheck.checked.map(n => assignment[n]).filter(m => m && m !== '-');
           html += '<label class="flex items-center gap-1.5 text-xs bg-white border border-slate-200 rounded-lg px-2 py-1.5">';
           html += '<span class="font-bold text-slate-600 shrink-0">' + escapeHtml(initial) + ' ←</span>';
-          html += '<select onchange="songEditSelectChange(' + i + ', this.value)" class="flex-1 min-w-0 p-1 border border-slate-300 rounded text-xs font-bold bg-slate-50">';
+          html += '<select onchange="songEditSelectChange(' + i + ', this.value)"' + (frameLocked ? ' disabled' : '') + ' class="flex-1 min-w-0 p-1 border border-slate-300 rounded text-xs font-bold ' + (frameLocked ? 'bg-green-50 text-green-800 opacity-70' : 'bg-slate-50') + '">';
           for (const name of options) {
-            html += '<option value="' + escapeHtml(name) + '"' + (name === val ? ' selected' : '') + '>' + escapeHtml(name === '-' ? '-（空位）' : name) + '</option>';
+            const optDisabled = name !== val && lockedMembers.includes(name);
+            html += '<option value="' + escapeHtml(name) + '"' + (name === val ? ' selected' : '') + (optDisabled ? ' disabled' : '') + '>' + escapeHtml(name === '-' ? '-（空位）' : name) + '</option>';
           }
           html += '</select>';
           if (isNew) html += '<span class="shrink-0 text-[10px] font-bold text-white bg-pink-500 rounded-full px-1.5 py-0.5">新</span>';
@@ -4771,12 +4780,14 @@
     }
 
     function songEditSelectChange(frameIdx, value) {
+      if (songEditCheck.checked.includes(frameIdx)) return;
       const ctx = getSongEditContext();
       const assignment = songEditAssignment(ctx.frameCount);
       const prev = assignment[frameIdx];
       let other = -1;
       if (value !== '-') {
         other = assignment.indexOf(value);
+        if (other >= 0 && songEditCheck.checked.includes(other)) return;
         if (other >= 0 && other !== frameIdx) assignment[other] = prev;
       }
       assignment[frameIdx] = value;
@@ -5292,10 +5303,10 @@
                 : 'bg-pink-50 text-pink-700 border-pink-200';
               const chipStyle = isHit ? `style="background-color: ${HIGHLIGHT_YELLOW_BG};"` : '';
               const frameChecked = songEditMode && songEditCheck.checked.includes(posNum - 1);
-              const checkBtn = songEditMode ? `<button type="button" onclick="songEditToggleChecked(${posNum - 1})" title="この枠を確認済みにする" class="absolute -top-2 -right-2 w-5 h-5 rounded-full border text-[11px] font-bold leading-none shadow-sm ${frameChecked ? 'bg-pink-600 text-white border-pink-600' : 'bg-white text-slate-300 border-slate-300'}">✓</button>` : '';
+              const checkBtn = songEditMode ? `<button type="button" onclick="songEditToggleChecked(${posNum - 1})" title="この枠を確認済みにする" class="absolute -top-2 -right-2 w-5 h-5 rounded-full border text-[11px] font-bold leading-none shadow-sm ${frameChecked ? 'bg-green-600 text-white border-green-600' : 'bg-white text-slate-300 border-slate-300'}">✓</button>` : '';
               return `
                 <div class="inline-flex flex-col items-center leading-tight transition ${itemDimClass}">
-                  <span ${chipStyle} class="relative px-2 py-1.5 rounded border text-xs font-bold text-center w-[5.5rem] ${chipClass} ${frameChecked ? 'ring-2 ring-pink-400' : ''}">
+                  <span ${chipStyle} class="relative px-2 py-1.5 rounded border text-xs font-bold text-center w-[5.5rem] ${chipClass} ${frameChecked ? 'ring-2 ring-green-500' : ''}">
                     ${escapeHtml(name)}${checkBtn}
                   </span>
                   ${initialMemberName ? `
