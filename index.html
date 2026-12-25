@@ -5819,6 +5819,10 @@ function renderMemberHistorySearch() {
           const info = stageGroup[st];
           const posBreakdownArr = [];
           Object.keys(info.positions).forEach(pName => posBreakdownArr.push(`${pName} ${info.positions[pName]}回`));
+          const posBreakdownLines = [];
+          for (let i = 0; i < posBreakdownArr.length; i += 5) {
+            posBreakdownLines.push(escapeHtml(posBreakdownArr.slice(i, i + 5).join('　')));
+          }
           const li = document.createElement('li');
           li.className = "bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-1 cursor-pointer hover:border-pink-300 transition";
           li.onclick = () => selectStage(st);
@@ -5830,7 +5834,7 @@ function renderMemberHistorySearch() {
               <span>${escapeHtml(stDisplayName)}</span>
               <span class="text-pink-600 font-bold ml-auto">${info.total}回</span>
             </div>
-            ${info.hasPosData && posBreakdownArr.length > 0 ? `<div class="text-[10px] text-slate-500 font-medium">${escapeHtml(posBreakdownArr.join('　'))}</div>` : ''}
+            ${info.hasPosData && posBreakdownArr.length > 0 ? `<div class="text-[10px] text-slate-500 font-medium">${posBreakdownLines.join('<br>')}</div>` : ''}
           `;
           showsList.appendChild(li);
         });
