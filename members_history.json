@@ -4963,6 +4963,7 @@
   "joinDate": "2016-11-19",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-10-09",
   "firstSenbatsuDate": "2019-07-24",
   "kana": "いのうえ るか"
  },
@@ -5033,6 +5034,7 @@
   "joinDate": "2016-11-19",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-10-21",
   "firstSenbatsuDate": "2022-03-09",
   "kana": "さかもと まりん"
  },
@@ -5534,6 +5536,7 @@
   "joinDate": "2022-04-05",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-11-19",
   "kana": "やまむら さくら"
  },
  {
@@ -7531,6 +7534,7 @@
   "joinDate": "2022-12-19",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-09-11",
   "firstSenbatsuDate": "2025-11-12",
   "kana": "いけだ てんな"
  },
@@ -7912,6 +7916,7 @@
   "joinDate": "2025-11-08",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-10-06",
   "kana": "わだ ことね"
  },
  {
@@ -8375,6 +8380,7 @@
   "joinDate": "2013-11-02",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-10-31",
   "firstSenbatsuDate": "2014-09-24",
   "kana": "くりはら さえ"
  },
@@ -10412,6 +10418,7 @@
   "joinDate": "2019-12-21",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-12-19",
   "firstSenbatsuDate": "2020-09-02",
   "kana": "かわまた ゆうな"
  },
@@ -10612,6 +10619,7 @@
   "joinDate": "2022-05-03",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-12-11",
   "firstSenbatsuDate": "2025-01-15",
   "kana": "おかだ あずみ"
  },
