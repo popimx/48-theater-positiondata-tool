@@ -175,7 +175,7 @@
   <header class="bg-pink-600 text-white p-4 shadow-md sticky top-0 z-40">
     <div class="max-w-4xl mx-auto flex items-center justify-between relative">
       <h1 class="text-xl font-bold flex items-center gap-2 cursor-pointer" onclick="goHome()">
-        <i class="fa-solid fa-masks-theater"></i> 劇場公演 データサイト
+        <i id="headerTheaterIcon" class="fa-solid fa-masks-theater" onclick="toggleSongEditMode(event)"></i> 劇場公演 データサイト
       </h1>
 
       <!-- 右上のメニューボタン -->
@@ -603,6 +603,9 @@
 
             <!-- ポジション候補表エリア -->
             <div id="songForecastCandidateTableArea" class="hidden pt-2 border-t border-slate-200 space-y-2"></div>
+
+            <!-- 編集モード（🎭アイコンで開閉） -->
+            <div id="songEditModeArea" class="hidden"></div>
 
             <!-- 歌割りとフォーメーションを見るボタン -->
             <button type="button" id="viewSongAndFormationBtn" onclick="showSongPartsAndFormation()" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-2.5 px-4 rounded-lg text-sm shadow transition">
@@ -1308,6 +1311,11 @@
     let songForecastMetaState = null;
     let songPartsShouldDisplay = false;
     let isSongDatePresetSelected = false;
+    let songEditMode = false;
+    let songEditCheck = { showKey: '', answers: [], skipped: [], history: [], draftId: null, draftSel: [] };
+    let songEditSections = [];
+    let songEditSectionsStageKey = '';
+    let songEditRegisterText = '';
 
     const HIGHLIGHT_YELLOW_BG = '#FFFBEB';
 
@@ -4251,6 +4259,8 @@
       if (songPartsShouldDisplay) {
         renderSongParts();
       }
+      saveSongEditDraft(getSongEditContext());
+      renderSongEditMode();
     }
 
     function showSongPartsAndFormation() {
@@ -4392,6 +4402,7 @@
       } else {
         document.getElementById('songPartsResult')?.classList.add('hidden');
       }
+      renderSongEditMode();
     }
 
     function onSongInputTextChange() {
@@ -4428,6 +4439,458 @@
       renderSongForecastCandidateTable();
       renderSongHighlightChips(activeCount);
       document.getElementById('songPartsResult')?.classList.add('hidden');
+    }
+
+    // ===== 編集モード（🎭アイコンで開閉。一般表示には出さない） =====
+    function toggleSongEditMode(event) {
+      if (event) event.stopPropagation();
+      songEditMode = !songEditMode;
+      const icon = document.getElementById('headerTheaterIcon');
+      if (icon) icon.style.color = songEditMode ? '#fde68a' : '';
+      renderSongEditMode();
+    }
+
+    function getSongEditContext() {
+      const stageKey = document.getElementById('songStageSelect')?.value || '';
+      const presetId = document.getElementById('songSchedulePresetSelect')?.value || '';
+      const stageObj = GLOBAL_STAGE_DATABASE[stageKey] || STAGE_DATABASE[stageKey];
+      const show = (stageObj && Array.isArray(stageObj.schedules))
+        ? stageObj.schedules.find(s => s.id === presetId) || null
+        : null;
+      const rawText = document.getElementById('songInputText')?.value || '';
+      const parsedNames = parseMemberNamesFromText(rawText);
+      const members = (show && Array.isArray(show.membersArray) && show.membersArray.length > 0)
+        ? show.membersArray.filter(m => m && m !== '-' && m !== '－')
+        : parsedNames;
+      const frameCount = (stageObj && Array.isArray(stageObj.fixed)) ? stageObj.fixed.length : 0;
+      return { stageKey, presetId, stageObj, show, members, frameCount };
+    }
+
+    function songEditAssignment(frameCount) {
+      const arr = [];
+      for (let i = 0; i < frameCount; i++) {
+        const v = String(currentSongPosAssignment[i] || '').trim();
+        arr.push((!v || v === '－') ? '-' : v);
+      }
+      return arr;
+    }
+
+    function saveSongEditDraft(ctx) {
+      if (!ctx.presetId) return;
+      try {
+        localStorage.setItem('songEditDraft:' + ctx.stageKey + '|' + ctx.presetId, JSON.stringify({
+          assignment: songEditAssignment(ctx.frameCount),
+          answers: songEditCheck.answers,
+          skipped: songEditCheck.skipped,
+          history: songEditCheck.history
+        }));
+      } catch (e) { /* 保存できなくても作業は続ける */ }
+    }
+
+    function restoreSongEditDraft(ctx) {
+      const key = ctx.stageKey + '|' + ctx.presetId;
+      if (songEditCheck.showKey === key) return;
+      songEditCheck = { showKey: key, answers: [], skipped: [], history: [], draftId: null, draftSel: [] };
+      songEditRegisterText = '';
+      if (!ctx.presetId) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem('songEditDraft:' + key) || 'null');
+        if (!saved) return;
+        songEditCheck.answers = Array.isArray(saved.answers) ? saved.answers : [];
+        songEditCheck.skipped = Array.isArray(saved.skipped) ? saved.skipped : [];
+        songEditCheck.history = Array.isArray(saved.history) ? saved.history : [];
+        if (Array.isArray(saved.assignment) && saved.assignment.length === ctx.frameCount) {
+          saved.assignment.forEach((v, i) => { currentSongPosAssignment[i] = v; });
+          renderSongHighlightChips(ctx.frameCount);
+          if (songPartsShouldDisplay) renderSongParts();
+        }
+      } catch (e) { /* 壊れた保存は無視する */ }
+    }
+
+    async function loadSongEditSections(stageKey) {
+      if (songEditSectionsStageKey === stageKey) return songEditSections;
+      await loadSongPartsIndex();
+      const trackList = SONG_PARTS_INDEX[stageKey] || SONG_PARTS_INDEX[canonicalizeSpecialStageName(stageKey)] || [];
+      const sections = [];
+      for (const item of trackList) {
+        let data = SONG_DETAIL_CACHE[item.file];
+        if (!data) {
+          try {
+            const res = await fetch(item.file);
+            if (!res.ok) continue;
+            data = await res.json();
+            SONG_DETAIL_CACHE[item.file] = data;
+          } catch (e) { continue; }
+        }
+        (data.sections || []).forEach((sec, idx) => {
+          if (Array.isArray(sec.singers) && sec.singers.length > 0 && sec.lyrics) {
+            sections.push({
+              id: item.file + '#' + idx,
+              song: item.title,
+              part: sec.partTitle || '',
+              lyrics: sec.lyrics,
+              singers: sec.singers
+            });
+          }
+        });
+      }
+      songEditSections = sections;
+      songEditSectionsStageKey = stageKey;
+      return sections;
+    }
+
+    function songEditSepCounts(frameCount) {
+      const counts = {};
+      for (let i = 0; i < frameCount; i++) {
+        for (let j = i + 1; j < frameCount; j++) counts[i + '-' + j] = 0;
+      }
+      for (const a of songEditCheck.answers) {
+        const sec = songEditSections.find(s => s.id === a.id);
+        if (!sec) continue;
+        const set = new Set(sec.singers.map(p => p - 1));
+        for (let i = 0; i < frameCount; i++) {
+          for (let j = i + 1; j < frameCount; j++) {
+            if (set.has(i) !== set.has(j)) counts[i + '-' + j]++;
+          }
+        }
+      }
+      return counts;
+    }
+
+    // 観察（どのセクションを誰が歌ったか）と合う組み合わせの数を数える。
+    // メンバーと枠は、観察セクションへの出入り（署名）が同じ同士でしか対応できない。
+    function songEditCandidateInfo(ctx) {
+      const { members, frameCount } = ctx;
+      if (members.length !== frameCount) return { count: null, possible: null };
+      const frameSig = [];
+      for (let i = 0; i < frameCount; i++) {
+        frameSig.push(songEditCheck.answers.map(a => {
+          const sec = songEditSections.find(s => s.id === a.id);
+          return sec && sec.singers.includes(i + 1) ? '1' : '0';
+        }).join(''));
+      }
+      const memberSig = members.map(m =>
+        songEditCheck.answers.map(a => a.observed.includes(m) ? '1' : '0').join(''));
+      const frameGroups = {};
+      frameSig.forEach((sig, i) => { (frameGroups[sig] = frameGroups[sig] || []).push(i); });
+      const memberGroups = {};
+      memberSig.forEach((sig, i) => { (memberGroups[sig] = memberGroups[sig] || []).push(members[i]); });
+      let count = 1;
+      const possible = new Array(frameCount).fill(null);
+      for (const sig of Object.keys(frameGroups)) {
+        const mg = memberGroups[sig] || [];
+        if (mg.length !== frameGroups[sig].length) return { count: 0, possible: null };
+        for (let k = 2; k <= mg.length; k++) count *= k;
+        frameGroups[sig].forEach(i => { possible[i] = mg; });
+      }
+      return { count, possible };
+    }
+
+    function songEditRecommend(ctx, candInfo) {
+      const used = new Set(songEditCheck.answers.map(a => a.id).concat(songEditCheck.skipped));
+      const sep = songEditSepCounts(ctx.frameCount);
+      const ambiguousPairs = [];
+      for (let i = 0; i < ctx.frameCount; i++) {
+        for (let j = i + 1; j < ctx.frameCount; j++) {
+          const sameGroup = candInfo.possible && candInfo.possible[i] && candInfo.possible[j]
+            && candInfo.possible[i].length > 1
+            && candInfo.possible[i].join('・') === candInfo.possible[j].join('・');
+          if (sameGroup || (candInfo.count === 1 && sep[i + '-' + j] < 2)) ambiguousPairs.push([i, j]);
+        }
+      }
+      let best = null;
+      for (const sec of songEditSections) {
+        if (used.has(sec.id)) continue;
+        const set = new Set(sec.singers.map(p => p - 1));
+        let gain = 0;
+        for (const [i, j] of ambiguousPairs) if (set.has(i) !== set.has(j)) gain++;
+        const score = gain - 0.1 * sec.singers.length;
+        if (!best || score > best.score) best = { sec, score, gain };
+      }
+      return best && best.gain > 0 ? best.sec : null;
+    }
+
+    function songEditExperiencedSets(ctx) {
+      const sets = Array.from({ length: ctx.frameCount }, () => new Set());
+      if (!ctx.stageObj || !Array.isArray(ctx.stageObj.schedules)) return sets;
+      for (const s of ctx.stageObj.schedules) {
+        if (!s.hasValidPositions || !Array.isArray(s.positionsArray)) continue;
+        if (ctx.show && s.id === ctx.show.id) continue;
+        s.positionsArray.forEach((m, i) => { if (i < ctx.frameCount && m && m !== '-') sets[i].add(m); });
+      }
+      return sets;
+    }
+
+    function songEditCheckStatus(ctx, candInfo) {
+      const sep = songEditSepCounts(ctx.frameCount);
+      const vals = Object.values(sep);
+      const minSep = vals.length ? Math.min.apply(null, vals) : 0;
+      if (candInfo.count === 0) return { label: '矛盾あり', detail: '観察と合う組み合わせがないよ。歌割りか見た人のどちらかがずれてる可能性があるよ。', minSep };
+      if (candInfo.count === 1 && minSep >= 2) return { label: '念押し完了', detail: '全枠が一意に決まって、どの2枠も2回以上別の歌割りで分けられてるよ。', minSep };
+      if (candInfo.count === 1) return { label: '全枠一意', detail: '組み合わせは1通りだけだよ。あと少し確認すると念押し完了になるよ。', minSep };
+      if (songEditCheck.answers.length === 0) return { label: '未確認', detail: 'まだ映像照合をしてないよ。', minSep };
+      return { label: '照合中', detail: candInfo.count === null ? '枠数と出演人数が違うため、候補数は出せないよ。' : '残ってる組み合わせは' + candInfo.count.toLocaleString() + '通りだよ。', minSep };
+    }
+
+    async function renderSongEditMode() {
+      const area = document.getElementById('songEditModeArea');
+      if (!area) return;
+      if (!songEditMode) { area.classList.add('hidden'); area.innerHTML = ''; return; }
+      const ctx = getSongEditContext();
+      restoreSongEditDraft(ctx);
+      await loadSongEditSections(ctx.stageKey);
+      // 読み込み中に公演・演目が変わっていたら描き直す
+      const nowCtx = getSongEditContext();
+      if (nowCtx.stageKey !== ctx.stageKey || nowCtx.presetId !== ctx.presetId) { renderSongEditMode(); return; }
+
+      const assignment = songEditAssignment(ctx.frameCount);
+      const experienced = songEditExperiencedSets(ctx);
+      const candInfo = songEditCandidateInfo(ctx);
+      const status = songEditCheckStatus(ctx, candInfo);
+      const complete = candInfo.count === 1 && status.minSep >= 2;
+      const cur = songEditCheck.draftId
+        ? songEditSections.find(s => s.id === songEditCheck.draftId) || null
+        : (complete || candInfo.count === 0 ? null : songEditRecommend(ctx, candInfo));
+
+      let html = '<div class="bg-amber-50 border border-amber-300 rounded-lg p-3 space-y-3">';
+      html += '<div class="flex items-center justify-between gap-2">';
+      html += '<span class="text-xs font-bold text-amber-800"><i class="fa-solid fa-pen-to-square mr-1"></i>編集モード</span>';
+      html += '<button type="button" onclick="songEditRegister()" class="bg-pink-600 hover:bg-pink-700 text-white font-bold w-9 h-9 rounded-full text-base shadow" title="登録用テキストをコピー">✓</button>';
+      html += '</div>';
+
+      if (!ctx.show) {
+        html += '<p class="text-xs text-amber-800">上の「メンバーを選択」で公演を選ぶと、その公演のポジションとして登録用テキストを作れるよ。</p>';
+      } else {
+        const sub = (ctx.show.subTitle || '').trim();
+        html += '<p class="text-xs font-bold text-slate-700">' + escapeHtml(ctx.show.date + ' ' + (ctx.show.time || '') + ' ' + (ctx.stageObj ? ctx.stageObj.name : ctx.stageKey) + (sub ? ' ' + sub : '')) + '</p>';
+      }
+
+      // 全枠セレクト
+      if (ctx.frameCount > 0 && ctx.members.length > 0) {
+        html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">';
+        for (let i = 0; i < ctx.frameCount; i++) {
+          const initial = getInitialPosMemberName(i + 1) || ('枠' + (i + 1));
+          const val = assignment[i];
+          const isNew = val !== '-' && experienced[i].size > 0 && !experienced[i].has(val);
+          const options = ['-'].concat(ctx.members);
+          if (!options.includes(val)) options.push(val);
+          html += '<label class="flex items-center gap-1.5 text-xs bg-white border border-slate-200 rounded-lg px-2 py-1.5">';
+          html += '<span class="font-bold text-slate-600 shrink-0">' + escapeHtml(initial) + ' ←</span>';
+          html += '<select onchange="songEditSelectChange(' + i + ', this.value)" class="flex-1 min-w-0 p-1 border border-slate-300 rounded text-xs font-bold bg-slate-50">';
+          for (const name of options) {
+            html += '<option value="' + escapeHtml(name) + '"' + (name === val ? ' selected' : '') + '>' + escapeHtml(name === '-' ? '-（空位）' : name) + '</option>';
+          }
+          html += '</select>';
+          if (isNew) html += '<span class="shrink-0 text-[10px] font-bold text-white bg-pink-500 rounded-full px-1.5 py-0.5">新</span>';
+          html += '</label>';
+        }
+        html += '</div>';
+      } else {
+        html += '<p class="text-xs text-amber-800">演目と出演メンバーを選ぶと、全枠のセレクトが出るよ。</p>';
+      }
+
+      // 映像照合チェックリスト
+      html += '<div class="bg-white border border-slate-200 rounded-lg p-3 space-y-2">';
+      html += '<div class="flex items-center justify-between gap-2">';
+      html += '<span class="text-xs font-bold text-slate-700">映像照合チェックリスト</span>';
+      html += '<span class="text-[11px] font-bold text-pink-600">' + escapeHtml(status.label) + '（' + songEditCheck.answers.length + 'セクション確認）</span>';
+      html += '</div>';
+      html += '<p class="text-[11px] text-slate-500">' + escapeHtml(status.detail) + '</p>';
+      if (songEditSections.length === 0) {
+        html += '<p class="text-xs text-slate-500">この演目は歌割りデータが未登録だから、チェックリストは出せないよ。セレクトで組み合わせて✓を押してね。</p>';
+      } else if (cur) {
+        const expected = cur.singers.map(p => assignment[p - 1]).filter(m => m && m !== '-');
+        html += '<div class="text-[11px] font-bold text-pink-600">次に映像で見てほしいところ</div>';
+        html += '<div class="text-sm font-bold text-slate-800">「' + escapeHtml(cur.song) + '」' + escapeHtml(cur.part) + '</div>';
+        html += '<div class="text-sm whitespace-pre-wrap bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 leading-relaxed">' + escapeHtml(cur.lyrics) + '</div>';
+        html += '<p class="text-xs text-slate-700">今のセレクトだと、歌うのは <b class="text-pink-600">' + expected.map(escapeHtml).join('・') + '</b> の' + expected.length + '人のはずだよ。</p>';
+        if (songEditCheck.draftId) {
+          html += '<p class="text-[11px] text-slate-500">実際に歌ってた人を選んでね。</p><div class="flex flex-wrap gap-1.5">';
+          for (const name of ctx.members) {
+            const on = songEditCheck.draftSel.includes(name);
+            html += '<button type="button" onclick="songEditToggleActual(\'' + escapeHtml(name) + '\')" class="px-2.5 py-1 rounded-full text-xs font-bold border ' + (on ? 'bg-pink-600 text-white border-pink-600' : 'bg-white text-slate-700 border-slate-300') + '">' + escapeHtml(name) + '</button>';
+          }
+          html += '</div><div class="flex gap-2">';
+          html += '<button type="button" onclick="songEditSubmitActual()" class="bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold px-3 py-2 rounded-full">この人たちで記録する</button>';
+          html += '<button type="button" onclick="songEditCancelActual()" class="bg-white border border-slate-300 text-xs font-bold px-3 py-2 rounded-full">やめる</button></div>';
+        } else {
+          html += '<div class="flex gap-2">';
+          html += '<button type="button" onclick="songEditAnswerOk()" class="bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold px-3 py-2 rounded-full">合ってる</button>';
+          html += '<button type="button" onclick="songEditAnswerNg()" class="bg-white border border-slate-300 text-xs font-bold px-3 py-2 rounded-full">違う</button>';
+          html += '<button type="button" onclick="songEditAnswerSkip()" class="bg-white border border-slate-300 text-xs font-bold px-3 py-2 rounded-full">分からない</button></div>';
+        }
+      }
+      if (songEditCheck.answers.length > 0) {
+        html += '<div class="text-[11px] text-slate-500 leading-relaxed border-t border-slate-100 pt-2">';
+        songEditCheck.answers.forEach((a, n) => {
+          const sec = songEditSections.find(s => s.id === a.id);
+          if (sec) html += '<div>' + (n + 1) + '. 「' + escapeHtml(sec.song) + '」' + escapeHtml(sec.part) + ' — ' + a.observed.map(escapeHtml).join('・') + ' が歌ってた</div>';
+        });
+        html += '</div>';
+      }
+      if (songEditCheck.history.length > 0) {
+        html += '<div class="flex gap-2"><button type="button" onclick="songEditUndo()" class="text-[11px] font-bold text-slate-500 hover:text-pink-600">1つ戻す</button>';
+        html += '<button type="button" onclick="songEditResetCheck()" class="text-[11px] font-bold text-slate-500 hover:text-pink-600">照合を最初から</button></div>';
+      }
+      html += '</div>';
+
+      if (songEditRegisterText) {
+        html += '<div class="bg-white border border-pink-300 rounded-lg p-3 space-y-2">';
+        html += '<p class="text-xs font-bold text-pink-700" id="songEditCopyMsg">登録用テキストだよ。クマに貼ってね。</p>';
+        html += '<textarea id="songEditRegisterTextArea" rows="10" readonly class="w-full p-2 border border-slate-300 rounded-lg text-xs leading-relaxed">' + escapeHtml(songEditRegisterText) + '</textarea>';
+        html += '<button type="button" onclick="songEditCopyRegisterText()" class="bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold px-3 py-2 rounded-full">もう一度コピーする</button>';
+        html += '</div>';
+      }
+      html += '</div>';
+      area.innerHTML = html;
+      area.classList.remove('hidden');
+    }
+
+    function songEditSelectChange(frameIdx, value) {
+      const ctx = getSongEditContext();
+      const assignment = songEditAssignment(ctx.frameCount);
+      const prev = assignment[frameIdx];
+      if (value !== '-') {
+        const other = assignment.indexOf(value);
+        if (other >= 0 && other !== frameIdx) assignment[other] = prev;
+      }
+      assignment[frameIdx] = value;
+      assignment.forEach((v, i) => { currentSongPosAssignment[i] = v; });
+      songForecastHasExplicitSelection = true;
+      saveSongEditDraft(ctx);
+      renderSongHighlightChips(ctx.frameCount);
+      if (songPartsShouldDisplay) renderSongParts();
+      renderSongEditMode();
+    }
+
+    function songEditCurrentSection() {
+      const ctx = getSongEditContext();
+      const candInfo = songEditCandidateInfo(ctx);
+      const status = songEditCheckStatus(ctx, candInfo);
+      if (candInfo.count === 1 && status.minSep >= 2) return null;
+      return songEditRecommend(ctx, candInfo);
+    }
+
+    function songEditAnswerOk() {
+      const cur = songEditCurrentSection();
+      if (!cur) return;
+      const ctx = getSongEditContext();
+      const assignment = songEditAssignment(ctx.frameCount);
+      const observed = cur.singers.map(p => assignment[p - 1]).filter(m => m && m !== '-');
+      songEditCheck.answers.push({ id: cur.id, observed });
+      songEditCheck.history.push('answer');
+      saveSongEditDraft(ctx);
+      renderSongEditMode();
+    }
+
+    function songEditAnswerNg() {
+      const cur = songEditCurrentSection();
+      if (!cur) return;
+      songEditCheck.draftId = cur.id;
+      songEditCheck.draftSel = [];
+      renderSongEditMode();
+    }
+
+    function songEditToggleActual(name) {
+      const i = songEditCheck.draftSel.indexOf(name);
+      if (i >= 0) songEditCheck.draftSel.splice(i, 1);
+      else songEditCheck.draftSel.push(name);
+      renderSongEditMode();
+    }
+
+    function songEditSubmitActual() {
+      if (!songEditCheck.draftId) return;
+      songEditCheck.answers.push({ id: songEditCheck.draftId, observed: songEditCheck.draftSel.slice() });
+      songEditCheck.history.push('answer');
+      songEditCheck.draftId = null;
+      songEditCheck.draftSel = [];
+      saveSongEditDraft(getSongEditContext());
+      renderSongEditMode();
+    }
+
+    function songEditCancelActual() {
+      songEditCheck.draftId = null;
+      songEditCheck.draftSel = [];
+      renderSongEditMode();
+    }
+
+    function songEditAnswerSkip() {
+      const cur = songEditCurrentSection();
+      if (!cur) return;
+      songEditCheck.skipped.push(cur.id);
+      songEditCheck.history.push('skip');
+      saveSongEditDraft(getSongEditContext());
+      renderSongEditMode();
+    }
+
+    function songEditUndo() {
+      if (songEditCheck.draftId) { songEditCancelActual(); return; }
+      const last = songEditCheck.history.pop();
+      if (last === 'answer') songEditCheck.answers.pop();
+      else if (last === 'skip') songEditCheck.skipped.pop();
+      saveSongEditDraft(getSongEditContext());
+      renderSongEditMode();
+    }
+
+    function songEditResetCheck() {
+      songEditCheck.answers = [];
+      songEditCheck.skipped = [];
+      songEditCheck.history = [];
+      songEditCheck.draftId = null;
+      songEditCheck.draftSel = [];
+      saveSongEditDraft(getSongEditContext());
+      renderSongEditMode();
+    }
+
+    async function songEditCopyRegisterText() {
+      const ta = document.getElementById('songEditRegisterTextArea');
+      const msg = document.getElementById('songEditCopyMsg');
+      try {
+        await navigator.clipboard.writeText(songEditRegisterText);
+        if (msg) msg.textContent = 'コピーしたよ。クマに貼ってね。';
+      } catch (e) {
+        if (ta) { ta.focus(); ta.select(); }
+        if (msg) msg.textContent = '自動コピーできなかったから、下のテキストを長押しでコピーしてクマに貼ってね。';
+      }
+    }
+
+    function songEditRegister() {
+      const ctx = getSongEditContext();
+      if (!ctx.show) {
+        songEditRegisterText = '';
+        renderSongEditMode();
+        return;
+      }
+      const assignment = songEditAssignment(ctx.frameCount);
+      const experienced = songEditExperiencedSets(ctx);
+      const candInfo = songEditCandidateInfo(ctx);
+      const status = songEditCheckStatus(ctx, candInfo);
+      const sub = (ctx.show.subTitle || '').trim();
+      const lines = [];
+      lines.push('【ポジション登録】');
+      lines.push('公演: ' + ctx.show.date + ' ' + (ctx.show.time || '') + ' ' + (ctx.stageObj ? ctx.stageObj.name : ctx.stageKey) + (sub ? ' ' + sub : ''));
+      lines.push('ID: ' + ctx.show.id);
+      lines.push('照合: ' + status.label + '（' + songEditCheck.answers.length + 'セクション確認）');
+      const missing = ctx.members.filter(m => !assignment.includes(m));
+      if (missing.length > 0) lines.push('※どの枠にも入ってない出演メンバー: ' + missing.join('・'));
+      const outsiders = assignment.filter(m => m !== '-' && !ctx.members.includes(m));
+      if (outsiders.length > 0) lines.push('※出演メンバーにいない担当者: ' + outsiders.join('・'));
+      for (let i = 0; i < ctx.frameCount; i++) {
+        const initial = getInitialPosMemberName(i + 1) || ('枠' + (i + 1));
+        const isNew = assignment[i] !== '-' && experienced[i].size > 0 && !experienced[i].has(assignment[i]);
+        lines.push(initial + ' ← ' + assignment[i] + (isNew ? '（新ポジション）' : ''));
+      }
+      if (songEditCheck.answers.length > 0) {
+        lines.push('照合ログ:');
+        songEditCheck.answers.forEach((a, n) => {
+          const sec = songEditSections.find(s => s.id === a.id);
+          if (sec) lines.push((n + 1) + '. 「' + sec.song + '」' + sec.part + ' — ' + a.observed.join('・'));
+        });
+      }
+      lines.push('positions: ' + JSON.stringify(assignment));
+      songEditRegisterText = lines.join('\n');
+      saveSongEditDraft(ctx);
+      renderSongEditMode().then(() => songEditCopyRegisterText());
     }
 
     async function loadSongPartsIndex() {
