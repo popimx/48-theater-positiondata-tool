@@ -3584,6 +3584,10 @@
       // 入れ替え反映: 基準パターン（同日昼夜公演の予想・実績、または休演メンバーが
       // 出演した場合の予想）で、入れ替え前のメンバーの枠を代役メンバーが引き継いだ
       // パターンを候補に加え、強く優先する。共通メンバーは同じ枠のまま。
+      // ただし最小新ポジ数が0の場合は、新ポジのある引き継ぎ候補は加えず、
+      // 新ポジ0の組み合わせだけを出す。新ポジなしで組めるのに、新ポジの
+      // ある引き継ぎ候補が優遇で上回るのを防ぐため。最小新ポジ数が1以上の
+      // ときの引き継ぎ候補の扱いは従来どおり。
       const swapInfoMap = new Map();
       (options.referencePatterns || []).forEach(ref => {
         if (!ref || !ref.pattern || !Array.isArray(ref.swapPairs) || ref.swapPairs.length === 0) return;
@@ -3613,6 +3617,18 @@
         const assignedMembers = Object.values(inherited).filter(m => m && m !== '-');
         if (new Set(assignedMembers).size !== assignedMembers.length) return;
         if (lockedPositions && Object.entries(lockedPositions).some(([pIdx, m]) => m && inherited[pIdx] !== m)) return;
+        if (minNewPosCount === 0) {
+          // 探索側の最小新ポジ数と同じ数え方（固定した枠は数えない）で、
+          // 新ポジのある引き継ぎ候補は候補に加えない
+          let inheritedNewPosCount = 0;
+          stage.fixed.forEach((_, pIdx) => {
+            const m = inherited[pIdx];
+            if (!m || m === '-') return;
+            if (lockedPositions && lockedPositions[pIdx]) return;
+            if (!(initialAttendingExpMap[pIdx] || []).includes(m)) inheritedNewPosCount++;
+          });
+          if (inheritedNewPosCount > 0) return;
+        }
         const key = makePatternKey(inherited);
         combinedPatternMap.set(key, inherited);
         swapInfoMap.set(key, ref.label || '');
