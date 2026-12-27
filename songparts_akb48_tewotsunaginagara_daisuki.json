@@ -1,0 +1,100 @@
+{
+  "stage": "AKB48「手をつなぎながら」公演",
+  "title": "大好き",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ",
+      "singers": null,
+      "lyrics": "大好きなの あなたのこと  24時間 考えてる\n大好きなの 夢の中でも  あなたが出て来て 切なくなる",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [3, 5],
+      "lyrics": "どんなつらいことも これからは大丈夫",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [7, 6],
+      "lyrics": "瞳(め)を閉じて想うのよ  胸の奥のしあわせを…  聞いてる？",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "大好きなの あなたのこと  世界で一番 大事な人\n大好きなの そう 永遠に…  あなたがいるから 私がいる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ",
+      "singers": null,
+      "lyrics": "大好きなの 大好きすぎて なぜか涙が溢れ出す\n大好きなの  こんな気持ちは  生まれて初めて もどかしくて…",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [2, 1],
+      "lyrics": "生きることの意味が 本当にわかったわ",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [4, 8],
+      "lyrics": "また明日 会いたいと 願う人ができること  聞いてる？",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "大好きなの 百の言葉を 選んでみても足りないわ\n大好きなの あなたのすべて この世はバラ色 夢見心地",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "大好きなの あなたのこと ずっとこのまま 見つめていたい\n大好きなの それだけでいい 他には何も 見えなくなる",
+      "formation": [
+        { "pos": 4, "x": -4, "y": 2 },
+        { "pos": 2, "x": -2, "y": 2 },
+        { "pos": 1, "x": 2, "y": 2 },
+        { "pos": 8, "x": 4, "y": 2 },
+        { "pos": 7, "x": -3, "y": 1 },
+        { "pos": 3, "x": -1, "y": 1 },
+        { "pos": 5, "x": 1, "y": 1 },
+        { "pos": 6, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": null,
+      "lyrics": "大好きなの あなたのこと 24時間 考えてる\n大好きなの 夢の中でも あなたが出て来て 切なくなる",
+      "formation": [
+        { "pos": 4, "x": -4, "y": 2 },
+        { "pos": 2, "x": -2, "y": 2 },
+        { "pos": 1, "x": 2, "y": 2 },
+        { "pos": 8, "x": 4, "y": 2 },
+        { "pos": 7, "x": -3, "y": 1 },
+        { "pos": 3, "x": -1, "y": 1 },
+        { "pos": 5, "x": 1, "y": 1 },
+        { "pos": 6, "x": 3, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "ラストサビ後",
+      "singers": [],
+      "lyrics": "",
+      "formation": [
+        { "pos": 7, "x": -3, "y": 2 },
+        { "pos": 3, "x": -1, "y": 2 },
+        { "pos": 5, "x": 1, "y": 2 },
+        { "pos": 6, "x": 3, "y": 2 },
+        { "pos": 4, "x": -4, "y": 1 },
+        { "pos": 2, "x": -2, "y": 1 },
+        { "pos": 1, "x": 2, "y": 1 },
+        { "pos": 8, "x": 4, "y": 1 }
+      ]
+    }
+  ]
+}
