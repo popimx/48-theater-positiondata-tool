@@ -1,0 +1,175 @@
+{
+  "stage": "AKB48「手をつなぎながら」公演",
+  "title": "恋の傾向と対策",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [8],
+      "lyrics": "塾で出会ったその人は  あぁ 髪の毛がボサボサで",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [1],
+      "lyrics": "ダサい眼鏡にリュックサック  でも 全国の模試三位",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [2],
+      "lyrics": "決して 女の子たちに モテるタイプじゃないけれど",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [8, 1],
+      "lyrics": "なぜか気になってるの",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ③",
+      "singers": [4],
+      "lyrics": "つまらなそうに 勉強してる 秀才くん",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ①",
+      "singers": null,
+      "lyrics": "恋の傾向と対策 教えて  どんな参考書がいいの？\n私 文系だから わからないの  ずっと 食わず嫌いをして",
+      "formation": [
+        { "pos": 6, "x": -4, "y": 2 },
+        { "pos": 7, "x": -1, "y": 2 },
+        { "pos": 5, "x": 1, "y": 2 },
+        { "pos": 8, "x": 4, "y": 2 },
+        { "pos": 3, "x": -5.5, "y": 1 },
+        { "pos": 2, "x": -2.5, "y": 1 },
+        { "pos": 4, "x": 2.5, "y": 1 },
+        { "pos": 1, "x": 5.5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番サビ②",
+      "singers": [2, 4, 8, 1],
+      "lyrics": "苦手だと思っていたのに…",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ③",
+      "singers": null,
+      "lyrics": "恋の傾向と対策 教えて どんな言葉かければいい？\n彼は受験のことしか興味ないかな  そう未来のアインシュタイン",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ④",
+      "singers": [2, 4, 8, 1],
+      "lyrics": "隣に座りたい",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ⑤",
+      "singers": null,
+      "lyrics": "心をカンニング",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": [5],
+      "lyrics": "友達に相談したら「ねえ 嘘でしょ?」って笑われた",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": [7],
+      "lyrics": "「きっと デートをする時も 微分積分 解いているわ」",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ①",
+      "singers": [3],
+      "lyrics": "みんな 気づいてないけど  眼鏡の奥に つぶらな目",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ②",
+      "singers": [5, 7],
+      "lyrics": "伸びた髪を切ったら",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ③",
+      "singers": [6],
+      "lyrics": "思いがけず イケてるかも… 秀才くん",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ①",
+      "singers": null,
+      "lyrics": "恋の偏差値 高すぎて びっくり  AO入試じゃ狙えないし…\n他に滑り止めなんかはいらない  もっと 受験勉強して",
+      "formation": [
+        { "pos": 1, "x": -3, "y": 2 },
+        { "pos": 4, "x": -1, "y": 2 },
+        { "pos": 2, "x": 1, "y": 2 },
+        { "pos": 8, "x": 3, "y": 2 },
+        { "pos": 5, "x": -4, "y": 1 },
+        { "pos": 6, "x": -2, "y": 1 },
+        { "pos": 3, "x": 2, "y": 1 },
+        { "pos": 7, "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番サビ②",
+      "singers": [5, 6, 3, 7],
+      "lyrics": "絶対 彼を振り向かせる",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ③",
+      "singers": null,
+      "lyrics": "恋の偏差値 高すぎて びっくり  私の成績じゃだめね\nハートの家庭教師も 頼みたい  今さら、弱点 克服",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ④",
+      "singers": [5, 6, 3, 7],
+      "lyrics": "話しかけようかな",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ⑤",
+      "singers": null,
+      "lyrics": "頑張れ! 受験生",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "恋の傾向と対策 教えて  どんな参考書がいいの？\n私 文系だから わからないの  ずっと 食わず嫌いをして",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": [1, 4, 2, 8],
+      "lyrics": "苦手だと思っていたのに…",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ③",
+      "singers": null,
+      "lyrics": "恋の傾向と対策 教えて  どんな言葉かければいい？\n彼は受験のことしか興味ないかな  そう未来のアインシュタイン",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ④",
+      "singers": [1, 4, 2, 8],
+      "lyrics": "隣に座りたい",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ⑤",
+      "singers": null,
+      "lyrics": "心をカンニング",
+      "formation": null
+    }
+  ]
+}
