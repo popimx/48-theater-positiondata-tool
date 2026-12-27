@@ -4456,14 +4456,16 @@
     "count": 2,
     "streak": 2,
     "singles": ["14", "15"],
-    "kana": "しまだ さやか"
+    "kana": "しまだ さやか",
+    "promotionDate": "2027-01-01"
    },
    {
     "name": "曽我部あこ",
     "count": 2,
     "streak": 2,
     "singles": ["14", "15"],
-    "kana": "そがべ あこ"
+    "kana": "そがべ あこ",
+    "promotionDate": "2027-01-01"
    },
    {
     "name": "石原侑奈",
