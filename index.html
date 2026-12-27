@@ -1751,8 +1751,10 @@
       if (members.some(name => !calendarAffiliationAt(groupId, name, dateStr))) return members;
       return members
         .map((name, index) => ({ name, index, ...rankOf(name),
-          kana: CALENDAR_ORDER_DATA.kana.get(`${groupId}:${name}`) || name }))
-        .sort((a, b) => a.rank - b.rank || a.genRank - b.genRank || a.index - b.index)
+          kana: CALENDAR_ORDER_DATA.kana.get(`${groupId}:${name}`) || '' }))
+        .sort((a, b) => a.rank - b.rank || a.genRank - b.genRank ||
+          ((a.kana && b.kana) ? a.kana.localeCompare(b.kana, 'ja') : 0) ||
+          a.index - b.index)
         .map(x => x.name);
     }
 
