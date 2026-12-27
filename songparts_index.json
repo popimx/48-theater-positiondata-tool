@@ -92,5 +92,8 @@
     {"title": "ロープの友情", "file": "songparts_akb48_tewotsunaginagara_ropenoyujo.json"},
     {"title": "火曜日の夜、水曜日の朝", "file": "songparts_akb48_tewotsunaginagara_kayobinoyoru_suiyobinoasa.json"},
     {"title": "遠くにいても", "file": "songparts_akb48_tewotsunaginagara_tokukuniitemo.json"}
+  ],
+  "STU48 4期研究生「さあ 未来を探しに行こうか？」公演": [
+    {"title": "出航", "file": "songparts_stu48_saamirai_shukko.json"}
   ]
 }

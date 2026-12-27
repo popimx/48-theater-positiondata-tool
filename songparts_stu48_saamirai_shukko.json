@@ -1,0 +1,61 @@
+{
+  "stage": "STU48 4期研究生「さあ 未来を探しに行こうか？」公演",
+  "title": "出航",
+  "posCount": 12,
+  "sections": [
+    {
+      "partTitle": "イントロサビ",
+      "singers": [9, 7, 5, 11, 10],
+      "lyrics": "船はまっすぐ進むよ\n彼方の水平線  さあ, 未来を探しに行こうか?",
+      "formation": null
+    },
+    {
+      "partTitle": "イントロ",
+      "singers": null,
+      "lyrics": "ラララ ララララ  ラララ ララララ\nラララ ララララ  ラララ ララ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [7, 5, 11],
+      "lyrics": "風と日差しの 甲板に立って\n限りのない希望という名の海を眺めてた",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [9, 10],
+      "lyrics": "波の高さに 心も昂まるよ\n新しい大陸を絶対に見つけ出したいんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ①",
+      "singers": [2, 4, 6],
+      "lyrics": "晴れた空が 続くわけじゃない",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ②",
+      "singers": [8, 12, 3, 1],
+      "lyrics": "明日が見えない  嵐の日もあるだろう",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "僕らは水夫だ  夢見る者たち (冒険者だ)\n大切なその願いに 力を合わせよう (みんなで)\nコンパスの針なんかに 縛られることなく(どこへでも)\n自分が信じる方向  自由に舵を切るんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "僕らは水夫だ  夢見る者たち (冒険者だ)\n大切なその願いに  力を合わせよう (みんなで)\nコンパスの針なんかに 縛られることなく(どこへでも)\n自分が信じる方向  自由に舵を切るんだ",
+      "formation": null
+    },
+    {
+      "partTitle": "アウトロ",
+      "singers": null,
+      "lyrics": "ラララ ララララ  ラララ ララララ\nラララ ララララ  ラララ ララ",
+      "formation": null
+    }
+  ]
+}
