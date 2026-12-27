@@ -6101,11 +6101,13 @@ function renderMemberHistorySearch() {
       }
     }
 
-    // ランキング配列の並び替え（回数降順 → マスター順 → 五十音順）
-    function sortMemberRankings(arr) {
+    // ランキング配列の並び替え（回数降順 → 優先順 → 五十音順）
+    // priorityOrderList未指定時は従来どおりMASTER_MEMBER_ORDERを使う。
+    function sortMemberRankings(arr, priorityOrderList = null) {
+      const orderList = priorityOrderList || MASTER_MEMBER_ORDER;
       arr.sort((a, b) => {
         if (b.count !== a.count) return b.count - a.count;
-        const idxA = MASTER_MEMBER_ORDER.indexOf(a.name), idxB = MASTER_MEMBER_ORDER.indexOf(b.name);
+        const idxA = orderList.indexOf(a.name), idxB = orderList.indexOf(b.name);
         if (idxA !== -1 && idxB !== -1) return idxA - idxB;
         if (idxA !== -1) return -1;
         if (idxB !== -1) return 1;
@@ -6362,7 +6364,16 @@ function renderMemberHistorySearch() {
       });
 
       const arr = Object.keys(counts).map(m => ({ name: m, count: counts[m] }));
-      sortMemberRankings(arr);
+      // 同回数は演目のグループのMASTER_MEMBER_ORDER_BY_GROUP順 →
+      // ALL_MASTER_MEMBERS_LIST順（卒業生はその後ろ）で並べる。
+      const stageGroup = normalizeGroupName(stage.group);
+      const priorityOrderList = Array.from(new Set([
+        ...(stageGroup ? (MASTER_MEMBER_ORDER_BY_GROUP[stageGroup] || []) : []),
+        ...ALL_MASTER_MEMBERS_LIST,
+        ...(stageGroup ? (GRADUATED_MEMBER_ORDER_BY_GROUP[stageGroup] || []) : []),
+        ...ALL_GRADUATED_MEMBERS_LIST
+      ]));
+      sortMemberRankings(arr, priorityOrderList);
 
       let rank = 1;
       arr.forEach((item, i) => {
