@@ -1,0 +1,79 @@
+{
+  "stage": "AKB48「手をつなぎながら」公演",
+  "title": "ロープの友情",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": null,
+      "lyrics": "見下ろす谷底は 大きな口を開けて 俺たちを待ち構える",
+      "formation": [
+        { "pos": 1, "x": 0, "y": 3 },
+        { "pos": 5, "x": -3, "y": 2 },
+        { "pos": 7, "x": -1, "y": 2 },
+        { "pos": 6, "x": 1, "y": 2 },
+        { "pos": 2, "x": 3, "y": 2 },
+        { "pos": 3, "x": -2, "y": 1 },
+        { "pos": 8, "x": 0, "y": 1 },
+        { "pos": 4, "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": null,
+      "lyrics": "ここまで登って来た 希望の絶壁に 手を掛けたその瞬間",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ",
+      "singers": null,
+      "lyrics": "Watch it! 落石  My god! 避けろよ！\n声を枯らし叫んだのに 悪い夢か？",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "ロープにつかまれ！ おまえを見捨てない\n真下のピッケルに命が重くても\nロープにつかまれ！恐怖を忘れろ！\n必ず引き上げる  俺たちゃ… チームだぜ！",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ①",
+      "singers": null,
+      "lyrics": "静まり返った 辺りに風が泣く  揺らすのは蜘蛛の糸か？",
+      "formation": [
+        { "pos": 4, "x": -4, "y": 2 },
+        { "pos": 1, "x": -2, "y": 2 },
+        { "pos": 8, "x": 2, "y": 2 },
+        { "pos": 3, "x": 4, "y": 2 },
+        { "pos": 2, "x": -5, "y": 1 },
+        { "pos": 7, "x": -3, "y": 1 },
+        { "pos": 6, "x": 3, "y": 1 },
+        { "pos": 5, "x": 5, "y": 1 }
+      ]
+    },
+    {
+      "partTitle": "2番Aメロ②",
+      "singers": null,
+      "lyrics": "空しい時間だけが 無情に過ぎて行く  残されたその選択",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ",
+      "singers": null,
+      "lyrics": "Do it! 限界  Don't mind! 決めよう！\n振り返ったこの人生  後悔はない",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "ロープの友情 結んだまんまで\n一緒に 天国へ行こうぜ！どこまでも\nロープの友情  一緒に落ちてく\nナイフで幕引こう 俺たちゃ…チームだぜ！",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ",
+      "singers": null,
+      "lyrics": "ロープの友情 結んだまんまで\n一緒に 天国へ行こうぜ！どこまでも\nロープの友情 一緒に落ちてく\nナイフで幕引こう 俺たちゃ…チームだぜ！",
+      "formation": null
+    }
+  ]
+}
