@@ -1,0 +1,70 @@
+{
+  "stage": "AKB48「手をつなぎながら」公演",
+  "title": "Innocence",
+  "posCount": 8,
+  "sections": [
+    {
+      "partTitle": "1番Aメロ①",
+      "singers": [6],
+      "lyrics": "抱きしめて 抱きしめて 震えているの この体\n制服を脱がせる前に もう一度だけ 好きだと言って",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Aメロ②",
+      "singers": [2],
+      "lyrics": "抱きしめて 抱きしめて 少しずつキスをしながら\n無花果の皮 剥くように やさしくして 魔法の指で",
+      "formation": null
+    },
+    {
+      "partTitle": "1番Bメロ",
+      "singers": [6, 1],
+      "lyrics": "初めての夜は すべてが夢見心地\n大人のドア開く 呪文は…「後悔しない」Ah",
+      "formation": null
+    },
+    {
+      "partTitle": "1番サビ",
+      "singers": null,
+      "lyrics": "真っ赤なイノセンス 少女が散る時\n愛しさに瞳閉じて ハートの鼓動は止まるの\nそう いつかそんな日がやって来る気がしてた\n女は一度死んで そして また 生まれ変わる\n美しくなったでしょう? Crazy for you!",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Aメロ",
+      "singers": [1],
+      "lyrics": "壊してよ 壊してよ 純情の壁はいらない\n窓のガラス 割る音のように 荒々しく 囁く言葉",
+      "formation": null
+    },
+    {
+      "partTitle": "2番Bメロ",
+      "singers": [6, 2],
+      "lyrics": "忘れられない朝は いつもとどこか違う\n磨いた爪立てて 求める… 永遠の時間",
+      "formation": null
+    },
+    {
+      "partTitle": "2番サビ",
+      "singers": null,
+      "lyrics": "真っ赤なイノセンス 少女が泣く時\n悲しみの涙じゃなくて しあわせ感じた泉よ\nもう一人の私の産声みたいに 新しいその世界が 愛の力を教える\nねえ このままでいてよ Crazy for you!",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ①",
+      "singers": null,
+      "lyrics": "真っ赤なイノセンス 少女が散る時\n愛しさに瞳閉じて ハートの鼓動は止まるの\nそう いつかそんな日がやって来る気がしてた\n女は一度死んで そして また 生まれ変わる\n美しくなったでしょう? Crazy for you!",
+      "formation": null
+    },
+    {
+      "partTitle": "ラストサビ②",
+      "singers": null,
+      "lyrics": "ねえ このままでいてよ Crazy for you!",
+      "formation": [
+        { "pos": 3, "x": 0, "y": 3 },
+        { "pos": 7, "x": -3, "y": 2 },
+        { "pos": 8, "x": -1, "y": 2 },
+        { "pos": 4, "x": 1, "y": 2 },
+        { "pos": 2, "x": 3, "y": 2 },
+        { "pos": 1, "x": -2, "y": 1 },
+        { "pos": 5, "x": 0, "y": 1 },
+        { "pos": 6, "x": 2, "y": 1 }
+      ]
+    }
+  ]
+}
