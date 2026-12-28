@@ -819,7 +819,7 @@
           <div id="memPaceSummaryBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
         </div>
 
-        <!-- 年間順位の推移(自分と平均の2本線 + 逆転リスト) -->
+        <!-- 年間順位の推移(自分と平均の2本線、月ボタンでズーム) -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <h3 id="memRankRaceHeading" class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -828,7 +828,7 @@
             <select id="memRankRaceYearSelect" onchange="renderMemberRankRace()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1 focus:outline-none"></select>
           </div>
           <div id="memRankRaceChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
-          <div id="memRankRaceEvents" class="space-y-1.5 text-xs max-h-64 overflow-y-auto pr-1"></div>
+          <div id="memRankRaceMonths" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 text-xs"></div>
         </div>
 
         <!-- 曜日別の分布(全期間 / 年ごと) -->
@@ -5962,20 +5962,25 @@ function renderCompareTab() {
   `;
 }
 
-// 年間順位の推移：自分と平均の累計回数の2本線 + 順位が変わった日のリスト
+// 年間順位の推移：自分と平均の累計回数の2本線（月ボタンでその月にズーム）
+let memRankRaceZoomMonth = null;
+function toggleMemberRankRaceMonth(month) {
+  memRankRaceZoomMonth = (memRankRaceZoomMonth === month) ? null : month;
+  renderMemberRankRace();
+}
 function renderMemberRankRace() {
   if (!selectedMemberName) return;
   const chartBox = document.getElementById('memRankRaceChart');
-  const eventsBox = document.getElementById('memRankRaceEvents');
+  const monthsBox = document.getElementById('memRankRaceMonths');
   const headingEl = document.getElementById('memRankRaceHeading');
   const year = document.getElementById('memRankRaceYearSelect')?.value || '';
-  if (!chartBox || !eventsBox) return;
+  if (!chartBox || !monthsBox) return;
   if (headingEl) {
     headingEl.innerHTML = `<i class="fa-solid fa-arrow-trend-up text-pink-500"></i> ${year ? `${escapeHtml(year)}年 ` : ''}年間順位の推移`;
   }
   if (!year) {
     chartBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">出演データがありません。</p>`;
-    eventsBox.innerHTML = '';
+    monthsBox.innerHTML = '';
     return;
   }
   const memberGroup = getMemberGroup(selectedMemberName);
@@ -5986,7 +5991,7 @@ function renderMemberRankRace() {
   }).sort((a, b) => `${a.date} ${a.time || ''}`.localeCompare(`${b.date} ${b.time || ''}`));
   if (shows.length === 0) {
     chartBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">該当する公演データがありません。</p>`;
-    eventsBox.innerHTML = '';
+    monthsBox.innerHTML = '';
     return;
   }
 
@@ -6085,36 +6090,72 @@ function renderMemberRankRace() {
     points.forEach(pt => { pt.avgCount = (totalsByDate[pt.date] || 0) / finalMemberTotal; });
   }
 
-  // 累計回数の2本線（自分 と 平均）
+  // 累計回数の2本線（自分 と 平均）。月ボタンでその月にズーム
   const svgWidth = 340, svgHeight = 150;
-  const leftPad = 34, rightPad = 10, topPad = 16, bottomPad = 24;
+  const leftPad = 38, rightPad = 10, topPad = 16, bottomPad = 24;
   const plotW = svgWidth - leftPad - rightPad;
   const plotH = svgHeight - topPad - bottomPad;
-  const maxCount = Math.max(...points.map(p => Math.max(p.selfCount, p.avgCount)), 1);
-  const yearStart = new Date(parseInt(year, 10), 0, 1).getTime();
-  const yearEnd = new Date(parseInt(year, 10), 11, 31).getTime();
+  const last = points[points.length - 1];
+  const zoomMonth = memRankRaceZoomMonth;
+  let viewPoints = points;
+  let rangeStart, rangeEnd, minCount, maxCount;
+  if (zoomMonth) {
+    const yNum = parseInt(year, 10);
+    rangeStart = new Date(yNum, zoomMonth - 1, 1).getTime();
+    rangeEnd = new Date(yNum, zoomMonth, 0).getTime();
+    const before = [...points].reverse().find(pt => {
+      const [y, m, d] = pt.date.split('/').map(n => parseInt(n, 10));
+      return new Date(y, m - 1, d).getTime() < rangeStart;
+    });
+    const inMonth = points.filter(pt => {
+      const [y, m, d] = pt.date.split('/').map(n => parseInt(n, 10));
+      const tt = new Date(y, m - 1, d).getTime();
+      return tt >= rangeStart && tt <= rangeEnd;
+    });
+    const startPt = before
+      ? { date: `${year}/${String(zoomMonth).padStart(2, '0')}/01`, selfCount: before.selfCount, avgCount: before.avgCount }
+      : { date: `${year}/${String(zoomMonth).padStart(2, '0')}/01`, selfCount: 0, avgCount: 0 };
+    const endBase = inMonth.length ? inMonth[inMonth.length - 1] : startPt;
+    const daysInMonth = new Date(yNum, zoomMonth, 0).getDate();
+    const endPt = { date: `${year}/${String(zoomMonth).padStart(2, '0')}/${String(daysInMonth).padStart(2, '0')}`, selfCount: endBase.selfCount, avgCount: endBase.avgCount };
+    viewPoints = [startPt, ...inMonth, endPt];
+    const vals = viewPoints.flatMap(pt => [pt.selfCount, pt.avgCount]);
+    minCount = Math.floor(Math.min(...vals));
+    maxCount = Math.ceil(Math.max(...vals));
+    if (maxCount === minCount) maxCount = minCount + 1;
+  } else {
+    rangeStart = new Date(parseInt(year, 10), 0, 1).getTime();
+    rangeEnd = new Date(parseInt(year, 10), 11, 31).getTime();
+    minCount = 0;
+    maxCount = Math.ceil(Math.max(...points.map(pt => Math.max(pt.selfCount, pt.avgCount)), 1));
+  }
   const xOf = (dateStr) => {
     const [y, m, d] = dateStr.split('/').map(n => parseInt(n, 10));
-    const t = new Date(y, m - 1, d).getTime();
-    return leftPad + ((t - yearStart) / (yearEnd - yearStart)) * plotW;
+    const tt = new Date(y, m - 1, d).getTime();
+    return leftPad + ((tt - rangeStart) / Math.max(rangeEnd - rangeStart, 1)) * plotW;
   };
-  const yOf = (count) => topPad + plotH - (count / maxCount) * plotH;
-  const selfLine = points.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.selfCount).toFixed(1)}`).join(' ');
-  const rivalLine = points.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.avgCount).toFixed(1)}`).join(' ');
-  const monthLabels = Array.from({ length: 12 }, (_, i) => {
-    const x = leftPad + (i / 11) * plotW;
-    return `<text x="${x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="8" fill="#94a3b8">${i + 1}月</text>`;
-  }).join('');
-  const last = points[points.length - 1];
+  const yOf = (count) => topPad + plotH - ((count - minCount) / (maxCount - minCount)) * plotH;
+  const selfLine = viewPoints.map(pt => `${xOf(pt.date).toFixed(1)},${yOf(pt.selfCount).toFixed(1)}`).join(' ');
+  const rivalLine = viewPoints.map(pt => `${xOf(pt.date).toFixed(1)},${yOf(pt.avgCount).toFixed(1)}`).join(' ');
+  const xLabels = zoomMonth
+    ? [1, 15, new Date(parseInt(year, 10), zoomMonth, 0).getDate()].map(day => {
+        const x = leftPad + ((day - 1) / Math.max(new Date(parseInt(year, 10), zoomMonth, 0).getDate() - 1, 1)) * plotW;
+        return `<text x="${x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="8" fill="#94a3b8">${day}日</text>`;
+      }).join('')
+    : Array.from({ length: 12 }, (_, i) => {
+        const x = leftPad + (i / 11) * plotW;
+        return `<text x="${x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="8" fill="#94a3b8">${i + 1}月</text>`;
+      }).join('');
+  const viewLast = viewPoints[viewPoints.length - 1];
   chartBox.innerHTML = `
     <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto block">
       <text x="${leftPad - 4}" y="${topPad + 3}" text-anchor="end" font-size="8.5" fill="#94a3b8">${maxCount}回</text>
-      <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">0</text>
+      <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">${minCount}回</text>
       <polyline points="${rivalLine}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"></polyline>
       <polyline points="${selfLine}" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"></polyline>
-      <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.selfCount).toFixed(1)}" r="3.5" fill="#be185d"></circle>
-      <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.avgCount).toFixed(1)}" r="3" fill="#64748b"></circle>
-      ${monthLabels}
+      <circle cx="${xOf(viewLast.date).toFixed(1)}" cy="${yOf(viewLast.selfCount).toFixed(1)}" r="3.5" fill="#be185d"></circle>
+      <circle cx="${xOf(viewLast.date).toFixed(1)}" cy="${yOf(viewLast.avgCount).toFixed(1)}" r="3" fill="#64748b"></circle>
+      ${xLabels}
     </svg>
     <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pb-1 text-[11px] font-bold">
       <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-[3px] rounded bg-pink-500"></span><span class="text-slate-700">${escapeHtml(selectedMemberName)} ${last.selfCount}回</span></span>
@@ -6123,14 +6164,19 @@ function renderMemberRankRace() {
     </div>
   `;
 
-  eventsBox.innerHTML = events.length === 0
-    ? `<p class="text-xs text-slate-400 text-center py-2">順位が変わった日はありません。</p>`
-    : [...events].reverse().map(e => `
-      <div class="${e.highlight ? 'bg-pink-50 border-pink-300' : 'bg-slate-50 border-slate-200'} border rounded px-2.5 py-1.5 flex items-center gap-2">
-        <span class="font-bold ${e.up ? 'text-pink-600' : 'text-slate-400'}">${e.up ? '↑' : '↓'}</span>
-        <span class="font-bold ${e.highlight ? 'text-pink-700' : 'text-slate-700'}">${escapeHtml(e.text)}</span>
-      </div>
-    `).join('');
+  monthsBox.innerHTML = Array.from({ length: 12 }, (_, idx) => {
+    const month = idx + 1;
+    const isSel = zoomMonth === month;
+    const activeCls = isSel
+      ? 'bg-pink-50 border-pink-400 ring-1 ring-pink-300'
+      : 'bg-slate-50 border-slate-200 hover:border-pink-300';
+    return `
+      <button type="button" onclick="toggleMemberRankRaceMonth(${month})"
+              class="${activeCls} border rounded px-2 py-1.5 font-bold text-slate-700 text-center transition cursor-pointer">
+        ${month}月
+      </button>
+    `;
+  }).join('');
 }
 
 // 【2】曜日別出演分布：曜日を押すと出演回数ランキングと同じ表示を表示
