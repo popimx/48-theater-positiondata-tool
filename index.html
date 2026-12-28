@@ -5904,9 +5904,9 @@ function renderCompareTab() {
           const anchor = isFirst ? 'start' : 'end';
           const tx = xOf(pt.date) + (isFirst ? 5 : -5);
           const clampY = (yy) => Math.min(Math.max(yy, topPad + 8), topPad + plotH - 4);
-          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.a) + (aBelow ? -7 : 13)).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#be185d" style="paint-order:stroke;stroke:#f8fafc;stroke-width:3px;stroke-linejoin:round">${pt.a}</text>`);
-          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.b) + (aBelow ? 13 : -7)).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#2563eb" style="paint-order:stroke;stroke:#f8fafc;stroke-width:3px;stroke-linejoin:round">${pt.b}</text>`);
-          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.avg) + 13).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#64748b" style="paint-order:stroke;stroke:#f8fafc;stroke-width:3px;stroke-linejoin:round">${pt.avg.toFixed(1)}</text>`);
+          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.a) - 8).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#be185d">${pt.a}</text>`);
+          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.b) - 8).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#2563eb">${pt.b}</text>`);
+          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.avg) - 8).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#64748b">${pt.avg.toFixed(1)}</text>`);
         };
         addMark(first, true);
         addMark(last, false);
@@ -6141,8 +6141,8 @@ function renderMemberRankRace() {
           const anchor = isFirst ? 'start' : 'end';
           const tx = xOf(pt.date) + (isFirst ? 5 : -5);
           const clampY = (yy) => Math.min(Math.max(yy, topPad + 8), topPad + plotH - 4);
-          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.selfCount) + (selfBelow ? -7 : 13)).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#be185d" style="paint-order:stroke;stroke:#f8fafc;stroke-width:3px;stroke-linejoin:round">${pt.selfCount}</text>`);
-          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.avgCount) + (selfBelow ? 13 : -7)).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#64748b" style="paint-order:stroke;stroke:#f8fafc;stroke-width:3px;stroke-linejoin:round">${pt.avgCount.toFixed(1)}</text>`);
+          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.selfCount) - 8).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#be185d">${pt.selfCount}</text>`);
+          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.avgCount) - 8).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#64748b">${pt.avgCount.toFixed(1)}</text>`);
         };
         addMark(first, true);
         addMark(viewLast, false);
