@@ -751,6 +751,7 @@
           </div>
           <div id="memberMonthlyTrendChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
           <div id="memberMonthlyTrendList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs max-h-56 overflow-y-auto pr-1"></div>
+          <div id="memberTrendRankingBox"></div>
         </div>
 
         <!-- 演目別出演割合(全期間 / 年ごと) -->
@@ -791,7 +792,7 @@
           </div>
           <div id="memWeekdayChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
           <div id="memWeekdayList" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs"></div>
-         <div id="memWeekdayTopMembersBox" class="pt-2 border-t border-slate-200 text-xs space-y-1.5"></div>
+         <div id="memWeekdayTopMembersBox" class="text-xs"></div>
         </div>
 
         <!-- タイムライン(〇〇ポジで初出演 の抽出) -->
@@ -5352,6 +5353,58 @@
       renderMemberHistorySearch();
     }
 
+    let selectedMemberTrendMonth = null; // 'YYYY/MM'
+    function selectMemberTrendMonth(year, month) {
+      const key = `${year}/${String(month).padStart(2, '0')}`;
+      selectedMemberTrendMonth = (selectedMemberTrendMonth === key) ? null : key;
+      renderMemberMonthlyTrend();
+    }
+    function renderMemberTrendRanking() {
+      const box = document.getElementById('memberTrendRankingBox');
+      if (!box) return;
+      if (!selectedMemberTrendMonth || !selectedMemberName) { box.innerHTML = ''; return; }
+      const [year, month] = selectedMemberTrendMonth.split('/');
+      const memberGroup = getMemberGroup(selectedMemberName);
+      const priorityOrderList = [...getGroupDisplayOrder(memberGroup), ...ALL_DISPLAY_MEMBERS_LIST];
+      const scopedShows = confirmedShows(ALL_SCHEDULE_DATA).filter(item => {
+        if (!item.date || !item.date.startsWith(`${year}/${month}/`)) return false;
+        const showGroup = normalizeGroupName(item.theater) || item.sourceGroup;
+        return showGroup === memberGroup;
+      });
+      const counts = {};
+      const firstDateMap = {};
+      scopedShows.forEach(item => {
+        const dateKey = `${item.date || '9999/99/99'} ${item.time || ''}`;
+        new Set(showMembers(item)).forEach(mName => {
+          const clean = String(mName || '').trim();
+          if (clean && clean !== '-' && clean !== '－') {
+            counts[clean] = (counts[clean] || 0) + 1;
+            if (!firstDateMap[clean] || dateKey < firstDateMap[clean]) firstDateMap[clean] = dateKey;
+          }
+        });
+      });
+      const rankingArr = Object.keys(counts).map(name => ({ name, count: counts[name], firstDate: firstDateMap[name] }));
+      sortMemberRankingsWithFirstDate(rankingArr, priorityOrderList);
+      const rowsHtml = rankingArr.length > 0
+        ? rankingArr.map(item => buildRankingRowHtml(item, item.name === selectedMemberName ? 'bg-pink-50/80' : '')).join('')
+        : `<li class="text-xs text-slate-400 text-center py-3 list-none">該当する公演データがありません。</li>`;
+      box.innerHTML = `
+        <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-2">
+            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-trophy text-pink-500"></i> 月間出演回数ランキング
+            </h3>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-bold bg-white text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-full">すべての演目</span>
+              <span class="text-[11px] font-bold bg-pink-100 text-pink-700 px-2.5 py-0.5 rounded-full">${escapeHtml(year)}年${parseInt(month, 10)}月(全${scopedShows.length}公演)</span>
+              <button type="button" onclick="selectMemberTrendMonth('${escapeHtml(year)}', ${parseInt(month, 10)})" class="text-[11px] font-bold text-slate-500 hover:text-pink-600">閉じる</button>
+            </div>
+          </div>
+          <ul class="rank-list text-xs max-h-72 overflow-y-auto pr-1">${rowsHtml}</ul>
+        </div>
+      `;
+    }
+
     function renderMemberMonthlyTrend() {
       if (!selectedMemberName) return;
       const memberName = selectedMemberName;
@@ -5420,6 +5473,8 @@
           </div>
         `;
 
+        selectedMemberTrendMonth = null;
+        renderMemberTrendRanking();
         const descYears = [...sortedYears].reverse();
         listBox.innerHTML = descYears.map(([yStr, cnt]) => `
           <div class="bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5 flex justify-between items-center">
@@ -5461,11 +5516,12 @@
           const x = cx - barWidth / 2;
           const h = Math.round((cnt / maxCount) * plotHeight);
           const y = topPad + (plotHeight - h);
+          const isSelMonth = selectedMemberTrendMonth === `${selectedYear}/${String(m + 1).padStart(2, '0')}`;
           barsSvg += `
-            <g>
+            <g onclick="selectMemberTrendMonth('${escapeHtml(selectedYear)}', ${m + 1})" style="cursor:pointer">
               <text x="${cx}" y="${Math.max(10, y - 4)}" text-anchor="middle" font-size="8" font-weight="bold" fill="#db2777">${cnt}</text>
-              <rect x="${x}" y="${y}" width="${barWidth}" height="${Math.max(2, h)}" rx="3" fill="#ec4899"></rect>
-              <text x="${cx}" y="${topPad + plotHeight + 13}" text-anchor="middle" font-size="8" fill="#475569">${m + 1}月</text>
+              <rect x="${x}" y="${y}" width="${barWidth}" height="${Math.max(2, h)}" rx="3" fill="${isSelMonth ? '#be185d' : '#ec4899'}"></rect>
+              <text x="${cx}" y="${topPad + plotHeight + 13}" text-anchor="middle" font-size="8" font-weight="${isSelMonth ? 'bold' : 'normal'}" fill="${isSelMonth ? '#be185d' : '#475569'}">${m + 1}月</text>
             </g>
           `;
         }
@@ -5482,13 +5538,19 @@
         listBox.innerHTML = Array.from({ length: 12 }, (_, idx) => {
           const mNum = idx + 1;
           const cnt = monthCounts[idx];
+          const isSelMonth = selectedMemberTrendMonth === `${selectedYear}/${String(mNum).padStart(2, '0')}`;
+          const activeCls = isSelMonth
+            ? 'bg-pink-50 border-pink-400 ring-1 ring-pink-300'
+            : 'bg-slate-50 border-slate-200 hover:border-pink-300';
           return `
-            <div class="bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5 flex justify-between items-center">
+            <button type="button" onclick="selectMemberTrendMonth('${escapeHtml(selectedYear)}', ${mNum})"
+                    class="${activeCls} border rounded px-2.5 py-1.5 flex justify-between items-center text-left transition cursor-pointer">
               <span class="font-bold text-slate-700">${escapeHtml(selectedYear)}年${mNum}月</span>
               <span class="font-bold text-pink-600">${cnt}回</span>
-            </div>
+            </button>
           `;
         }).join('');
+        renderMemberTrendRanking();
       }
     }
 
@@ -5735,13 +5797,19 @@ function renderMemberWeekdayDistribution() {
       : `<li class="text-xs text-slate-400 text-center py-3 list-none">該当データがありません。</li>`;
 
       topMembersBox.innerHTML = `
-      <div class="flex items-center justify-between pb-1">
-        <span class="font-bold text-slate-800 flex items-center gap-1">
-          <i class="fa-solid fa-trophy text-pink-500"></i> ${escapeHtml(labels[wd])}曜日 出演回数ランキング（${escapeHtml(memberGroup)}・${selectedYear === 'ALL' ? '全期間' : `${escapeHtml(selectedYear)}年`}）
-        </span>
-        <button type="button" onclick="selectMemberWeekdayRanking(${wd})" class="text-[11px] font-bold text-slate-500 hover:text-pink-600">閉じる</button>
+      <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-2">
+          <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-trophy text-pink-500"></i> 曜日別出演回数ランキング
+          </h3>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-bold bg-white text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-full">${escapeHtml(labels[wd])}曜日</span>
+            <span class="text-[11px] font-bold bg-pink-100 text-pink-700 px-2.5 py-0.5 rounded-full">${selectedYear === 'ALL' ? '全期間' : `${escapeHtml(selectedYear)}年`}(全${scopedShows.length}公演)</span>
+            <button type="button" onclick="selectMemberWeekdayRanking(${wd})" class="text-[11px] font-bold text-slate-500 hover:text-pink-600">閉じる</button>
+          </div>
+        </div>
+        <ul class="rank-list text-xs max-h-72 overflow-y-auto pr-1">${rowsHtml}</ul>
       </div>
-      <ul class="rank-list text-xs max-h-64 overflow-y-auto">${rowsHtml}</ul>
     `;
   }
 }
