@@ -5813,6 +5813,23 @@ function renderCompareTab() {
     return;
   }
 
+  // 平均（その年に出演した全メンバー数で割った累計）
+  {
+    const memberSet = new Set();
+    shows.forEach(item => showMembers(item).forEach(m => {
+      const clean = String(m || '').trim();
+      if (clean && clean !== '-' && clean !== '－') memberSet.add(clean);
+    }));
+    const memberTotal = Math.max(memberSet.size, 1);
+    const totalsByDate = {};
+    let running = 0;
+    shows.forEach(item => {
+      running += new Set(showMembers(item).filter(m => m && m !== '-' && m !== '－')).size;
+      totalsByDate[item.date] = running;
+    });
+    points.forEach(pt => { pt.avg = (totalsByDate[pt.date] || 0) / memberTotal; });
+  }
+
   const svgWidth = 340, svgHeight = 160;
   const leftPad = 38, rightPad = 10, topPad = 16, bottomPad = 24;
   const plotW = svgWidth - leftPad - rightPad;
@@ -5834,13 +5851,13 @@ function renderCompareTab() {
       return tt >= rangeStart && tt <= rangeEnd;
     });
     const startPt = before
-      ? { date: `${year}/${String(zoomMonth).padStart(2, '0')}/01`, a: before.a, b: before.b }
-      : { date: `${year}/${String(zoomMonth).padStart(2, '0')}/01`, a: 0, b: 0 };
+      ? { date: `${year}/${String(zoomMonth).padStart(2, '0')}/01`, a: before.a, b: before.b, avg: before.avg }
+      : { date: `${year}/${String(zoomMonth).padStart(2, '0')}/01`, a: 0, b: 0, avg: 0 };
     const endBase = inMonth.length ? inMonth[inMonth.length - 1] : startPt;
     const daysInMonth = new Date(yNum, zoomMonth, 0).getDate();
-    const endPt = { date: `${year}/${String(zoomMonth).padStart(2, '0')}/${String(daysInMonth).padStart(2, '0')}`, a: endBase.a, b: endBase.b };
+    const endPt = { date: `${year}/${String(zoomMonth).padStart(2, '0')}/${String(daysInMonth).padStart(2, '0')}`, a: endBase.a, b: endBase.b, avg: endBase.avg };
     viewPoints = [startPt, ...inMonth, endPt];
-    const vals = viewPoints.flatMap(pt => [pt.a, pt.b]);
+    const vals = viewPoints.flatMap(pt => [pt.a, pt.b, pt.avg]);
     minCount = Math.floor(Math.min(...vals));
     maxCount = Math.ceil(Math.max(...vals));
     if (maxCount === minCount) maxCount = minCount + 1;
@@ -5848,7 +5865,7 @@ function renderCompareTab() {
     rangeStart = new Date(parseInt(year, 10), 0, 1).getTime();
     rangeEnd = new Date(parseInt(year, 10), 11, 31).getTime();
     minCount = 0;
-    maxCount = Math.max(countA, countB, 1);
+    maxCount = Math.ceil(Math.max(countA, countB, points[points.length - 1].avg, 1));
   }
   const xOf = (dateStr) => {
     const [y, m, d] = dateStr.split('/').map(n => parseInt(n, 10));
@@ -5857,6 +5874,7 @@ function renderCompareTab() {
   const yOf = (count) => topPad + plotH - ((count - minCount) / (maxCount - minCount)) * plotH;
   const lineA = viewPoints.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.a).toFixed(1)}`).join(' ');
   const lineB = viewPoints.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.b).toFixed(1)}`).join(' ');
+  const lineAvg = viewPoints.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.avg).toFixed(1)}`).join(' ');
   const monthLabels = zoomMonth
     ? [1, 15, new Date(parseInt(year, 10), zoomMonth, 0).getDate()].map(day => {
         const x = leftPad + ((day - 1) / Math.max(new Date(parseInt(year, 10), zoomMonth, 0).getDate() - 1, 1)) * plotW;
@@ -5871,6 +5889,7 @@ function renderCompareTab() {
     <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto block">
       <text x="${leftPad - 4}" y="${topPad + 3}" text-anchor="end" font-size="8.5" fill="#94a3b8">${maxCount}回</text>
       <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">${minCount}回</text>
+      <polyline points="${lineAvg}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"></polyline>
       <polyline points="${lineB}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round"></polyline>
       <polyline points="${lineA}" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"></polyline>
       ${zoomMonth ? (() => {
@@ -5881,8 +5900,11 @@ function renderCompareTab() {
           marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.a).toFixed(1)}" r="3.5" fill="#be185d"></circle>`);
           marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.b).toFixed(1)}" r="3.5" fill="#2563eb"></circle>`);
           const aBelow = pt.a >= pt.b;
-          marks.push(`<text x="${xOf(pt.date).toFixed(1)}" y="${(yOf(pt.a) + (aBelow ? -7 : 13)).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#be185d">${pt.a}</text>`);
-          marks.push(`<text x="${xOf(pt.date).toFixed(1)}" y="${(yOf(pt.b) + (aBelow ? 13 : -7)).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#2563eb">${pt.b}</text>`);
+          const anchor = isFirst ? 'start' : 'end';
+          const tx = xOf(pt.date) + (isFirst ? 5 : -5);
+          const clampY = (yy) => Math.min(Math.max(yy, topPad + 8), topPad + plotH - 4);
+          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.a) + (aBelow ? -7 : 13)).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#be185d">${pt.a}</text>`);
+          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.b) + (aBelow ? 13 : -7)).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#2563eb">${pt.b}</text>`);
         };
         addMark(first, true);
         addMark(last, false);
@@ -5895,6 +5917,7 @@ function renderCompareTab() {
     <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pb-1 text-[11px] font-bold">
       <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-[3px] rounded bg-pink-500"></span><span class="text-slate-700">${escapeHtml(nameA)} ${zoomMonth ? last.a : countA}回</span></span>
       <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-[3px] rounded bg-blue-500"></span><span class="text-slate-700">${escapeHtml(nameB)} ${zoomMonth ? last.b : countB}回</span></span>
+      <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed border-slate-400"></span><span class="text-slate-500">平均 ${(zoomMonth ? last.avg : points[points.length - 1].avg).toFixed(1)}回</span></span>
       <span class="text-pink-600">${zoomMonth ? `${zoomMonth}月末` : ''}${(zoomMonth ? last.a : countA) === (zoomMonth ? last.b : countB) ? '同点' : `${escapeHtml((zoomMonth ? last.a : countA) > (zoomMonth ? last.b : countB) ? nameA : nameB)}が${Math.abs((zoomMonth ? last.a : countA) - (zoomMonth ? last.b : countB))}回リード`}</span>
     </div>
   `;
@@ -6113,8 +6136,11 @@ function renderMemberRankRace() {
           marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.selfCount).toFixed(1)}" r="3.5" fill="#be185d"></circle>`);
           marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.avgCount).toFixed(1)}" r="3" fill="#64748b"></circle>`);
           const selfBelow = pt.selfCount >= pt.avgCount;
-          marks.push(`<text x="${xOf(pt.date).toFixed(1)}" y="${(yOf(pt.selfCount) + (selfBelow ? -7 : 13)).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#be185d">${pt.selfCount}</text>`);
-          marks.push(`<text x="${xOf(pt.date).toFixed(1)}" y="${(yOf(pt.avgCount) + (selfBelow ? 13 : -7)).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#64748b">${pt.avgCount.toFixed(1)}</text>`);
+          const anchor = isFirst ? 'start' : 'end';
+          const tx = xOf(pt.date) + (isFirst ? 5 : -5);
+          const clampY = (yy) => Math.min(Math.max(yy, topPad + 8), topPad + plotH - 4);
+          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.selfCount) + (selfBelow ? -7 : 13)).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#be185d">${pt.selfCount}</text>`);
+          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.avgCount) + (selfBelow ? 13 : -7)).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#64748b">${pt.avgCount.toFixed(1)}</text>`);
         };
         addMark(first, true);
         addMark(viewLast, false);
