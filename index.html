@@ -5535,17 +5535,19 @@ function renderMemberPaceAndComparison() {
   const diffSign = diff > 0 ? `+${diff}` : `${diff}`;
   const diffColor = diff >= 0 ? 'text-pink-600' : 'text-slate-600';
 
+  box.className = `grid grid-cols-1 ${selectedYear === 'ALL' ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2 text-xs`;
   box.innerHTML = `
     <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
       <div class="text-[11px] text-slate-500 font-bold">月平均ペース（出演月基準）</div>
       <div class="text-base font-bold text-slate-800 mt-1">${monthAvg}回 / 月</div>
       <div class="text-[10px] text-slate-400 mt-0.5">${targetPerfs.length}回 ÷ ${activeMonths.size}ヶ月</div>
     </div>
+    ${selectedYear === 'ALL' ? `
     <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
       <div class="text-[11px] text-slate-500 font-bold">年平均ペース（出演年基準）</div>
       <div class="text-base font-bold text-slate-800 mt-1">${yearAvg}回 / 年</div>
       <div class="text-[10px] text-slate-400 mt-0.5">${targetPerfs.length}回 ÷ ${activeYears.size}年</div>
-    </div>
+    </div>` : ''}
     <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
       <div class="text-[11px] text-slate-500 font-bold">${escapeHtml(compareYear)}年 vs ${escapeHtml(prevYear)}年（${escapeHtml(cutoffLabel)}）</div>
       <div class="text-base font-bold ${diffColor} mt-1">${curCount}回 <span class="text-xs">(${diffSign}回)</span></div>
@@ -5574,7 +5576,7 @@ function renderMemberWeekdayDistribution() {
   const perfs = confirmedShows(getSelectedMemberAllPerfs(selectedMemberName)).filter(p => p.date);
   const selectedYear = yearSel?.value || 'ALL';
   if (headingEl) {
-    headingEl.innerHTML = `<i class="fa-solid fa-calendar-week text-pink-500"></i> 曜日別出演分布（${selectedYear === 'ALL' ? '全期間' : `${escapeHtml(selectedYear)}年`}）`;
+    headingEl.innerHTML = `<i class="fa-solid fa-calendar-week text-pink-500"></i> ${selectedYear === 'ALL' ? '全期間' : `${escapeHtml(selectedYear)}年`} 曜日別出演分布`;
   }
 
   const counts = Array(7).fill(0);
