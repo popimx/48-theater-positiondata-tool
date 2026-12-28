@@ -757,7 +757,7 @@
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-gauge-high text-pink-500"></i> 平均出演ペース・前年同時期比較
+              <i class="fa-solid fa-gauge-high text-pink-500"></i> 前年同時期比較
             </h3>
             <select id="memPaceYearSelect" onchange="renderMemberPaceAndComparison()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1 focus:outline-none">
               <option value="ALL">全期間</option>
@@ -785,7 +785,7 @@
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-timeline text-pink-500"></i> タイムライン（ポジション初出演）
+              <i class="fa-solid fa-timeline text-pink-500"></i> ポジション初出演一覧
             </h3>
             <select id="memFirstPosStageFilter" onchange="renderMemberFirstPosTimeline()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1 focus:outline-none">
               <option value="ALL">すべての演目</option>
@@ -794,11 +794,11 @@
           <div id="memFirstPosTimelineList" class="space-y-2 max-h-80 overflow-y-auto pr-1 text-xs"></div>
         </div>
 
-        <!-- 出演履歴の条件検索・絞り込み -->
+        <!-- 出演履歴検索 -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
           <div class="flex items-center justify-between border-b pb-2">
             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-filter text-pink-500"></i> 出演履歴の条件検索・絞り込み
+              <i class="fa-solid fa-filter text-pink-500"></i> 出演履歴検索
             </h3>
             <button type="button" onclick="resetMemberHistorySearch()" class="text-[11px] font-bold text-pink-600 hover:underline">リセット</button>
           </div>
@@ -5487,7 +5487,7 @@
         .sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
     }
 
-// 【1】平均出演ペース・前年同時期比較（2026年 vs 2025年 同時期比較）
+// 【1】前年同時期比較（2026年 vs 2025年 同時期比較）
 function renderMemberPaceAndComparison() {
   if (!selectedMemberName) return;
   const box = document.getElementById('memPaceSummaryBox');
@@ -5696,7 +5696,7 @@ function renderMemberWeekdayDistribution() {
   }
 }
 
-// 【3】タイムライン（ポジション初出演）：ポジションが1個も入っていない公演を除外
+// 【3】ポジション初出演一覧：ポジションが1個も入っていない公演を除外
 function renderMemberFirstPosTimeline() {
   if (!selectedMemberName) return;
   const listEl = document.getElementById('memFirstPosTimelineList');
@@ -5753,7 +5753,7 @@ function renderMemberFirstPosTimeline() {
   `).join('');
 }
 
-// 【4】出演履歴の条件検索・絞り込み（出演履歴内にある公演から選択・演目選択後にポジション選択可）
+// 【4】出演履歴検索（出演履歴内にある公演から選択・演目選択後にポジション選択可）
 function populateMemberHistoryFilterOptions() {
   if (!selectedMemberName) return;
   const allPerfs = getSelectedMemberAllPerfs(selectedMemberName);
