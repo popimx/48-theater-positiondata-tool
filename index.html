@@ -5887,8 +5887,6 @@ function renderCompareTab() {
   const last = viewPoints[viewPoints.length - 1];
   chartBox.innerHTML = `
     <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto block">
-      <text x="${leftPad - 4}" y="${topPad + 3}" text-anchor="end" font-size="8.5" fill="#94a3b8">${maxCount}回</text>
-      <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">${minCount}回</text>
       <polyline points="${lineAvg}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"></polyline>
       <polyline points="${lineB}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round"></polyline>
       <polyline points="${lineA}" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"></polyline>
@@ -5901,13 +5899,13 @@ function renderCompareTab() {
           marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.b).toFixed(1)}" r="3.5" fill="#2563eb"></circle>`);
           marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.avg).toFixed(1)}" r="3" fill="#64748b"></circle>`);
           const aBelow = pt.a >= pt.b;
-          const anchor = 'middle';
-          const tx = xOf(pt.date);
+          const anchor = isFirst ? 'end' : 'start';
+          const tx = xOf(pt.date) + (isFirst ? -7 : 7);
           const clampY = (yy) => Math.min(Math.max(yy, topPad + 8), topPad + plotH - 4);
           const labels = [
-            { y: yOf(pt.a) - 8, text: `${pt.a}`, fill: '#be185d' },
-            { y: yOf(pt.b) - 8, text: `${pt.b}`, fill: '#2563eb' },
-            { y: yOf(pt.avg) - 8, text: `${pt.avg.toFixed(1)}`, fill: '#64748b' }
+            { y: yOf(pt.a) + 3, text: `${pt.a}`, fill: '#be185d' },
+            { y: yOf(pt.b) + 3, text: `${pt.b}`, fill: '#2563eb' },
+            { y: yOf(pt.avg) + 3, text: `${pt.avg.toFixed(1)}`, fill: '#64748b' }
           ].sort((x, z) => x.y - z.y);
           for (let i = 1; i < labels.length; i++) {
             if (labels[i].y - labels[i - 1].y < 12) labels[i].y = labels[i - 1].y + 12;
@@ -6134,8 +6132,6 @@ function renderMemberRankRace() {
   const viewLast = viewPoints[viewPoints.length - 1];
   chartBox.innerHTML = `
     <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto block">
-      <text x="${leftPad - 4}" y="${topPad + 3}" text-anchor="end" font-size="8.5" fill="#94a3b8">${maxCount}回</text>
-      <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">${minCount}回</text>
       <polyline points="${rivalLine}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"></polyline>
       <polyline points="${selfLine}" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"></polyline>
       ${zoomMonth ? (() => {
@@ -6146,12 +6142,12 @@ function renderMemberRankRace() {
           marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.selfCount).toFixed(1)}" r="3.5" fill="#be185d"></circle>`);
           marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.avgCount).toFixed(1)}" r="3" fill="#64748b"></circle>`);
           const selfBelow = pt.selfCount >= pt.avgCount;
-          const anchor = 'middle';
-          const tx = xOf(pt.date);
+          const anchor = isFirst ? 'end' : 'start';
+          const tx = xOf(pt.date) + (isFirst ? -7 : 7);
           const clampY = (yy) => Math.min(Math.max(yy, topPad + 8), topPad + plotH - 4);
           const labels = [
-            { y: yOf(pt.selfCount) - 8, text: `${pt.selfCount}`, fill: '#be185d' },
-            { y: yOf(pt.avgCount) - 8, text: `${pt.avgCount.toFixed(1)}`, fill: '#64748b' }
+            { y: yOf(pt.selfCount) + 3, text: `${pt.selfCount}`, fill: '#be185d' },
+            { y: yOf(pt.avgCount) + 3, text: `${pt.avgCount.toFixed(1)}`, fill: '#64748b' }
           ].sort((a, b) => a.y - b.y);
           for (let i = 1; i < labels.length; i++) {
             if (labels[i].y - labels[i - 1].y < 12) labels[i].y = labels[i - 1].y + 12;
