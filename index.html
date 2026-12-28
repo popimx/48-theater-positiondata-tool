@@ -780,6 +780,18 @@
           <div id="memPaceSummaryBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
         </div>
 
+        <!-- 年間順位の推移(1位との差グラフ + 逆転リスト) -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <h3 id="memRankRaceHeading" class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-arrow-trend-up text-pink-500"></i> 年間順位の推移
+            </h3>
+            <select id="memRankRaceYearSelect" onchange="renderMemberRankRace()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1 focus:outline-none"></select>
+          </div>
+          <div id="memRankRaceChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
+          <div id="memRankRaceEvents" class="space-y-1.5 text-xs max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+
         <!-- 曜日別の分布(全期間 / 年ごと) -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
@@ -5344,10 +5356,19 @@
         histStageSel.value = stages.includes(prev) ? prev : '';
       }
 
+      const rankRaceYearSel = document.getElementById('memRankRaceYearSelect');
+      if (rankRaceYearSel) {
+        const prev = rankRaceYearSel.value || '';
+        rankRaceYearSel.innerHTML = '';
+        years.forEach(y => rankRaceYearSel.appendChild(new Option(`${y}年`, y)));
+        rankRaceYearSel.value = years.includes(prev) ? prev : (years[0] || '');
+      }
+
       populateMemberHistoryFilterOptions();
       renderMemberMonthlyTrend();
       renderMemberStagePie();
       renderMemberPaceAndComparison();
+      renderMemberRankRace();
       renderMemberWeekdayDistribution();
       renderMemberFirstPosTimeline();
       renderMemberHistorySearch();
@@ -5666,6 +5687,164 @@ function renderMemberPaceAndComparison() {
       <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(prevYear)}年同時期 ${prevCount}回</div>
     </div>
   `;
+}
+
+
+// 年間順位の推移：1位との差グラフ（自分が1位のときは2位との差）+ 順位が変わった日のリスト
+function renderMemberRankRace() {
+  if (!selectedMemberName) return;
+  const chartBox = document.getElementById('memRankRaceChart');
+  const eventsBox = document.getElementById('memRankRaceEvents');
+  const headingEl = document.getElementById('memRankRaceHeading');
+  const year = document.getElementById('memRankRaceYearSelect')?.value || '';
+  if (!chartBox || !eventsBox) return;
+  if (headingEl) {
+    headingEl.innerHTML = `<i class="fa-solid fa-arrow-trend-up text-pink-500"></i> ${year ? `${escapeHtml(year)}年 ` : ''}年間順位の推移`;
+  }
+  if (!year) {
+    chartBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">出演データがありません。</p>`;
+    eventsBox.innerHTML = '';
+    return;
+  }
+  const memberGroup = getMemberGroup(selectedMemberName);
+  const shows = confirmedShows(ALL_SCHEDULE_DATA).filter(item => {
+    if (!item.date || !item.date.startsWith(`${year}/`)) return false;
+    const showGroup = normalizeGroupName(item.theater) || item.sourceGroup;
+    return showGroup === memberGroup;
+  }).sort((a, b) => `${a.date} ${a.time || ''}`.localeCompare(`${b.date} ${b.time || ''}`));
+  if (shows.length === 0) {
+    chartBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">該当する公演データがありません。</p>`;
+    eventsBox.innerHTML = '';
+    return;
+  }
+
+  const counts = {};
+  const points = []; // {date, diff, rank, selfCount}
+  const events = []; // {date, text, highlight}
+  let prevRank = null;
+  let prevCounts = {};
+  let currentDate = null;
+
+  const snapshot = (date) => {
+    const selfCount = counts[selectedMemberName] || 0;
+    let bestOther = 0;
+    let rank = 1;
+    Object.entries(counts).forEach(([name, c]) => {
+      if (name === selectedMemberName) return;
+      if (c > bestOther) bestOther = c;
+      if (c > selfCount) rank += 1;
+    });
+    return { date, diff: selfCount - bestOther, rank, selfCount };
+  };
+
+  shows.forEach(item => {
+    if (currentDate && item.date !== currentDate) {
+      const snap = snapshot(currentDate);
+      points.push(snap);
+      if (prevRank !== null && snap.rank !== prevRank) {
+        const selfPrev = prevCounts[selectedMemberName] || 0;
+        const passed = [];
+        const passedBy = [];
+        const names = new Set([...Object.keys(prevCounts), ...Object.keys(counts)]);
+        names.forEach(name => {
+          if (name === selectedMemberName) return;
+          const before = (prevCounts[name] || 0) - selfPrev;
+          const after = (counts[name] || 0) - snap.selfCount;
+          if (before > 0 && after <= 0) passed.push(name);
+          if (before <= 0 && after > 0) passedBy.push(name);
+        });
+        const [, m, d] = currentDate.split('/').map(n => parseInt(n, 10));
+        let text;
+        if (snap.rank < prevRank) {
+          text = `${m}月${d}日 ${passed.length ? `${passed.join('・')}を抜いて` : ''}${snap.rank}位`;
+        } else {
+          text = `${m}月${d}日 ${passedBy.length ? `${passedBy.join('・')}に抜かれて` : ''}${snap.rank}位`;
+        }
+        events.push({ date: currentDate, text, highlight: snap.rank === 1 || prevRank === 1, up: snap.rank < prevRank });
+      }
+      prevRank = snap.rank;
+      prevCounts = { ...counts };
+    }
+    currentDate = item.date;
+    new Set(showMembers(item)).forEach(mName => {
+      const clean = String(mName || '').trim();
+      if (clean && clean !== '-' && clean !== '－') counts[clean] = (counts[clean] || 0) + 1;
+    });
+  });
+  if (currentDate) {
+    const snap = snapshot(currentDate);
+    points.push(snap);
+    if (prevRank !== null && snap.rank !== prevRank) {
+      const selfPrev = prevCounts[selectedMemberName] || 0;
+      const passed = [];
+      const passedBy = [];
+      const names = new Set([...Object.keys(prevCounts), ...Object.keys(counts)]);
+      names.forEach(name => {
+        if (name === selectedMemberName) return;
+        const before = (prevCounts[name] || 0) - selfPrev;
+        const after = (counts[name] || 0) - snap.selfCount;
+        if (before > 0 && after <= 0) passed.push(name);
+        if (before <= 0 && after > 0) passedBy.push(name);
+      });
+      const [, m, d] = currentDate.split('/').map(n => parseInt(n, 10));
+      const text = snap.rank < prevRank
+        ? `${m}月${d}日 ${passed.length ? `${passed.join('・')}を抜いて` : ''}${snap.rank}位`
+        : `${m}月${d}日 ${passedBy.length ? `${passedBy.join('・')}に抜かれて` : ''}${snap.rank}位`;
+      events.push({ date: currentDate, text, highlight: snap.rank === 1 || prevRank === 1, up: snap.rank < prevRank });
+    }
+  }
+
+  // 差グラフ
+  const svgWidth = 340, svgHeight = 150;
+  const leftPad = 30, rightPad = 10, topPad = 16, bottomPad = 24;
+  const plotW = svgWidth - leftPad - rightPad;
+  const plotH = svgHeight - topPad - bottomPad;
+  const diffs = points.map(p => p.diff);
+  let maxDiff = Math.max(...diffs, 0);
+  let minDiff = Math.min(...diffs, 0);
+  if (maxDiff === minDiff) { maxDiff += 1; minDiff -= 1; }
+  const yearStart = new Date(parseInt(year, 10), 0, 1).getTime();
+  const yearEnd = new Date(parseInt(year, 10), 11, 31).getTime();
+  const xOf = (dateStr) => {
+    const [y, m, d] = dateStr.split('/').map(n => parseInt(n, 10));
+    const t = new Date(y, m - 1, d).getTime();
+    return leftPad + ((t - yearStart) / (yearEnd - yearStart)) * plotW;
+  };
+  const yOf = (diff) => topPad + ((maxDiff - diff) / (maxDiff - minDiff)) * plotH;
+  const linePoints = points.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.diff).toFixed(1)}`).join(' ');
+  const eventDates = new Set(events.map(e => e.date));
+  const dots = points.filter(p => eventDates.has(p.date)).map(p =>
+    `<circle cx="${xOf(p.date).toFixed(1)}" cy="${yOf(p.diff).toFixed(1)}" r="3" fill="#be185d"><title>${escapeHtml(p.date)} ${p.rank}位</title></circle>`
+  ).join('');
+  const monthLabels = Array.from({ length: 12 }, (_, i) => {
+    const x = leftPad + (i / 11) * plotW;
+    return `<text x="${x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="8" fill="#94a3b8">${i + 1}月</text>`;
+  }).join('');
+  const last = points[points.length - 1];
+  chartBox.innerHTML = `
+    <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto block">
+      <line x1="${leftPad}" y1="${yOf(0).toFixed(1)}" x2="${svgWidth - rightPad}" y2="${yOf(0).toFixed(1)}" stroke="#f9a8d4" stroke-width="1" stroke-dasharray="4 3"></line>
+      <text x="${leftPad - 4}" y="${(yOf(0) + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#94a3b8">0</text>
+      <text x="${leftPad - 4}" y="${topPad + 3}" text-anchor="end" font-size="8.5" fill="#94a3b8">+${maxDiff}</text>
+      <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">${minDiff}</text>
+      <polyline points="${linePoints}" fill="none" stroke="#ec4899" stroke-width="2" stroke-linejoin="round"></polyline>
+      ${dots}
+      <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.diff).toFixed(1)}" r="3.5" fill="#be185d"></circle>
+      ${monthLabels}
+    </svg>
+    <p class="text-[11px] text-slate-500 font-bold text-center pb-1">
+      現在 ${last.rank}位・${last.selfCount}回（${last.diff > 0 ? `2位に${last.diff}回リード` : last.diff < 0 ? `1位と${-last.diff}回差` : '1位と同点'}）
+    </p>
+  `;
+
+  eventsBox.innerHTML = events.length === 0
+    ? `<p class="text-xs text-slate-400 text-center py-2">順位が変わった日はありません。</p>`
+    : [...events].reverse().map(e => `
+      <div class="${e.highlight ? 'bg-pink-50 border-pink-300' : 'bg-slate-50 border-slate-200'} border rounded px-2.5 py-1.5 flex items-center gap-2">
+        <span class="font-bold ${e.up ? 'text-pink-600' : 'text-slate-400'}">${e.up ? '↑' : '↓'}</span>
+        <span class="font-bold ${e.highlight ? 'text-pink-700' : 'text-slate-700'}">${escapeHtml(e.text)}</span>
+      </div>
+    `).join('');
 }
 
 // 【2】曜日別出演分布：曜日を押すと出演回数ランキングと同じ表示を表示
