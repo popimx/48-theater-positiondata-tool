@@ -1712,6 +1712,35 @@
       const groupId = String(item.sourceGroup || normalizeGroupName(item.theater) || '').toLowerCase();
       const dateStr = String(item.date || '').replace(/\//g, '-');
       if (!groupId || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return members;
+      // NGT48・STU48はMASTER順（期のブロック順、期の中は読みの五十音順）。
+      // 卒業生も現在の並びの後ろではなく、在籍時の期のブロックの中へ入れる。
+      if (groupId === 'ngt48' || groupId === 'stu48') {
+        const knownBlocks = groupId === 'ngt48'
+          ? ['移籍', '1期', 'ドラフト2期', 'ドラフト3期', '2期', '3期', '4期', '5期', '6期']
+          : ['兼任', '1期', 'ドラフト3期', '2期', '2.5期', '3期', '4期'];
+        const generationFallback = { 'ngt48:北原里英': '移籍', 'stu48:岡田奈々': '兼任' };
+        const generationOf = (name) => {
+          const raw = CALENDAR_ORDER_DATA.generation.get(`${groupId}:${name}`) ||
+            generationFallback[`${groupId}:${name}`] || '';
+          return String(raw).replace(/生$/, '');
+        };
+        const kanaOf = (name) => CALENDAR_ORDER_DATA.kana.get(`${groupId}:${name}`) ||
+          CALENDAR_ORDER_DATA.kana.get(`akb48:${name}`) || '';
+        // MASTERに新しい期が増えたら、既知の期の後ろへその順で足す。
+        const blocks = [...knownBlocks];
+        (MASTER_MEMBER_ORDER_BY_GROUP[groupId.toUpperCase()] || []).forEach(name => {
+          const generation = generationOf(name);
+          if (generation && !blocks.includes(generation)) blocks.push(generation);
+        });
+        // 期や読みが判定できない人が1人でもいる公演は、推測で並び替えない。
+        if (members.some(name => !blocks.includes(generationOf(name)) || !kanaOf(name))) return members;
+        return members
+          .map((name, index) => ({ name, index,
+            block: blocks.indexOf(generationOf(name)), kana: kanaOf(name) }))
+          .sort((a, b) => a.block - b.block ||
+            a.kana.localeCompare(b.kana, 'ja') || a.index - b.index)
+          .map(x => x.name);
+      }
       const title = String(item.displayTitle || item.baseStageName || '');
       const titleTeamMatch = title.match(/チーム(?:KII|KIV|BII|NIII|TII|A|K|B|4|8|S|E|N|M|G)/);
       const titleTeam = titleTeamMatch ? titleTeamMatch[0] : '';
