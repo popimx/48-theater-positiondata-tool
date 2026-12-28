@@ -753,6 +753,19 @@
           <div id="memberMonthlyTrendList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs max-h-56 overflow-y-auto pr-1"></div>
         </div>
 
+        <!-- 演目別出演回数の円グラフ(全期間 / 年ごと) -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <h3 id="memStagePieHeading" class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-pink-500"></i> 演目別出演割合
+            </h3>
+            <select id="memStagePieYearSelect" onchange="renderMemberStagePie()" class="bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-lg px-2.5 py-1 focus:outline-none">
+              <option value="ALL">全期間</option>
+            </select>
+          </div>
+          <div id="memStagePieBox" class="flex flex-col sm:flex-row items-center gap-4"></div>
+        </div>
+
         <!-- 年・月あたりの平均出演ペース & 前年同時期比較 -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
@@ -5304,7 +5317,7 @@
 
       // 年セレクタ・演目セレクタを毎回対象メンバーに合わせて初期化
       const years = Array.from(new Set(memberPerfs.map(p => (p.date || '').split('/')[0]).filter(Boolean))).sort((a, b) => b.localeCompare(a));
-      ['memPaceYearSelect', 'memWeekdayYearSelect'].forEach(id => {
+      ['memPaceYearSelect', 'memWeekdayYearSelect', 'memStagePieYearSelect'].forEach(id => {
         const sel = document.getElementById(id);
         if (!sel) return;
         const prev = sel.value || 'ALL';
@@ -5332,6 +5345,7 @@
 
       populateMemberHistoryFilterOptions();
       renderMemberMonthlyTrend();
+      renderMemberStagePie();
       renderMemberPaceAndComparison();
       renderMemberWeekdayDistribution();
       renderMemberFirstPosTimeline();
@@ -5486,6 +5500,72 @@
         )
         .sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
     }
+
+
+// 演目別出演回数の円グラフ（全期間 / 年ごと、確定公演のみ）
+function renderMemberStagePie() {
+  if (!selectedMemberName) return;
+  const box = document.getElementById('memStagePieBox');
+  const headingEl = document.getElementById('memStagePieHeading');
+  const selectedYear = document.getElementById('memStagePieYearSelect')?.value || 'ALL';
+  if (!box) return;
+  if (headingEl) {
+    headingEl.innerHTML = `<i class="fa-solid fa-chart-pie text-pink-500"></i> ${selectedYear === 'ALL' ? '全期間' : `${escapeHtml(selectedYear)}年`} 演目別出演割合`;
+  }
+  const perfs = confirmedShows(getSelectedMemberAllPerfs(selectedMemberName)).filter(p =>
+    p.date && (selectedYear === 'ALL' || p.date.startsWith(`${selectedYear}/`)));
+  if (perfs.length === 0) {
+    box.innerHTML = `<p class="text-xs text-slate-400 text-center py-3 w-full">出演データがありません。</p>`;
+    return;
+  }
+  const counts = {};
+  perfs.forEach(p => {
+    const st = p.baseStageName || p.displayTitle || '不明';
+    counts[st] = (counts[st] || 0) + 1;
+  });
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'));
+  const total = perfs.length;
+  const colors = ['#ec4899', '#f472b6', '#fb7185', '#a78bfa', '#60a5fa', '#34d399', '#fbbf24', '#f97316', '#94a3b8', '#c084fc', '#38bdf8', '#4ade80'];
+  const cx = 80, cy = 80, r = 72, innerR = 42;
+  let angle = -Math.PI / 2;
+  const slices = entries.map(([stage, count], idx) => {
+    const frac = count / total;
+    const start = angle;
+    angle += frac * Math.PI * 2;
+    const end = angle;
+    const color = colors[idx % colors.length];
+    let path;
+    if (entries.length === 1) {
+      path = `<circle cx="${cx}" cy="${cy}" r="${(r + innerR) / 2}" fill="none" stroke="${color}" stroke-width="${r - innerR}"/>`;
+    } else {
+      const x1 = cx + r * Math.cos(start), y1 = cy + r * Math.sin(start);
+      const x2 = cx + r * Math.cos(end), y2 = cy + r * Math.sin(end);
+      const x3 = cx + innerR * Math.cos(end), y3 = cy + innerR * Math.sin(end);
+      const x4 = cx + innerR * Math.cos(start), y4 = cy + innerR * Math.sin(start);
+      const large = frac > 0.5 ? 1 : 0;
+      path = `<path d="M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${x3.toFixed(2)} ${y3.toFixed(2)} A ${innerR} ${innerR} 0 ${large} 0 ${x4.toFixed(2)} ${y4.toFixed(2)} Z" fill="${color}"><title>${escapeHtml(formatStageTitle(stage))} ${count}回</title></path>`;
+    }
+    return { stage, count, color, path, pct: (frac * 100).toFixed(1) };
+  });
+  box.innerHTML = `
+    <div class="relative shrink-0">
+      <svg viewBox="0 0 160 160" class="w-40 h-40">${slices.map(s => s.path).join('')}</svg>
+      <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+        <span class="text-base font-bold text-slate-800">${total}回</span>
+        <span class="text-[10px] text-slate-400 font-bold">${entries.length}演目</span>
+      </div>
+    </div>
+    <ul class="flex-1 w-full text-xs space-y-1 max-h-56 overflow-y-auto pr-1">
+      ${slices.map(s => `
+        <li class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${s.color}"></span>
+          <span class="font-bold text-slate-700 break-words flex-1">${escapeHtml(formatStageTitle(s.stage))}</span>
+          <span class="text-slate-500 whitespace-nowrap tabular-nums">${s.count}回</span>
+          <span class="font-bold text-pink-600 whitespace-nowrap tabular-nums w-[52px] text-right">${s.pct}%</span>
+        </li>`).join('')}
+    </ul>
+  `;
+}
 
 // 【1】前年同時期比較（2026年 vs 2025年 同時期比較）
 function renderMemberPaceAndComparison() {
