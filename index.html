@@ -1712,13 +1712,11 @@
       const groupId = String(item.sourceGroup || normalizeGroupName(item.theater) || '').toLowerCase();
       const dateStr = String(item.date || '').replace(/\//g, '-');
       if (!groupId || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return members;
-      // NGT48・STU48はMASTER順（期のブロック順、期の中は読みの五十音順）。
+      // NGT48はMASTER順（期のブロック順、期の中は読みの五十音順）。
       // 卒業生も現在の並びの後ろではなく、在籍時の期のブロックの中へ入れる。
-      if (groupId === 'ngt48' || groupId === 'stu48') {
-        const knownBlocks = groupId === 'ngt48'
-          ? ['移籍', '1期', 'ドラフト2期', 'ドラフト3期', '2期', '3期', '4期', '5期', '6期']
-          : ['兼任', '1期', 'ドラフト3期', '2期', '2.5期', '3期', '4期'];
-        const generationFallback = { 'ngt48:北原里英': '移籍', 'stu48:岡田奈々': '兼任' };
+      if (groupId === 'ngt48') {
+        const knownBlocks = ['移籍', '1期', 'ドラフト2期', 'ドラフト3期', '2期', '3期', '4期', '5期', '6期'];
+        const generationFallback = { 'ngt48:北原里英': '移籍' };
         const generationOf = (name) => {
           const raw = CALENDAR_ORDER_DATA.generation.get(`${groupId}:${name}`) ||
             generationFallback[`${groupId}:${name}`] || '';
