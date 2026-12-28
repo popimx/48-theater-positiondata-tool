@@ -5904,9 +5904,17 @@ function renderCompareTab() {
           const anchor = 'middle';
           const tx = xOf(pt.date);
           const clampY = (yy) => Math.min(Math.max(yy, topPad + 8), topPad + plotH - 4);
-          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.a) - 8).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#be185d">${pt.a}</text>`);
-          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.b) - 8).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#2563eb">${pt.b}</text>`);
-          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.avg) - 8).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#64748b">${pt.avg.toFixed(1)}</text>`);
+          const labels = [
+            { y: yOf(pt.a) - 8, text: `${pt.a}`, fill: '#be185d' },
+            { y: yOf(pt.b) - 8, text: `${pt.b}`, fill: '#2563eb' },
+            { y: yOf(pt.avg) - 8, text: `${pt.avg.toFixed(1)}`, fill: '#64748b' }
+          ].sort((x, z) => x.y - z.y);
+          for (let i = 1; i < labels.length; i++) {
+            if (labels[i].y - labels[i - 1].y < 12) labels[i].y = labels[i - 1].y + 12;
+          }
+          labels.forEach(l => {
+            marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(l.y).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="${l.fill}">${l.text}</text>`);
+          });
         };
         addMark(first, true);
         addMark(last, false);
@@ -6141,8 +6149,16 @@ function renderMemberRankRace() {
           const anchor = 'middle';
           const tx = xOf(pt.date);
           const clampY = (yy) => Math.min(Math.max(yy, topPad + 8), topPad + plotH - 4);
-          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.selfCount) - 8).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#be185d">${pt.selfCount}</text>`);
-          marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(yOf(pt.avgCount) - 8).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="#64748b">${pt.avgCount.toFixed(1)}</text>`);
+          const labels = [
+            { y: yOf(pt.selfCount) - 8, text: `${pt.selfCount}`, fill: '#be185d' },
+            { y: yOf(pt.avgCount) - 8, text: `${pt.avgCount.toFixed(1)}`, fill: '#64748b' }
+          ].sort((a, b) => a.y - b.y);
+          for (let i = 1; i < labels.length; i++) {
+            if (labels[i].y - labels[i - 1].y < 12) labels[i].y = labels[i - 1].y + 12;
+          }
+          labels.forEach(l => {
+            marks.push(`<text x="${tx.toFixed(1)}" y="${clampY(l.y).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="bold" fill="${l.fill}">${l.text}</text>`);
+          });
         };
         addMark(first, true);
         addMark(viewLast, false);
