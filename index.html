@@ -5731,7 +5731,7 @@ function initCompareTab() {
     const years = Array.from(new Set(ALL_SCHEDULE_DATA.map(s => (s.date || '').split('/')[0]).filter(Boolean)))
       .sort((a, b) => b.localeCompare(a));
     years.forEach(y => yearSel.appendChild(new Option(`${y}年`, y)));
-    if (years.length) yearSel.value = years[0];
+    if (years.length) yearSel.value = years.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : years[0];
   }
   populateCompareMembers();
 }
@@ -5904,8 +5904,10 @@ function renderCompareTab() {
           const clampY = (yy) => Math.min(Math.max(yy, topPad + 8), topPad + plotH - 4);
           const labels = [
             { y: yOf(pt.a) + 3, text: `${pt.a}`, fill: '#be185d' },
-            { y: yOf(pt.b) + 3, text: `${pt.b}`, fill: '#2563eb' },
-            { y: yOf(pt.avg) + 3, text: `${pt.avg.toFixed(1)}`, fill: '#64748b' }
+            ...(pt.b === pt.a ? [] : [{ y: yOf(pt.b) + 3, text: `${pt.b}`, fill: '#2563eb' }]),
+            ...(pt.avg === pt.a || pt.avg === pt.b || pt.avg.toFixed(1) === `${pt.a}` || pt.avg.toFixed(1) === `${pt.b}`
+              ? []
+              : [{ y: yOf(pt.avg) + 3, text: `${pt.avg.toFixed(1)}`, fill: '#64748b' }])
           ].sort((x, z) => x.y - z.y);
           for (let i = 1; i < labels.length; i++) {
             if (labels[i].y - labels[i - 1].y < 12) labels[i].y = labels[i - 1].y + 12;
@@ -6147,7 +6149,9 @@ function renderMemberRankRace() {
           const clampY = (yy) => Math.min(Math.max(yy, topPad + 8), topPad + plotH - 4);
           const labels = [
             { y: yOf(pt.selfCount) + 3, text: `${pt.selfCount}`, fill: '#be185d' },
-            { y: yOf(pt.avgCount) + 3, text: `${pt.avgCount.toFixed(1)}`, fill: '#64748b' }
+            ...(pt.avgCount.toFixed(1) === `${pt.selfCount}` || pt.avgCount === pt.selfCount
+              ? []
+              : [{ y: yOf(pt.avgCount) + 3, text: `${pt.avgCount.toFixed(1)}`, fill: '#64748b' }])
           ].sort((a, b) => a.y - b.y);
           for (let i = 1; i < labels.length; i++) {
             if (labels[i].y - labels[i - 1].y < 12) labels[i].y = labels[i - 1].y + 12;
