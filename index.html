@@ -1498,7 +1498,7 @@
         return;
       }
 
-      if (targetTab === 'stats' || targetTab === 'milestones' || targetTab === 'birthdays') {
+      if (targetTab === 'stats' || targetTab === 'milestones' || targetTab === 'birthdays' || targetTab === 'compare') {
         selectedMemberName = null;
         currentStageKey = null;
         document.getElementById('mainTabsContainer').classList.remove('hidden');
@@ -5827,28 +5827,63 @@ function renderCompareTab() {
   }
 
   const svgWidth = 340, svgHeight = 160;
-  const leftPad = 34, rightPad = 10, topPad = 16, bottomPad = 24;
+  const leftPad = 38, rightPad = 10, topPad = 16, bottomPad = 24;
   const plotW = svgWidth - leftPad - rightPad;
   const plotH = svgHeight - topPad - bottomPad;
-  const maxCount = Math.max(countA, countB, 1);
-  const yearStart = new Date(parseInt(year, 10), 0, 1).getTime();
-  const yearEnd = new Date(parseInt(year, 10), 11, 31).getTime();
+  const zoomMonth = compareOpenMonth;
+  let viewPoints = points;
+  let rangeStart, rangeEnd, minCount, maxCount;
+  if (zoomMonth) {
+    const yNum = parseInt(year, 10);
+    rangeStart = new Date(yNum, zoomMonth - 1, 1).getTime();
+    rangeEnd = new Date(yNum, zoomMonth, 0).getTime();
+    const before = [...points].reverse().find(pt => {
+      const [y, m, d] = pt.date.split('/').map(n => parseInt(n, 10));
+      return new Date(y, m - 1, d).getTime() < rangeStart;
+    });
+    const inMonth = points.filter(pt => {
+      const [y, m, d] = pt.date.split('/').map(n => parseInt(n, 10));
+      const tt = new Date(y, m - 1, d).getTime();
+      return tt >= rangeStart && tt <= rangeEnd;
+    });
+    const startPt = before
+      ? { date: `${year}/${String(zoomMonth).padStart(2, '0')}/01`, a: before.a, b: before.b }
+      : { date: `${year}/${String(zoomMonth).padStart(2, '0')}/01`, a: 0, b: 0 };
+    const endBase = inMonth.length ? inMonth[inMonth.length - 1] : startPt;
+    const daysInMonth = new Date(yNum, zoomMonth, 0).getDate();
+    const endPt = { date: `${year}/${String(zoomMonth).padStart(2, '0')}/${String(daysInMonth).padStart(2, '0')}`, a: endBase.a, b: endBase.b };
+    viewPoints = [startPt, ...inMonth, endPt];
+    const vals = viewPoints.flatMap(pt => [pt.a, pt.b]);
+    minCount = Math.floor(Math.min(...vals));
+    maxCount = Math.ceil(Math.max(...vals));
+    if (maxCount === minCount) maxCount = minCount + 1;
+  } else {
+    rangeStart = new Date(parseInt(year, 10), 0, 1).getTime();
+    rangeEnd = new Date(parseInt(year, 10), 11, 31).getTime();
+    minCount = 0;
+    maxCount = Math.max(countA, countB, 1);
+  }
   const xOf = (dateStr) => {
     const [y, m, d] = dateStr.split('/').map(n => parseInt(n, 10));
-    return leftPad + ((new Date(y, m - 1, d).getTime() - yearStart) / (yearEnd - yearStart)) * plotW;
+    return leftPad + ((new Date(y, m - 1, d).getTime() - rangeStart) / Math.max(rangeEnd - rangeStart, 1)) * plotW;
   };
-  const yOf = (count) => topPad + plotH - (count / maxCount) * plotH;
-  const lineA = points.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.a).toFixed(1)}`).join(' ');
-  const lineB = points.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.b).toFixed(1)}`).join(' ');
-  const monthLabels = Array.from({ length: 12 }, (_, i) => {
-    const x = leftPad + (i / 11) * plotW;
-    return `<text x="${x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="8" fill="#94a3b8">${i + 1}月</text>`;
-  }).join('');
-  const last = points[points.length - 1];
+  const yOf = (count) => topPad + plotH - ((count - minCount) / (maxCount - minCount)) * plotH;
+  const lineA = viewPoints.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.a).toFixed(1)}`).join(' ');
+  const lineB = viewPoints.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.b).toFixed(1)}`).join(' ');
+  const monthLabels = zoomMonth
+    ? [1, 15, new Date(parseInt(year, 10), zoomMonth, 0).getDate()].map(day => {
+        const x = leftPad + ((day - 1) / Math.max(new Date(parseInt(year, 10), zoomMonth, 0).getDate() - 1, 1)) * plotW;
+        return `<text x="${x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="8" fill="#94a3b8">${day}日</text>`;
+      }).join('')
+    : Array.from({ length: 12 }, (_, i) => {
+        const x = leftPad + (i / 11) * plotW;
+        return `<text x="${x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="8" fill="#94a3b8">${i + 1}月</text>`;
+      }).join('');
+  const last = viewPoints[viewPoints.length - 1];
   chartBox.innerHTML = `
     <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto block">
       <text x="${leftPad - 4}" y="${topPad + 3}" text-anchor="end" font-size="8.5" fill="#94a3b8">${maxCount}回</text>
-      <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">0</text>
+      <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">${minCount}回</text>
       <polyline points="${lineB}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round"></polyline>
       <polyline points="${lineA}" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"></polyline>
       <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.a).toFixed(1)}" r="3.5" fill="#be185d"></circle>
@@ -5878,50 +5913,7 @@ function renderCompareTab() {
     const month = idx + 1;
     const diff = cumA - cumB;
     const isOpen = compareOpenMonth === month;
-    let monthChart = '';
-    if (isOpen) {
-      const daysInMonth = new Date(parseInt(year, 10), month, 0).getDate();
-      let runA = 0, runB = 0;
-      const dayPoints = [{ day: 1, a: 0, b: 0 }];
-      const byDay = {};
-      mo.showsA.forEach(s => { const d = parseInt(s.date.split('/')[2], 10); byDay[d] = byDay[d] || { a: 0, b: 0 }; byDay[d].a += 1; });
-      mo.showsB.forEach(s => { const d = parseInt(s.date.split('/')[2], 10); byDay[d] = byDay[d] || { a: 0, b: 0 }; byDay[d].b += 1; });
-      Object.keys(byDay).map(Number).sort((x, y) => x - y).forEach(d => {
-        runA += byDay[d].a;
-        runB += byDay[d].b;
-        dayPoints.push({ day: d, a: runA, b: runB });
-      });
-      dayPoints.push({ day: daysInMonth, a: runA, b: runB });
-      const mw = 340, mh = 130, ml = 30, mr = 10, mt = 14, mb = 22;
-      const mpw = mw - ml - mr, mph = mh - mt - mb;
-      const mMax = Math.max(runA, runB, 1);
-      const mx = (day) => ml + ((day - 1) / Math.max(daysInMonth - 1, 1)) * mpw;
-      const my = (c) => mt + mph - (c / mMax) * mph;
-      const mLineA = dayPoints.map(pt => `${mx(pt.day).toFixed(1)},${my(pt.a).toFixed(1)}`).join(' ');
-      const mLineB = dayPoints.map(pt => `${mx(pt.day).toFixed(1)},${my(pt.b).toFixed(1)}`).join(' ');
-      monthChart = `
-        <div class="px-2.5 pt-2.5">
-          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
-            <svg viewBox="0 0 ${mw} ${mh}" class="w-full h-auto block">
-              <text x="${ml - 4}" y="${mt + 3}" text-anchor="end" font-size="8.5" fill="#94a3b8">${mMax}回</text>
-              <text x="${ml - 4}" y="${mt + mph}" text-anchor="end" font-size="8.5" fill="#94a3b8">0</text>
-              <polyline points="${mLineB}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round"></polyline>
-              <polyline points="${mLineA}" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"></polyline>
-              <text x="${ml}" y="${mh - 6}" text-anchor="middle" font-size="8" fill="#94a3b8">1日</text>
-              <text x="${ml + mpw / 2}" y="${mh - 6}" text-anchor="middle" font-size="8" fill="#94a3b8">15日</text>
-              <text x="${ml + mpw}" y="${mh - 6}" text-anchor="middle" font-size="8" fill="#94a3b8">${daysInMonth}日</text>
-            </svg>
-            <p class="text-[11px] font-bold text-center pb-0.5">
-              <span class="text-pink-600">${escapeHtml(nameA)} ${runA}回</span>
-              <span class="text-slate-400 mx-1">/</span>
-              <span class="text-blue-600">${escapeHtml(nameB)} ${runB}回</span>
-            </p>
-          </div>
-        </div>
-      `;
-    }
     const detail = isOpen ? `
-      ${monthChart}
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 px-2.5 py-2.5">
         ${[[nameA, mo.showsA, 'text-pink-600'], [nameB, mo.showsB, 'text-blue-600']].map(([name, list, cls]) => `
           <div class="bg-white border border-slate-200 rounded-lg p-2">
