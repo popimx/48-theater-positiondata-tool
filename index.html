@@ -5811,10 +5811,6 @@ function renderMemberRankRace() {
   const yOf = (count) => topPad + plotH - (count / maxCount) * plotH;
   const selfLine = points.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.selfCount).toFixed(1)}`).join(' ');
   const rivalLine = points.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.bestOther).toFixed(1)}`).join(' ');
-  const eventDates = new Set(events.map(e => e.date));
-  const dots = points.filter(p => eventDates.has(p.date)).map(p =>
-    `<circle cx="${xOf(p.date).toFixed(1)}" cy="${yOf(p.selfCount).toFixed(1)}" r="3" fill="#be185d"><title>${escapeHtml(p.date)} ${p.rank}位</title></circle>`
-  ).join('');
   const monthLabels = Array.from({ length: 12 }, (_, i) => {
     const x = leftPad + (i / 11) * plotW;
     return `<text x="${x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="8" fill="#94a3b8">${i + 1}月</text>`;
@@ -5827,7 +5823,6 @@ function renderMemberRankRace() {
       <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">0</text>
       <polyline points="${rivalLine}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"></polyline>
       <polyline points="${selfLine}" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"></polyline>
-      ${dots}
       <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.selfCount).toFixed(1)}" r="3.5" fill="#be185d"></circle>
       <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.bestOther).toFixed(1)}" r="3" fill="#64748b"></circle>
       ${monthLabels}
