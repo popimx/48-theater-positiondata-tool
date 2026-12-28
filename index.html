@@ -2312,58 +2312,12 @@
       summary.innerHTML = summaryHtml;
       container.appendChild(summary);
 
-      // 年間表示で演目を指定したとき:その年のその演目の出演回数ランキング
-      // (出演表の月間出演回数ランキングと同じ形。確定公演のみ集計)
-      const annualStageFilterVal = document.getElementById("schedStageFilter")?.value || "";
-      if (annualStageFilterVal) {
-        const targetShows = confirmedShows(SCHEDULE_DATA.filter(item =>
-          item.date && item.date.startsWith(`${year}/`) &&
-          item.baseStageName === annualStageFilterVal &&
-          (currentScheduleFilter === 'ALL' || (item.theater && item.theater.includes(currentScheduleFilter))) &&
-          ((item.positionsArray && item.positionsArray.length > 0) || (item.membersArray && item.membersArray.length > 0))
-        ));
-        const priorityOrderList = currentScheduleFilter !== 'ALL' && MASTER_MEMBER_ORDER_BY_GROUP[currentScheduleFilter]
-          ? [...getGroupDisplayOrder(currentScheduleFilter), ...ALL_DISPLAY_MEMBERS_LIST]
-          : ALL_DISPLAY_MEMBERS_LIST;
-        const counts = {};
-        const firstDateMap = {};
-        targetShows.forEach(item => {
-          const unique = new Set(showMembers(item));
-          const dateKey = `${item.date || '9999/99/99'} ${item.time || ''}`;
-          unique.forEach(m => {
-            if (m && m !== '-' && m !== '－') {
-              counts[m] = (counts[m] || 0) + 1;
-              if (!firstDateMap[m] || dateKey < firstDateMap[m]) firstDateMap[m] = dateKey;
-            }
-          });
-        });
-        const arr = Object.keys(counts).map(m => ({ name: m, count: counts[m], firstDate: firstDateMap[m] }));
-        sortMemberRankingsWithFirstDate(arr, priorityOrderList);
-        const rankingDiv = document.createElement('div');
-        rankingDiv.className = 'space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200';
-        rankingDiv.innerHTML = `
-          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-2">
-            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-trophy text-pink-500"></i> 年間出演回数ランキング
-            </h3>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] font-bold bg-white text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-full">${escapeHtml(formatStageTitle(annualStageFilterVal))}</span>
-              <span class="text-[11px] font-bold bg-pink-100 text-pink-700 px-2.5 py-0.5 rounded-full">${escapeHtml(year)}年(全${targetShows.length}公演)</span>
-            </div>
-          </div>
-          <ul class="rank-list text-xs max-h-72 overflow-y-auto pr-1">${arr.length > 0
-            ? arr.map(item => buildRankingRowHtml(item)).join('')
-            : '<li class="text-xs text-slate-400 text-center py-3 list-none">該当する公演データがありません。</li>'}</ul>
-        `;
-        container.appendChild(rankingDiv);
-      }
 
       if (filtered.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-lg border border-slate-200';
         empty.textContent = '該当するスケジュールはありません。';
         container.appendChild(empty);
-        return;
       }
 
       const dayLabels = ['日', '月', '火', '水', '木', '金', '土'];
@@ -2416,6 +2370,52 @@
         `;
         monthList.appendChild(row);
       });
+
+      // 年間表示で演目を指定したとき:その年のその演目の出演回数ランキング
+      // (出演表の月間出演回数ランキングと同じ形。確定公演のみ集計)
+      const annualStageFilterVal = document.getElementById("schedStageFilter")?.value || "";
+      if (annualStageFilterVal) {
+        const targetShows = confirmedShows(SCHEDULE_DATA.filter(item =>
+          item.date && item.date.startsWith(`${year}/`) &&
+          item.baseStageName === annualStageFilterVal &&
+          (currentScheduleFilter === 'ALL' || (item.theater && item.theater.includes(currentScheduleFilter))) &&
+          ((item.positionsArray && item.positionsArray.length > 0) || (item.membersArray && item.membersArray.length > 0))
+        ));
+        const priorityOrderList = currentScheduleFilter !== 'ALL' && MASTER_MEMBER_ORDER_BY_GROUP[currentScheduleFilter]
+          ? [...getGroupDisplayOrder(currentScheduleFilter), ...ALL_DISPLAY_MEMBERS_LIST]
+          : ALL_DISPLAY_MEMBERS_LIST;
+        const counts = {};
+        const firstDateMap = {};
+        targetShows.forEach(item => {
+          const unique = new Set(showMembers(item));
+          const dateKey = `${item.date || '9999/99/99'} ${item.time || ''}`;
+          unique.forEach(m => {
+            if (m && m !== '-' && m !== '－') {
+              counts[m] = (counts[m] || 0) + 1;
+              if (!firstDateMap[m] || dateKey < firstDateMap[m]) firstDateMap[m] = dateKey;
+            }
+          });
+        });
+        const arr = Object.keys(counts).map(m => ({ name: m, count: counts[m], firstDate: firstDateMap[m] }));
+        sortMemberRankingsWithFirstDate(arr, priorityOrderList);
+        const rankingDiv = document.createElement('div');
+        rankingDiv.className = 'space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200';
+        rankingDiv.innerHTML = `
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-2">
+            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-trophy text-pink-500"></i> 年間出演回数ランキング
+            </h3>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-bold bg-white text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-full">${escapeHtml(formatStageTitle(annualStageFilterVal))}</span>
+              <span class="text-[11px] font-bold bg-pink-100 text-pink-700 px-2.5 py-0.5 rounded-full">${escapeHtml(year)}年(全${targetShows.length}公演)</span>
+            </div>
+          </div>
+          <ul class="rank-list text-xs max-h-72 overflow-y-auto pr-1">${arr.length > 0
+            ? arr.map(item => buildRankingRowHtml(item)).join('')
+            : '<li class="text-xs text-slate-400 text-center py-3 list-none">該当する公演データがありません。</li>'}</ul>
+        `;
+        container.appendChild(rankingDiv);
+      }
     }
 
     function createScheduleListCardElement(item, idPrefix = 'sched-') {
