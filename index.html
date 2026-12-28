@@ -653,18 +653,7 @@
             <select id="compareMemberB" onchange="renderCompareTab()" class="bg-blue-50 border border-blue-300 font-bold rounded-lg p-2 focus:outline-none"></select>
           </div>
           <div id="compareChart" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
-          <div>
-            <h3 class="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
-              <i class="fa-solid fa-arrow-right-arrow-left text-pink-500"></i> 逆転した日
-            </h3>
-            <div id="compareEvents" class="space-y-1.5 text-xs max-h-48 overflow-y-auto pr-1"></div>
-          </div>
-          <div>
-            <h3 class="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
-              <i class="fa-solid fa-calendar-days text-pink-500"></i> 月ごとの詳細
-            </h3>
-            <div id="compareMonthly"></div>
-          </div>
+          <div id="compareMonths" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 text-xs"></div>
         </div>
       </section>
 
@@ -5768,9 +5757,8 @@ function toggleCompareMonth(month) {
 }
 function renderCompareTab() {
   const chartBox = document.getElementById('compareChart');
-  const eventsBox = document.getElementById('compareEvents');
-  const monthlyBox = document.getElementById('compareMonthly');
-  if (!chartBox || !eventsBox || !monthlyBox) return;
+  const monthsBox = document.getElementById('compareMonths');
+  if (!chartBox || !monthsBox) return;
   const group = document.getElementById('compareGroupSelect')?.value || 'AKB48';
   const year = document.getElementById('compareYearSelect')?.value || '';
   const nameA = document.getElementById('compareMemberA')?.value || '';
@@ -5821,8 +5809,7 @@ function renderCompareTab() {
 
   if (points.length === 0) {
     chartBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">該当する公演データがありません。</p>`;
-    eventsBox.innerHTML = '';
-    monthlyBox.innerHTML = '';
+    monthsBox.innerHTML = '';
     return;
   }
 
@@ -5886,72 +5873,45 @@ function renderCompareTab() {
       <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">${minCount}回</text>
       <polyline points="${lineB}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round"></polyline>
       <polyline points="${lineA}" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"></polyline>
+      ${zoomMonth ? (() => {
+        const first = viewPoints[0];
+        const marks = [];
+        const addMark = (pt, isFirst) => {
+          if (isFirst && zoomMonth === 1) return;
+          marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.a).toFixed(1)}" r="3.5" fill="#be185d"></circle>`);
+          marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.b).toFixed(1)}" r="3.5" fill="#2563eb"></circle>`);
+          const aBelow = pt.a >= pt.b;
+          marks.push(`<text x="${xOf(pt.date).toFixed(1)}" y="${(yOf(pt.a) + (aBelow ? -7 : 13)).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#be185d">${pt.a}</text>`);
+          marks.push(`<text x="${xOf(pt.date).toFixed(1)}" y="${(yOf(pt.b) + (aBelow ? 13 : -7)).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#2563eb">${pt.b}</text>`);
+        };
+        addMark(first, true);
+        addMark(last, false);
+        return marks.join('');
+      })() : `
       <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.a).toFixed(1)}" r="3.5" fill="#be185d"></circle>
-      <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.b).toFixed(1)}" r="3.5" fill="#2563eb"></circle>
+      <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.b).toFixed(1)}" r="3.5" fill="#2563eb"></circle>`}
       ${monthLabels}
     </svg>
     <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pb-1 text-[11px] font-bold">
-      <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-[3px] rounded bg-pink-500"></span><span class="text-slate-700">${escapeHtml(nameA)} ${countA}回</span></span>
-      <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-[3px] rounded bg-blue-500"></span><span class="text-slate-700">${escapeHtml(nameB)} ${countB}回</span></span>
-      <span class="text-pink-600">${countA === countB ? '同点' : `${escapeHtml(countA > countB ? nameA : nameB)}が${Math.abs(countA - countB)}回リード`}</span>
+      <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-[3px] rounded bg-pink-500"></span><span class="text-slate-700">${escapeHtml(nameA)} ${zoomMonth ? last.a : countA}回</span></span>
+      <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-[3px] rounded bg-blue-500"></span><span class="text-slate-700">${escapeHtml(nameB)} ${zoomMonth ? last.b : countB}回</span></span>
+      <span class="text-pink-600">${zoomMonth ? `${zoomMonth}月末` : ''}${(zoomMonth ? last.a : countA) === (zoomMonth ? last.b : countB) ? '同点' : `${escapeHtml((zoomMonth ? last.a : countA) > (zoomMonth ? last.b : countB) ? nameA : nameB)}が${Math.abs((zoomMonth ? last.a : countA) - (zoomMonth ? last.b : countB))}回リード`}</span>
     </div>
   `;
 
-  eventsBox.innerHTML = events.length === 0
-    ? `<p class="text-xs text-slate-400 text-center py-2">逆転した日はありません。</p>`
-    : [...events].reverse().map(e => `
-      <div class="bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5 flex items-center gap-2">
-        <span class="font-bold ${e.leader === 'A' ? 'text-pink-600' : 'text-blue-600'}">↑</span>
-        <span class="font-bold text-slate-700">${escapeHtml(e.text)}</span>
-      </div>
-    `).join('');
-
-  let cumA = 0, cumB = 0;
-  const rows = monthly.map((mo, idx) => {
-    cumA += mo.a;
-    cumB += mo.b;
+  monthsBox.innerHTML = Array.from({ length: 12 }, (_, idx) => {
     const month = idx + 1;
-    const diff = cumA - cumB;
-    const isOpen = compareOpenMonth === month;
-    const detail = isOpen ? `
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 px-2.5 py-2.5">
-        ${[[nameA, mo.showsA, 'text-pink-600'], [nameB, mo.showsB, 'text-blue-600']].map(([name, list, cls]) => `
-          <div class="bg-white border border-slate-200 rounded-lg p-2">
-            <div class="font-bold ${cls} mb-1">${escapeHtml(name)}（${list.length}回）</div>
-            ${list.length === 0 ? '<p class="text-slate-400">出演なし</p>' : list.map(s => {
-              const [, mm, dd] = s.date.split('/').map(n => parseInt(n, 10));
-              return `<div class="flex gap-1.5 py-0.5 border-b border-slate-50 last:border-0">
-                <span class="font-bold text-slate-500 whitespace-nowrap">${mm}/${dd} ${escapeHtml(s.time || '')}</span>
-                <span class="text-slate-700 break-words">${escapeHtml(formatStageTitle(s.baseStageName || s.displayTitle))}${s.subTitle ? ` <span class="text-pink-600 font-bold">${escapeHtml(s.subTitle)}</span>` : ''}</span>
-              </div>`;
-            }).join('')}
-          </div>
-        `).join('')}
-      </div>
-    ` : '';
+    const isSel = zoomMonth === month;
+    const activeCls = isSel
+      ? 'bg-pink-50 border-pink-400 ring-1 ring-pink-300'
+      : 'bg-slate-50 border-slate-200 hover:border-pink-300';
     return `
-      <div class="border border-slate-200 rounded-lg overflow-hidden">
-        <button type="button" onclick="toggleCompareMonth(${month})" class="w-full ${isOpen ? 'bg-pink-50' : 'bg-slate-50 hover:bg-pink-50/50'} px-2.5 py-2 grid grid-cols-[52px_1fr_1fr_64px_16px] items-center gap-1 text-left transition cursor-pointer">
-          <span class="font-bold text-slate-700">${month}月</span>
-          <span class="tabular-nums"><span class="font-bold text-pink-600">${mo.a}回</span> <span class="text-slate-400">累計${cumA}</span></span>
-          <span class="tabular-nums"><span class="font-bold text-blue-600">${mo.b}回</span> <span class="text-slate-400">累計${cumB}</span></span>
-          <span class="font-bold tabular-nums text-right ${diff > 0 ? 'text-pink-600' : diff < 0 ? 'text-blue-600' : 'text-slate-400'}">${diff > 0 ? `+${diff}` : diff}</span>
-          <span class="text-slate-400 text-center">${isOpen ? '▲' : '▼'}</span>
-        </button>
-        ${detail}
-      </div>
+      <button type="button" onclick="toggleCompareMonth(${month})"
+              class="${activeCls} border rounded px-2 py-1.5 font-bold text-slate-700 text-center transition cursor-pointer">
+        ${month}月
+      </button>
     `;
   }).join('');
-  monthlyBox.innerHTML = `
-    <div class="grid grid-cols-[52px_1fr_1fr_64px_16px] gap-1 px-2.5 pb-1 text-[11px] font-bold text-slate-500">
-      <span></span>
-      <span class="text-pink-600">${escapeHtml(nameA)}</span>
-      <span class="text-blue-600">${escapeHtml(nameB)}</span>
-      <span class="text-right">差</span>
-      <span></span>
-    </div>
-    <div class="space-y-1.5 text-xs">${rows}</div>
-  `;
 }
 
 // 年間順位の推移：自分と平均の累計回数の2本線（月ボタンでその月にズーム）
@@ -6145,14 +6105,29 @@ function renderMemberRankRace() {
       <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">${minCount}回</text>
       <polyline points="${rivalLine}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"></polyline>
       <polyline points="${selfLine}" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"></polyline>
+      ${zoomMonth ? (() => {
+        const first = viewPoints[0];
+        const marks = [];
+        const addMark = (pt, isFirst) => {
+          if (isFirst && zoomMonth === 1) return;
+          marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.selfCount).toFixed(1)}" r="3.5" fill="#be185d"></circle>`);
+          marks.push(`<circle cx="${xOf(pt.date).toFixed(1)}" cy="${yOf(pt.avgCount).toFixed(1)}" r="3" fill="#64748b"></circle>`);
+          const selfBelow = pt.selfCount >= pt.avgCount;
+          marks.push(`<text x="${xOf(pt.date).toFixed(1)}" y="${(yOf(pt.selfCount) + (selfBelow ? -7 : 13)).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#be185d">${pt.selfCount}</text>`);
+          marks.push(`<text x="${xOf(pt.date).toFixed(1)}" y="${(yOf(pt.avgCount) + (selfBelow ? 13 : -7)).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#64748b">${pt.avgCount.toFixed(1)}</text>`);
+        };
+        addMark(first, true);
+        addMark(viewLast, false);
+        return marks.join('');
+      })() : `
       <circle cx="${xOf(viewLast.date).toFixed(1)}" cy="${yOf(viewLast.selfCount).toFixed(1)}" r="3.5" fill="#be185d"></circle>
-      <circle cx="${xOf(viewLast.date).toFixed(1)}" cy="${yOf(viewLast.avgCount).toFixed(1)}" r="3" fill="#64748b"></circle>
+      <circle cx="${xOf(viewLast.date).toFixed(1)}" cy="${yOf(viewLast.avgCount).toFixed(1)}" r="3" fill="#64748b"></circle>`}
       ${xLabels}
     </svg>
     <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pb-1 text-[11px] font-bold">
-      <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-[3px] rounded bg-pink-500"></span><span class="text-slate-700">${escapeHtml(selectedMemberName)} ${last.selfCount}回</span></span>
-      <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed border-slate-400"></span><span class="text-slate-500">平均 ${last.avgCount.toFixed(1)}回</span></span>
-      <span class="text-pink-600">現在 ${last.rank}位（平均より${last.selfCount - last.avgCount >= 0 ? '+' : ''}${(last.selfCount - last.avgCount).toFixed(1)}回）</span>
+      <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-[3px] rounded bg-pink-500"></span><span class="text-slate-700">${escapeHtml(selectedMemberName)} ${zoomMonth ? viewLast.selfCount : last.selfCount}回</span></span>
+      <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed border-slate-400"></span><span class="text-slate-500">平均 ${(zoomMonth ? viewLast.avgCount : last.avgCount).toFixed(1)}回</span></span>
+      <span class="text-pink-600">${zoomMonth ? `${zoomMonth}月末（平均より${viewLast.selfCount - viewLast.avgCount >= 0 ? '+' : ''}${(viewLast.selfCount - viewLast.avgCount).toFixed(1)}回）` : `現在 ${last.rank}位（平均より${last.selfCount - last.avgCount >= 0 ? '+' : ''}${(last.selfCount - last.avgCount).toFixed(1)}回）`}</span>
     </div>
   `;
 
