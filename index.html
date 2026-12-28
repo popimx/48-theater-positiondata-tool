@@ -5929,45 +5929,6 @@ function renderCompareTab() {
     </div>
   `;
 
-  // 月を選んだら、その月末までの年間出演回数ランキング
-  const rankingBox = document.getElementById('memRankRaceRanking');
-  if (rankingBox) {
-    if (!zoomMonth) {
-      rankingBox.innerHTML = '';
-    } else {
-      const monthEnd = `${year}/${String(zoomMonth).padStart(2, '0')}/99`;
-      const scopedShows = shows.filter(item => item.date <= monthEnd);
-      const rankCounts = {};
-      const firstDateMap = {};
-      scopedShows.forEach(item => {
-        const dateKey = `${item.date || '9999/99/99'} ${item.time || ''}`;
-        new Set(showMembers(item)).forEach(mName => {
-          const clean = String(mName || '').trim();
-          if (clean && clean !== '-' && clean !== '－') {
-            rankCounts[clean] = (rankCounts[clean] || 0) + 1;
-            if (!firstDateMap[clean] || dateKey < firstDateMap[clean]) firstDateMap[clean] = dateKey;
-          }
-        });
-      });
-      const rankingArr = Object.keys(rankCounts).map(name => ({ name, count: rankCounts[name], firstDate: firstDateMap[name] }));
-      sortMemberRankingsWithFirstDate(rankingArr, [...getGroupDisplayOrder(memberGroup), ...ALL_DISPLAY_MEMBERS_LIST]);
-      const rowsHtml = rankingArr.length > 0
-        ? rankingArr.map(item => buildRankingRowHtml(item, item.name === selectedMemberName ? 'bg-pink-50/80' : '')).join('')
-        : `<li class="text-xs text-slate-400 text-center py-3 list-none">該当する公演データがありません。</li>`;
-      rankingBox.innerHTML = `
-        <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200 mt-2">
-          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-2">
-            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-trophy text-pink-500"></i> 年間出演回数ランキング　${escapeHtml(year)}年 (全${scopedShows.length}公演)
-            </h3>
-            <button type="button" onclick="toggleMemberRankRaceMonth(${zoomMonth})" class="text-[11px] font-bold text-slate-500 hover:text-pink-600">閉じる</button>
-          </div>
-          <ul class="rank-list text-xs max-h-72 overflow-y-auto pr-1">${rowsHtml}</ul>
-        </div>
-      `;
-    }
-  }
-
   monthsBox.innerHTML = Array.from({ length: 12 }, (_, idx) => {
     const month = idx + 1;
     const isSel = zoomMonth === month;
@@ -6210,6 +6171,45 @@ function renderMemberRankRace() {
       <span class="text-pink-600">${zoomMonth ? `${zoomMonth}月末（平均より${viewLast.selfCount - viewLast.avgCount >= 0 ? '+' : ''}${(viewLast.selfCount - viewLast.avgCount).toFixed(1)}回）` : `現在 ${last.rank}位（平均より${last.selfCount - last.avgCount >= 0 ? '+' : ''}${(last.selfCount - last.avgCount).toFixed(1)}回）`}</span>
     </div>
   `;
+
+  // 月を選んだら、その月末までの年間出演回数ランキング
+  const rankingBox = document.getElementById('memRankRaceRanking');
+  if (rankingBox) {
+    if (!zoomMonth) {
+      rankingBox.innerHTML = '';
+    } else {
+      const monthEnd = `${year}/${String(zoomMonth).padStart(2, '0')}/99`;
+      const scopedShows = shows.filter(item => item.date <= monthEnd);
+      const rankCounts = {};
+      const firstDateMap = {};
+      scopedShows.forEach(item => {
+        const dateKey = `${item.date || '9999/99/99'} ${item.time || ''}`;
+        new Set(showMembers(item)).forEach(mName => {
+          const clean = String(mName || '').trim();
+          if (clean && clean !== '-' && clean !== '－') {
+            rankCounts[clean] = (rankCounts[clean] || 0) + 1;
+            if (!firstDateMap[clean] || dateKey < firstDateMap[clean]) firstDateMap[clean] = dateKey;
+          }
+        });
+      });
+      const rankingArr = Object.keys(rankCounts).map(name => ({ name, count: rankCounts[name], firstDate: firstDateMap[name] }));
+      sortMemberRankingsWithFirstDate(rankingArr, [...getGroupDisplayOrder(memberGroup), ...ALL_DISPLAY_MEMBERS_LIST]);
+      const rowsHtml = rankingArr.length > 0
+        ? rankingArr.map(item => buildRankingRowHtml(item, item.name === selectedMemberName ? 'bg-pink-50/80' : '')).join('')
+        : `<li class="text-xs text-slate-400 text-center py-3 list-none">該当する公演データがありません。</li>`;
+      rankingBox.innerHTML = `
+        <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200 mt-2">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-2">
+            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-trophy text-pink-500"></i> 年間出演回数ランキング　${escapeHtml(year)}年 (全${scopedShows.length}公演)
+            </h3>
+            <button type="button" onclick="toggleMemberRankRaceMonth(${zoomMonth})" class="text-[11px] font-bold text-slate-500 hover:text-pink-600">閉じる</button>
+          </div>
+          <ul class="rank-list text-xs max-h-72 overflow-y-auto pr-1">${rowsHtml}</ul>
+        </div>
+      `;
+    }
+  }
 
   monthsBox.innerHTML = Array.from({ length: 12 }, (_, idx) => {
     const month = idx + 1;
