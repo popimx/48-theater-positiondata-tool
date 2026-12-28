@@ -780,7 +780,7 @@
           <div id="memPaceSummaryBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
         </div>
 
-        <!-- 年間順位の推移(順位の折れ線 + 逆転リスト) -->
+        <!-- 年間順位の推移(累計回数の2本線 + 逆転リスト) -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <h3 id="memRankRaceHeading" class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -5690,7 +5690,7 @@ function renderMemberPaceAndComparison() {
 }
 
 
-// 年間順位の推移：順位の折れ線グラフ + 順位が変わった日のリスト
+// 年間順位の推移：自分と1位（自分が1位のときは2位）の累計回数の2本線 + 順位が変わった日のリスト
 function renderMemberRankRace() {
   if (!selectedMemberName) return;
   const chartBox = document.getElementById('memRankRaceChart');
@@ -5728,13 +5728,14 @@ function renderMemberRankRace() {
   const snapshot = (date) => {
     const selfCount = counts[selectedMemberName] || 0;
     let bestOther = 0;
+    let bestOtherName = '';
     let rank = 1;
     Object.entries(counts).forEach(([name, c]) => {
       if (name === selectedMemberName) return;
-      if (c > bestOther) bestOther = c;
+      if (c > bestOther) { bestOther = c; bestOtherName = name; }
       if (c > selfCount) rank += 1;
     });
-    return { date, diff: selfCount - bestOther, rank, selfCount };
+    return { date, diff: selfCount - bestOther, rank, selfCount, bestOther, bestOtherName };
   };
 
   shows.forEach(item => {
@@ -5794,13 +5795,12 @@ function renderMemberRankRace() {
     }
   }
 
-  // 順位の折れ線グラフ（1位が上）
+  // 累計回数の2本線（自分 と 1位。自分が1位のときは2位）
   const svgWidth = 340, svgHeight = 150;
   const leftPad = 34, rightPad = 10, topPad = 16, bottomPad = 24;
   const plotW = svgWidth - leftPad - rightPad;
   const plotH = svgHeight - topPad - bottomPad;
-  const ranks = points.map(p => p.rank);
-  const maxRank = Math.max(...ranks, 2);
+  const maxCount = Math.max(...points.map(p => Math.max(p.selfCount, p.bestOther)), 1);
   const yearStart = new Date(parseInt(year, 10), 0, 1).getTime();
   const yearEnd = new Date(parseInt(year, 10), 11, 31).getTime();
   const xOf = (dateStr) => {
@@ -5808,32 +5808,35 @@ function renderMemberRankRace() {
     const t = new Date(y, m - 1, d).getTime();
     return leftPad + ((t - yearStart) / (yearEnd - yearStart)) * plotW;
   };
-  const yOf = (rank) => topPad + ((rank - 1) / (maxRank - 1)) * plotH;
-  const linePoints = points.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.rank).toFixed(1)}`).join(' ');
+  const yOf = (count) => topPad + plotH - (count / maxCount) * plotH;
+  const selfLine = points.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.selfCount).toFixed(1)}`).join(' ');
+  const rivalLine = points.map(p => `${xOf(p.date).toFixed(1)},${yOf(p.bestOther).toFixed(1)}`).join(' ');
   const eventDates = new Set(events.map(e => e.date));
   const dots = points.filter(p => eventDates.has(p.date)).map(p =>
-    `<circle cx="${xOf(p.date).toFixed(1)}" cy="${yOf(p.rank).toFixed(1)}" r="3" fill="#be185d"><title>${escapeHtml(p.date)} ${p.rank}位</title></circle>`
+    `<circle cx="${xOf(p.date).toFixed(1)}" cy="${yOf(p.selfCount).toFixed(1)}" r="3" fill="#be185d"><title>${escapeHtml(p.date)} ${p.rank}位</title></circle>`
   ).join('');
   const monthLabels = Array.from({ length: 12 }, (_, i) => {
     const x = leftPad + (i / 11) * plotW;
     return `<text x="${x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="8" fill="#94a3b8">${i + 1}月</text>`;
   }).join('');
   const last = points[points.length - 1];
-  const bestRank = Math.min(...ranks);
+  const rivalLabel = last.rank === 1 && last.diff > 0 ? '2位' : '1位';
   chartBox.innerHTML = `
     <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-auto block">
-      <line x1="${leftPad}" y1="${yOf(1).toFixed(1)}" x2="${svgWidth - rightPad}" y2="${yOf(1).toFixed(1)}" stroke="#f9a8d4" stroke-width="1" stroke-dasharray="4 3"></line>
-      <text x="${leftPad - 4}" y="${(yOf(1) + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#94a3b8">1位</text>
-      <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">${maxRank}位</text>
-      <polyline points="${linePoints}" fill="none" stroke="#ec4899" stroke-width="2" stroke-linejoin="round"></polyline>
+      <text x="${leftPad - 4}" y="${topPad + 3}" text-anchor="end" font-size="8.5" fill="#94a3b8">${maxCount}回</text>
+      <text x="${leftPad - 4}" y="${topPad + plotH}" text-anchor="end" font-size="8.5" fill="#94a3b8">0</text>
+      <polyline points="${rivalLine}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"></polyline>
+      <polyline points="${selfLine}" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"></polyline>
       ${dots}
-      <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.rank).toFixed(1)}" r="3.5" fill="#be185d"></circle>
-      <text x="${Math.min(xOf(last.date), svgWidth - rightPad - 18).toFixed(1)}" y="${Math.max(10, yOf(last.rank) - 7).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="bold" fill="#be185d">${last.rank}位</text>
+      <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.selfCount).toFixed(1)}" r="3.5" fill="#be185d"></circle>
+      <circle cx="${xOf(last.date).toFixed(1)}" cy="${yOf(last.bestOther).toFixed(1)}" r="3" fill="#64748b"></circle>
       ${monthLabels}
     </svg>
-    <p class="text-[11px] text-slate-500 font-bold text-center pb-1">
-      現在 ${last.rank}位・${last.selfCount}回（最高 ${bestRank}位）
-    </p>
+    <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pb-1 text-[11px] font-bold">
+      <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-[3px] rounded bg-pink-500"></span><span class="text-slate-700">${escapeHtml(selectedMemberName)} ${last.selfCount}回</span></span>
+      <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-[3px] rounded bg-slate-400"></span><span class="text-slate-500">${rivalLabel} ${escapeHtml(last.bestOtherName)} ${last.bestOther}回</span></span>
+      <span class="text-pink-600">現在 ${last.rank}位（${last.diff > 0 ? `${last.diff}回リード` : last.diff < 0 ? `${-last.diff}回差` : '同点'}）</span>
+    </div>
   `;
 
   eventsBox.innerHTML = events.length === 0
