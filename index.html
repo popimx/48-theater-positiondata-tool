@@ -1715,12 +1715,14 @@
       // NGT48はMASTER順（期のブロック順、期の中は読みの五十音順）。
       // 卒業生も現在の並びの後ろではなく、在籍時の期のブロックの中へ入れる。
       if (groupId === 'ngt48') {
-        const knownBlocks = ['移籍', '1期', 'ドラフト2期', 'ドラフト3期', '2期', '3期', '4期', '5期', '6期'];
+        const knownBlocks = ['移籍', '1期', 'ドラフト3期', '2期', '3期', '4期', '5期', '6期'];
         const generationFallback = { 'ngt48:北原里英': '移籍' };
         const generationOf = (name) => {
           const raw = CALENDAR_ORDER_DATA.generation.get(`${groupId}:${name}`) ||
             generationFallback[`${groupId}:${name}`] || '';
-          return String(raw).replace(/生$/, '');
+          const generation = String(raw).replace(/生$/, '');
+          // ドラフト2期生は1期生として扱う。
+          return generation === 'ドラフト2期' ? '1期' : generation;
         };
         const kanaOf = (name) => CALENDAR_ORDER_DATA.kana.get(`${groupId}:${name}`) ||
           CALENDAR_ORDER_DATA.kana.get(`akb48:${name}`) || '';
