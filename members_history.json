@@ -7914,8 +7914,8 @@
   "groupId": "nmb48",
   "birthday": "2008-09-29",
   "joinDate": "2025-11-08",
-  "endDate": "",
-  "current": true,
+  "endDate": "2026-12-28",
+  "current": false,
   "graduationAnnounceDate": "2026-10-06",
   "kana": "わだ ことね"
  },
@@ -8148,6 +8148,7 @@
   "joinDate": "2012-09-23",
   "endDate": "",
   "current": true,
+  "graduationAnnounceDate": "2026-12-28",
   "firstSenbatsuDate": "2013-09-04",
   "kana": "あきよし ゆか"
  },
