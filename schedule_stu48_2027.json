@@ -61,5 +61,32 @@
     "event": null,
     "members": [],
     "positions": []
+  },
+  {
+    "id": "stu_270202",
+    "date": "2027-02-02 18:30",
+    "theater": "STU48劇場",
+    "title": "STU48「アイドルの夜明け」公演",
+    "event": null,
+    "members": [],
+    "positions": []
+  },
+  {
+    "id": "stu_270203",
+    "date": "2027-02-03 18:30",
+    "theater": "STU48劇場",
+    "title": "STU48 4期研究生「さあ 未来を探しに行こうか？」公演",
+    "event": null,
+    "members": [],
+    "positions": []
+  },
+  {
+    "id": "stu_270218",
+    "date": "2027-02-18 18:30",
+    "theater": "STU48劇場",
+    "title": "STU48「アイドルの夜明け」公演",
+    "event": "岡村梨央生誕祭",
+    "members": [],
+    "positions": []
   }
 ]
