@@ -1458,7 +1458,8 @@
    { "no": "34", "title": "Tick tack zack", "releaseDate": "2025-03-12" },
    { "no": "35", "title": "Karma", "releaseDate": "2025-09-24" },
    { "no": "36", "title": "サンダルだぜ", "releaseDate": "2026-03-18" },
-   { "no": "37", "title": "ため息未来", "releaseDate": "2026-09-09" }
+   { "no": "37", "title": "ため息未来", "releaseDate": "2026-09-09" },
+   { "no": "38", "title": "タイトル未定", "releaseDate": "2027-03-24" }
   ],
   "members": [
    {
@@ -3961,14 +3962,16 @@
     "count": 1,
     "streak": 1,
     "singles": ["12"],
-    "kana": "かい みずき"
+    "kana": "かい みずき",
+    "promotionDate": "2027-01-01"
    },
    {
     "name": "北澤百音",
     "count": 1,
     "streak": 1,
     "singles": ["12"],
-    "kana": "きたざわ もね"
+    "kana": "きたざわ もね",
+    "promotionDate": "2027-01-01"
    }
   ]
  },
